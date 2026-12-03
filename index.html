@@ -1394,6 +1394,25 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
 .vcb i{display:block;height:100%;border-radius:5px;background:#5BA8FF}.vcb.r i{background:#FF7A6B}
 .ardpr .trlg{background:var(--lc)!important;color:#1d1838!important;font-weight:800}
 .trrule{margin:-4px 0 6px;text-align:center;font:600 .7rem Fredoka,sans-serif;color:rgba(255,255,255,.6)}
+/* Magic Square */
+.prgi img{width:100%;height:100%;object-fit:contain}
+.prgi.g-msq{background:#FFE08A}
+.msqgoal{display:flex;align-items:center;justify-content:center;gap:8px;font:700 1.2rem Fredoka,sans-serif;color:#fff;margin:2px 0 10px}.msqgoal img{width:34px;height:34px}.msqgoal b{color:#FFD45A;font-size:1.5rem}
+.msq{display:grid;gap:6px;width:min(100%,340px);margin:0 auto;align-items:center}
+.msq .mc{aspect-ratio:1;border-radius:14px;border:3px solid #1d1838;background:#fff;font:800 1.7rem Fredoka,sans-serif;color:#2E86D8;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(0,0,0,.1);padding:0}
+.msq.n4 .mc{font-size:1.35rem;border-radius:12px}
+.msq .mc.fix{background:#FFE7A0;color:#1d1838;cursor:default}
+.msq .mc.sel{outline:4px solid #FFD45A;outline-offset:1px}
+.msq .mc.win{background:#C8F0A8}
+.msum{font:700 .9rem Fredoka,sans-serif;color:rgba(255,255,255,.6);text-align:center;min-height:1em}
+.msum.ok{color:#7CE38B}.msum.no{color:#FF7A6B}
+.msqpad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,340px);margin:12px auto 0}
+.msqpad.w{grid-template-columns:repeat(6,1fr)}
+.msqpad button{height:44px;border-radius:12px;border:0;background:#fff;font:800 1.15rem Fredoka,sans-serif;color:#1d1838;box-shadow:0 3px 0 rgba(0,0,0,.25);cursor:pointer;padding:0}
+.msqpad button.used{opacity:.35}
+.msqpad button[data-v="0"]{background:#FFD45A}
+.mdg{display:flex;flex-direction:column;align-items:center;gap:2px}.msum.d0::before{content:"↘"}.msum.d1::before{content:"↙"}.msum.d0::before,.msum.d1::before{font-size:.7rem;margin-right:1px;opacity:.7}
+.msqs{width:34px;height:34px;border-radius:10px;background:#A55CFF;border:3px solid #1d1838;display:inline-flex;align-items:center;justify-content:center;font:800 1.2rem Fredoka,sans-serif;color:#fff}
 </style>
 </head>
 <body>
@@ -3682,8 +3701,11 @@ const PRG_DEF={
   cost:[2,3,4,5,6],par:[45,60,90,120,150],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]},
  sdk:{n:'Sudoku',d:'Fill every row, column and box',icon:'#',max:50,key:'sdp',
   tiers:[[1,20,'4×4'],[21,35,'6×6'],[36,50,'9×9']],
-  cost:[2,4,6],par:[60,240,600],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,1]},{n:[3,4],lv:[1,2]}]}};
-const PR_GAMES=['g24','sdk','soon'];
+  cost:[2,4,6],par:[60,240,600],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,1]},{n:[3,4],lv:[1,2]}]},
+ msq:{n:'Magic Square',d:'Every row, column and diagonal adds up the same',icon:'Σ',max:50,key:'msqp',
+  tiers:[[1,10,'Easy'],[11,20,'Normal'],[21,30,'Hard'],[31,40,'Expert'],[41,50,'Master']],
+  cost:[2,3,4,5,6],par:[60,90,120,240,360],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]}};
+const PR_GAMES=['g24','sdk','msq','soon'];
 const gDefP=()=>PRG_DEF[PR.game];
 const prTierOf=(D,L)=>D.tiers.findIndex(([a,b])=>L>=a&&L<=b);
 const prTC=(D,i)=>TC[D.tiers.length<5?i*2:i];
@@ -3697,9 +3719,9 @@ function openPractice(){if(!ACC){acctMsg('Log in first to play the Practice Area
 function prBack(){if(PR.view==='play'){PR.view='map';prRender();}else if(PR.view==='map'){PR.view='pick';prRender();}else{$('pracOv').hidden=true;try{renderAcct();}catch(e){}}}
 function prRender(){const v=PR.view,D=gDefP();$('prT').textContent=v==='pick'?'Practice Area':D.n;
  $('prBx').innerHTML=v==='pick'?'':`<img alt="" src="pets/ui_i_map.webp"> ${prMaxOf(D)}<small>/${D.max}</small>`;$('prBx').hidden=v==='pick';enPaint();
- if(v==='pick')return prPick();if(v==='map')return prMap();PR.game==='g24'?g24Play():sdkPlay();}
+ if(v==='pick')return prPick();if(v==='map')return prMap();PR_PLAY[PR.game]();}
 function prPick(){$('prBody').innerHTML=`<div class="prgames">${PR_GAMES.map(id=>{const D=PRG_DEF[id];if(!D)return `<button type="button" class="prg soon" disabled><span class="prgi q">?</span><b>Coming soon</b></button>`;const m=prMaxOf(D);
-  return `<button type="button" class="prg" data-g="${id}"><span class="prgi g-${id}">${D.icon}</span><b>${D.n}</b><small>${D.d}</small><span class="prbar"><i style="width:${m/D.max*100}%"></i></span><small>${m}/${D.max}</small></button>`;}).join('')}</div>`;
+  return `<button type="button" class="prg" data-g="${id}"><span class="prgi g-${id}">${D.img?`<img alt="" src="${D.img}">`:D.icon}</span><b>${D.n}</b><small>${D.d}</small><span class="prbar"><i style="width:${m/D.max*100}%"></i></span><small>${m}/${D.max}</small></button>`;}).join('')}</div>`;
  $('prBody').querySelectorAll('.prg[data-g]').forEach(b=>b.onclick=()=>{PR.game=b.dataset.g;const D=gDefP();prGoto(Math.min(D.max,prMaxOf(D)+1));PR.view='map';prRender();});}
 function prGoto(L){const D=gDefP();PR.L=L;PR.tier=prTierOf(D,L);PR.pg=Math.floor((L-D.tiers[PR.tier][0])/10);}
 function prMap(){const D=gDefP(),mx=prMaxOf(D),L=PR.L,[ta,tb]=D.tiers[PR.tier],pages=Math.ceil((tb-ta+1)/10),base=ta+PR.pg*10,end=Math.min(tb,base+9),rw=prReward(D,L),done=L<=mx,ti=prTierOf(D,L);
@@ -3712,7 +3734,7 @@ function prMap(){const D=gDefP(),mx=prMaxOf(D),L=PR.L,[ta,tb]=D.tiers[PR.tier],p
  $('prBody').querySelectorAll('.prtiers button').forEach(b=>b.onclick=()=>{const t=+b.dataset.t,[a,bb]=D.tiers[t];if(a>mx+1){PR.tier=t;PR.pg=0;return prRender();}prGoto(Math.min(mx+1,bb));prRender();});
  $('prBody').querySelectorAll('.stpg button').forEach(b=>b.onclick=()=>{PR.pg=+b.dataset.g;prRender();});
  $('prBody').querySelectorAll('.prn:not(.lk)').forEach(b=>b.onclick=()=>{PR.L=+b.dataset.l;prRender();});
- $('prGo').disabled=L>mx+1;$('prGo').onclick=async()=>{if(!await enUse(prCost(D,L)))return;PR.view='play';PR.game==='g24'?g24Start():sdkStart();prRender();};}
+ $('prGo').disabled=L>mx+1;$('prGo').onclick=async()=>{if(!await enUse(prCost(D,L)))return;PR.view='play';PR_START[PR.game]();prRender();};}
 // ---- shared win/reward
 async function prWin(cb){const D=gDefP(),L=PR.L;
  const secs=(Date.now()-(PR.t0||Date.now()))/1000,ti=prTierOf(D,L),par=(D.par||[])[ti]||120;
@@ -3723,7 +3745,7 @@ async function prWin(cb){const D=gDefP(),L=PR.L;
   const dd=dailyOf(d);dd.g24=dd.g24||[0,0,0,0,0];const ix=dd.g24.findIndex(x=>!x);if(ix>=0){dd.g24[ix]=1;d.tokens=(d.tokens||0)+G24_REWARD[ix];out.dly=G24_REWARD[ix];}
   return out;});try{renderAcct();}catch(e){}cb(res);}
 const prWonHTML=w=>w?`<div class="prwon"><b>${w.first?'Rewards':'Cleared!'}</b>${w.items.length?`<div class="prwi">${w.items.map(it=>gearIcon(it)).join('')}</div>`:''}${w.tok?`<small>+${w.tok+(w.dly||0)} <img alt="" src="pets/ui_m_coin.webp">${w.fast?' · ⚡ speed bonus':''}${w.dly?' · daily bonus':''}</small>`:''}</div>`:'';
-function prNextBtn(){const D=gDefP(),L=PR.L;const b=$('prNext');if(!b)return;b.onclick=async()=>{if(L<D.max&&L+1<=prMaxOf(D)+1){if(!await enUse(prCost(D,L+1)))return;prGoto(L+1);PR.game==='g24'?g24Start():sdkStart();prRender();}else{PR.view='map';prRender();}};}
+function prNextBtn(){const D=gDefP(),L=PR.L;const b=$('prNext');if(!b)return;b.onclick=async()=>{if(L<D.max&&L+1<=prMaxOf(D)+1){if(!await enUse(prCost(D,L+1)))return;prGoto(L+1);PR_START[PR.game]();prRender();}else{PR.view='map';prRender();}};}
 const prFoot=done=>{const D=gDefP(),L=PR.L;return done?`<div class="pfoot"><button class="big" id="prNext" type="button">${L<D.max?`▶ Next Level ${L+1} ${enTag(prCost(D,L+1))}`:'Back to levels'}</button></div>`:'';};
 // ---- Game 24
 let PRG=null;
@@ -3786,6 +3808,46 @@ function sdkPlay(){const s=SDK,D=PRG_DEF.sdk,ti=prTierOf(D,PR.L),bad=sdkBad(s),{
  prNextBtn();}
 $('soloBtn').onclick=openPractice;
 
+// ---- Magic Square: every row, column and diagonal has the same sum
+let MSQ=null;
+const MSQ3=[[2,7,6],[9,5,1],[4,3,8]],MSQ4=[[[16,3,2,13],[5,10,11,8],[9,6,7,12],[4,15,14,1]],[[1,15,14,4],[12,6,7,9],[8,10,11,5],[13,3,2,16]],[[7,12,1,14],[2,13,8,11],[16,3,10,5],[9,6,15,4]]];
+function msqSym(m,k){let a=m.map(r=>r.slice());for(let i=0;i<(k&3);i++)a=a[0].map((_,c)=>a.map(r=>r[c]).reverse());if(k&4)a=a.map(r=>r.slice().reverse());return a;}
+function msqDet3(cells){// cells: [r,c] list; coefficients of (e,x,y) for the general 3x3 magic square
+ const C={'0,0':[1,1,0],'0,1':[1,-1,-1],'0,2':[1,0,1],'1,0':[1,-1,1],'1,1':[1,0,0],'1,2':[1,1,-1],'2,0':[1,0,-1],'2,1':[1,1,1],'2,2':[1,-1,0]};
+ const m=cells.map(([r,c])=>C[r+','+c]);return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);}
+function msqGen(L){const rnd=seeded('msq#'+L),ri=(a,b)=>a+Math.floor(rnd()*(b-a+1)),sh=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ let n=3,sol,showSum=true,giv;
+ if(L<=30){let a=1,d=1;if(L>10){a=ri(2,4+Math.floor((L-11)/2));d=ri(1,L>20?4:3);}sol=msqSym(MSQ3,ri(0,7)).map(r=>r.map(v=>a+(v-1)*d));
+  if(L<=20){const g=L<=10?6-Math.floor((L-1)/3):Math.max(3,5-Math.floor((L-11)/4));giv=sh([...Array(9).keys()]).slice(0,g);}
+  else{showSum=L<=25;let cs;do{cs=sh([...Array(9).keys()]).slice(0,3);}while(msqDet3(cs.map(k=>[Math.floor(k/3),k%3]))===0||(L>25&&cs.includes(4)));giv=cs;}}
+ else{n=4;sol=msqSym(MSQ4[ri(0,2)],ri(0,7));const g=L<=40?10-Math.floor((L-31)/2):Math.max(4,6-Math.floor((L-41)/4));giv=sh([...Array(16).keys()]).slice(0,g);showSum=L<=45;}
+ const S=sol[0].reduce((x,y)=>x+y,0),vals=sol.flat().slice().sort((x,y)=>x-y),cur=sol.map((r,i)=>r.map((v,j)=>giv.includes(i*n+j)?v:0)),fix=cur.map(r=>r.map(Boolean));
+ return {n,sol,S,showSum,vals,cur,fix,sel:null};}
+function msqStart(){PR.t0=Date.now();MSQ={...msqGen(PR.L),done:false,won:null,msg:''};}
+function msqLines(n){const L=[];for(let i=0;i<n;i++){L.push(['r',i,[...Array(n).keys()].map(j=>[i,j])]);L.push(['c',i,[...Array(n).keys()].map(j=>[j,i])]);}L.push(['d',0,[...Array(n).keys()].map(j=>[j,j])]);L.push(['d',1,[...Array(n).keys()].map(j=>[j,n-1-j])]);return L;}
+function msqCheck(m){const sums=msqLines(m.n).map(([t,i,cs])=>{const full=cs.every(([r,c])=>m.cur[r][c]);return {t,i,full,s:cs.reduce((a,[r,c])=>a+m.cur[r][c],0)};});
+ const all=m.cur.flat(),filled=all.every(Boolean),uniq=new Set(all.filter(Boolean)).size===all.filter(Boolean).length;
+ const tgt=m.S;sums.forEach(x=>x.ok=x.full&&x.s===tgt);return {sums,filled,uniq,win:filled&&uniq&&sums.every(x=>x.ok)};}
+function msqPlay(){const m=MSQ,D=PRG_DEF.msq,ti=prTierOf(D,PR.L),{n}=m,ck=msqCheck(m),used=m.cur.flat().filter(Boolean),sumOf=(t,i)=>ck.sums.find(x=>x.t===t&&x.i===i);
+ const tag=x=>`<span class="msum${x.full?(x.ok?' ok':' no'):''}">${x.full||m.showSum?x.s||'':''}</span>`;
+ $('prBody').innerHTML=`<div class="prplay"><div class="prhd"><b>Level ${PR.L}</b><small style="color:${prTC(D,ti)}">${D.tiers[ti][2]}</small></div>
+  <div class="msqgoal"><span class="msqs">Σ</span> ${m.showSum?`Each line = <b>${m.S}</b>`:'Each line = <b>?</b>'}</div>
+  <div class="msq n${n}" style="grid-template-columns:repeat(${n},1fr) 34px">
+   ${m.cur.map((row,r)=>row.map((v,c)=>{const k=r*n+c,fx=m.fix[r][c];return `<button type="button" class="mc${fx?' fix':''}${m.sel===k?' sel':''}${m.done?' win':''}" data-k="${k}"${fx?' disabled':''}>${v||''}</button>`;}).join('')+tag(sumOf('r',r))).join('')}
+   ${[...Array(n).keys()].map(c=>tag(sumOf('c',c))).join('')}<span class="mdg">${tag(sumOf('d',0)).replace('<span class="msum','<span class="msum d0')}${tag(sumOf('d',1)).replace('<span class="msum','<span class="msum d1')}</span>
+  </div>
+  <div class="msqpad${m.vals.length>9?' w':''}">${[...new Set(m.vals)].map(v=>`<button type="button" data-v="${v}"${used.includes(v)?' class="used"':''}>${v}</button>`).join('')}<button type="button" data-v="0" aria-label="Erase">⌫</button></div>
+  <p class="prmsg ${m.msgc||''}" aria-live="polite">${m.msg||'Tap a box, then a number. Use each number once.'}</p>${prWonHTML(m.won)}</div>${prFoot(m.done)}`;
+ $('prBody').querySelectorAll('.mc:not(.fix)').forEach(b=>b.onclick=()=>{if(m.done)return;m.sel=+b.dataset.k;SFX.tap&&SFX.tap();msqPlay();});
+ $('prBody').querySelectorAll('.msqpad button').forEach(b=>b.onclick=()=>{if(m.done||m.sel===null)return;const r=Math.floor(m.sel/n),c=m.sel%n,v=+b.dataset.v;
+  if(v){m.cur.forEach((row,i)=>row.forEach((x,j)=>{if(x===v&&!m.fix[i][j])row[j]=0;}));}m.cur[r][c]=v;m.msg='';m.msgc='';SFX.tap&&SFX.tap();
+  const k2=msqCheck(m);if(k2.filled){if(k2.win){m.done=true;m.sel=null;m.msg='✨ Magic!';m.msgc='ok';SFX.win&&SFX.win();msqPlay();return prWin(w=>{m.won=w;if(!$('pracOv').hidden&&PR.view==='play'&&PR.game==='msq')msqPlay();});}
+   m.msg='Not magic yet – check the red sums';m.msgc='no';SFX.wrong&&SFX.wrong();}
+  else{const nx=m.cur.flat().findIndex((x,i)=>!x&&i>m.sel);if(nx>=0)m.sel=nx;}
+  msqPlay();});
+ prNextBtn();}
+const PR_START={g24:g24Start,sdk:sdkStart,msq:msqStart},PR_PLAY={g24:g24Play,sdk:sdkPlay,msq:msqPlay};
+
 $('storyBtn').onclick=()=>openStory();$('stX').onclick=closeStory;$('stGo').onclick=()=>startStory(SUI.L);
 $('petX').onclick=closePetOv;$('petShop').onclick=openPetShop;$('petShop').onkeydown=e=>{if(e.key==='Enter')openPetShop();};
 $('petToggle').onclick=()=>{petHide=!petHide;try{localStorage.setItem('mh_petHide',petHide?'1':'0');}catch(e){}renderPets();};
@@ -3802,7 +3864,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1795595992';
+const MH_BUILD='1796262659';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
