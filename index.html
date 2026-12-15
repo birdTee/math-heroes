@@ -3663,7 +3663,7 @@ window.addEventListener('resize',()=>{try{if(YD.el&&YD.el.isConnected)yardRender
 
 // ================= Energy: everything that earns items / tokens / pets costs energy =================
 const EN_MAX=50,EN_MS=15*60*1000;
-const EN_COST={story:()=>3,arena:2,room:2};
+const EN_COST={story:L=>[3,4,5,6,7][Math.min(4,Math.floor((L-1)/20))],arena:2,room:2};
 const EN_BOLT=`<svg class="enb" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5 4 13.2h6.3L8.8 22.5 20 9.8h-6.6z" fill="#FFD43B" stroke="#1d1838" stroke-width="2" stroke-linejoin="round"/><path d="M12.2 4.8 7.6 11.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>`;
 function enSync(d){const now=Date.now();if(!d.en||typeof d.en.v!=='number')d.en={v:EN_MAX,t:now};const e=d.en;
  if(e.v>=EN_MAX){e.t=now;}else{const k=Math.floor((now-e.t)/EN_MS);if(k>0){e.v=Math.min(EN_MAX,e.v+k);e.t+=k*EN_MS;if(e.v>=EN_MAX)e.t=now;}}return e;}
@@ -3698,13 +3698,13 @@ const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const PRG_DEF={
  g24:{n:'Game 24',d:'Make 24 with 4 numbers',icon:'24',max:100,key:'g24p',
   tiers:[[1,20,'Easy'],[21,40,'Normal'],[41,60,'Hard'],[61,80,'Expert'],[81,100,'Master']],
-  cost:[2,2,2,2,2],par:[45,60,90,120,150],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]},
+  cost:[2,3,4,5,6],par:[45,60,90,120,150],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]},
  sdk:{n:'Sudoku',d:'Fill every row, column and box',icon:'#',max:50,key:'sdp',
   tiers:[[1,20,'4×4'],[21,35,'6×6'],[36,50,'9×9']],
-  cost:[2,2,2],par:[60,240,600],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,1]},{n:[3,4],lv:[1,2]}]},
+  cost:[3,4,6],par:[60,240,600],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,1]},{n:[3,4],lv:[1,2]}]},
  msq:{n:'Magic Square',d:'Every row, column and diagonal adds up the same',icon:'Σ',max:50,key:'msqp',
   tiers:[[1,10,'Easy'],[11,20,'Normal'],[21,30,'Hard'],[31,40,'Expert'],[41,50,'Master']],
-  cost:[2,2,2,2,2],par:[60,90,120,240,360],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]}};
+  cost:[2,3,4,5,6],par:[60,90,120,240,360],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]}};
 const PR_GAMES=['g24','sdk','msq','soon'];
 const gDefP=()=>PRG_DEF[PR.game];
 const prTierOf=(D,L)=>D.tiers.findIndex(([a,b])=>L>=a&&L<=b);
@@ -3864,7 +3864,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797301101';
+const MH_BUILD='1797301378';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
