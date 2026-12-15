@@ -1414,6 +1414,18 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
 .mdg{display:flex;flex-direction:column;align-items:center;gap:2px}.msum.d0::before{content:"↘"}.msum.d1::before{content:"↙"}.msum.d0::before,.msum.d1::before{font-size:.7rem;margin-right:1px;opacity:.7}
 .msqs{width:34px;height:34px;border-radius:10px;background:#A55CFF;border:3px solid #1d1838;display:inline-flex;align-items:center;justify-content:center;font:800 1.2rem Fredoka,sans-serif;color:#fff}
 </style>
+<style id="geqsplit">
+@media (min-width:760px){
+ #gearOv .gbox{max-width:920px}
+ #gearOv .geqcols{display:flex;gap:18px;align-items:stretch;width:100%;flex:1;min-height:0}
+ #gearOv .geqL{flex:0 0 44%;max-width:44%;display:flex;flex-direction:column;gap:8px;min-width:0}
+ #gearOv .geqL .gstage{height:100%;justify-content:flex-start}
+ #gearOv .geqR{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+ #gearOv .geqR .pfilt{flex:none}
+ #gearOv .geqR .gmergeall{margin:0 0 0 auto;flex:none}
+ #gearOv .geqR .ginvl{grid-template-columns:repeat(4,minmax(0,1fr))!important;max-height:none!important;flex:1;min-height:0;overflow:auto;align-content:start}
+}
+</style>
 </head>
 <body>
 
@@ -1541,9 +1553,9 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
 <div class="quizov groot" id="gearOv" hidden><div class="qzc mhc gbox">
  <div class="qzh"><b><img class="gtoti" alt="" src="pets/ui_m_equip.webp"> Equipment</b><button class="chip" id="gearX" type="button" aria-label="Close">✕</button></div>
  <div class="gtabs" id="gTabs" role="tablist"></div>
- <div class="gstage"><div class="gslots" id="gSlots"></div><div class="gtot" id="gTot"></div></div>
+ <div class="geqcols"><div class="geqL"><div class="gstage"><div class="gslots" id="gSlots"></div><div class="gtot" id="gTot"></div></div></div><div class="geqR">
  <div class="pfilt" id="gFilt" role="group" aria-label="Filter gear"></div>
- <button class="mergeall gmergeall" type="button" id="gMergeAll" hidden>⬆ Merge all</button><div class="ginvl" id="gInv"></div>
+ <button class="mergeall gmergeall" type="button" id="gMergeAll" hidden>⬆ Merge all</button><div class="ginvl" id="gInv"></div></div></div>
 </div></div>
 <div class="mhpanel" id="arenaOv" hidden><div class="pnl">
  <div class="pbar"><button class="pback" id="arX" type="button" aria-label="Back">‹</button><b>Arena</b><span class="pbx pips" id="arLeft"></span></div>
@@ -3864,7 +3876,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797344510';
+const MH_BUILD='1797345030';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
