@@ -1453,7 +1453,7 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
     <div class="heroes" id="heroGrid"></div>
    </div></div>
    <div class="petsec" id="petSec" hidden>
-    <div class="hhead"><h2>Pets <small id="petCnt"></small></h2><button class="chip" type="button" id="petToggle">Hide ▴</button></div>
+    <div class="hhead"><h2>Pets <small id="petCnt"></small></h2><button class="chip mergeall" type="button" id="petMergeAll" hidden>⬆ Merge all</button><button class="chip" type="button" id="petToggle">Hide ▴</button></div>
     <div id="petBody">
      <div class="eggbox" id="eggBox" hidden></div>
      <div class="pfilt" id="pfilt" role="group" aria-label="Filter pets"><button class="chip" type="button" data-r="all">All</button><button class="chip" type="button" data-r="C">Common</button><button class="chip" type="button" data-r="R">Rare</button><button class="chip" type="button" data-r="U">Ultra Rare</button><button class="chip" type="button" data-r="S">Secret</button></div>
@@ -1543,7 +1543,7 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
  <div class="gtabs" id="gTabs" role="tablist"></div>
  <div class="gstage"><div class="gslots" id="gSlots"></div><div class="gtot" id="gTot"></div></div>
  <div class="pfilt" id="gFilt" role="group" aria-label="Filter gear"></div>
- <div class="ginvl" id="gInv"></div>
+ <button class="mergeall gmergeall" type="button" id="gMergeAll" hidden>⬆ Merge all</button><div class="ginvl" id="gInv"></div>
 </div></div>
 <div class="mhpanel" id="arenaOv" hidden><div class="pnl">
  <div class="pbar"><button class="pback" id="arX" type="button" aria-label="Back">‹</button><b>Arena</b><span class="pbx pips" id="arLeft"></span></div>
@@ -3864,12 +3864,46 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797301378';
+const MH_BUILD='1797344510';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
   const b=document.createElement('button');b.type='button';b.className='updbar';b.textContent='✨ New version ready – tap to update';b.onclick=()=>location.reload();document.body.appendChild(b);}}catch(e){}}
  setInterval(chk,90000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk();});})();
+</script>
+<style>
+.mergeall{background:linear-gradient(#FFB43A,#F07A1A);color:#fff;border:0;border-radius:999px;font:700 .82rem Fredoka,sans-serif;padding:5px 12px;cursor:pointer;box-shadow:0 2px 0 #b5520c;white-space:nowrap}
+.mergeall:disabled{background:rgba(255,255,255,.12);color:rgba(255,255,255,.5);box-shadow:none;cursor:default}
+.gmergeall{display:block;margin:0 0 8px auto}
+.petsec .hhead{display:flex;align-items:center;gap:8px}.petsec .hhead h2{flex:1;margin:0}
+</style>
+<script>
+(function(){
+function _mp(d){for(var i=0;i<d.pets.length;i++)for(var j=i+1;j<d.pets.length;j++){var A=d.pets[i],B=d.pets[j];
+ if(A.k===B.k&&A.lv===B.lv&&A.lv<PET_MAXLV){var a=A.id,b=B.id,n={id:pRand(),k:A.k,lv:A.lv+1};
+  d.pets=d.pets.filter(function(p){return p.id!==a&&p.id!==b;});d.pets.push(n);
+  var s=d.farm&&d.farm.slots;if(s){var put=false;for(var k=0;k<s.length;k++)if(s[k]===a||s[k]===b){s[k]=put?null:n.id;put=true;}}
+  var tp=false;d.pteam=(d.pteam||[]).map(function(x){return (x===a||x===b)?(tp?null:(tp=true,n.id)):x;}).filter(Boolean);return true;}}return false;}
+function _mg(x){for(var i=0;i<x.gear.length;i++)for(var j=i+1;j<x.gear.length;j++){var A=x.gear[i],B=x.gear[j];
+ if(gSame(A,B)&&(A.lv||0)<G_MAXLV){var n=Object.assign({},A,{id:pRand(),lv:(A.lv||0)+1});
+  for(var c in x.ceq)for(var sl in x.ceq[c])if(x.ceq[c][sl]===A.id||x.ceq[c][sl]===B.id)x.ceq[c][sl]=n.id;
+  x.gear=x.gear.filter(function(g){return g.id!==A.id&&g.id!==B.id;});x.gear.push(n);return true;}}return false;}
+function cntP(d){var by={};(d&&d.pets||[]).forEach(function(p){var s=p.k;(by[s]=by[s]||{})[p.lv]=((by[s]||{})[p.lv]||0)+1;});
+ var tot=0;for(var s in by){var c=by[s];for(var lv=0;lv<PET_MAXLV;lv++){var pr=Math.floor((c[lv]||0)/2);if(pr){tot+=pr;c[lv+1]=(c[lv+1]||0)+pr;}}}return tot;}
+function cntG(x){var by={};(x&&x.gear||[]).forEach(function(g){var s=g.s+'|'+(g.c||'')+'|'+g.w,lv=g.lv||0;(by[s]=by[s]||{})[lv]=((by[s]||{})[lv]||0)+1;});
+ var tot=0;for(var s in by){var c=by[s];for(var lv=0;lv<G_MAXLV;lv++){var pr=Math.floor((c[lv]||0)/2);if(pr){tot+=pr;c[lv+1]=(c[lv+1]||0)+pr;}}}return tot;}
+window.mergeAllPets=async function(){if(typeof ACC==='undefined'||!ACC)return;petInit(ACC);if(!cntP(ACC)){toast&&toast('No pets to merge yet');return;}
+ var done=0;await saveAcc(function(d){petInit(d);if(typeof settleFarm==='function')settleFarm(d);while(_mp(d))done++;});
+ SFX&&SFX.win&&SFX.win();toast&&toast('✨ Merged pets '+done+' time'+(done!==1?'s':'')+'!');if(typeof SUI!=='undefined')SUI.team=(ACC.pteam||[]).slice();renderPets();};
+window.mergeAllGear=async function(){if(typeof ACC==='undefined'||!ACC)return;gearInit(ACC);if(!cntG(ACC)){toast&&toast('No gear to merge yet');return;}
+ var done=0;await saveAcc(function(x){gearInit(x);while(_mg(x))done++;});
+ SFX&&SFX.win&&SFX.win();toast&&toast('✨ Merged gear '+done+' time'+(done!==1?'s':'')+'!');if(typeof gRefresh==='function')gRefresh();if(typeof arenaSync==='function')arenaSync();renderGear();};
+function updP(){var b=document.getElementById('petMergeAll');if(!b)return;if(typeof ACC==='undefined'||!ACC){b.hidden=true;return;}petInit(ACC);var n=cntP(ACC);b.hidden=false;b.disabled=!n;b.textContent='⬆ Merge all'+(n?' ('+n+')':'');}
+function updG(){var b=document.getElementById('gMergeAll');if(!b)return;if(typeof ACC==='undefined'||!ACC){b.hidden=true;return;}gearInit(ACC);var n=cntG(ACC);b.hidden=false;b.disabled=!n;b.textContent='⬆ Merge all'+(n?' ('+n+')':'');}
+if(typeof renderPets==='function'){var op=renderPets;renderPets=function(){var r=op.apply(this,arguments);try{updP();}catch(e){}return r;};}
+if(typeof renderGear==='function'){var og=renderGear;renderGear=function(){var r=og.apply(this,arguments);try{updG();}catch(e){}return r;};}
+document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.target.closest('#petMergeAll')){e.preventDefault();window.mergeAllPets();}else if(e.target.closest('#gMergeAll')){e.preventDefault();window.mergeAllGear();}});
+})();
 </script>
 </body>
 </html>
