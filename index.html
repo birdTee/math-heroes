@@ -2401,9 +2401,9 @@ async function heroAnim(v,k,tgt,impact){
  if(!act.mult){const go=once(impact);const big=!!(act.group||act.big);await setAnim(v,big?'ult':'attack',i=>{if(i===(big?10:3))go();});go();v.busy=false;settle(v);return;}
  if(h.row==='f'){
   const go=once(()=>{if(h.fx)spawnFx(v.kind,isU?[3,4]:[0,1,2],tgt.x-10,tgt.y-65,isU?.78:.55,isU?7:14);impact();});
-  await tween(110,q=>v.ox=dir*q*70);
+  /*LUNGEv2*/await tween(85,q=>{v.ox=-dir*(q*q)*13;});await tween(120,q=>{const e=1-Math.pow(1-q,3);v.ox=dir*(-13+e*95);});
   await setAnim(v,isU?'ult':'attack',i=>{if((!isU&&i===3)||(isU&&i===h.uh))go();});go();
-  await tween(130,q=>v.ox=dir*70*(1-q));v.busy=false;settle(v);return;
+  await tween(155,q=>{const e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;v.ox=dir*82*(1-e);});v.ox=0;v.busy=false;settle(v);return;
  }
  const go=once(()=>SFX.shoot()||shots.push({kind:v.kind,shot:h.shot,big:isU,flip:v.flip,x:v.x+dir*65*US,y:v.y-78*US,tx:tgt.x-dir*20,ty:tgt.y-55,t:0,cb:()=>{if(h.fx)spawnFx(v.kind,[3],tgt.x,tgt.y-65,isU?.9:.58,1,.4);impact();}}));
  await setAnim(v,isU?'ult':'attack',i=>{if((!isU&&i===h.rel)||(isU&&i===10))go();});go();
@@ -3876,7 +3876,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797423784';
+const MH_BUILD='1797425525';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
