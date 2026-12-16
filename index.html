@@ -3674,7 +3674,7 @@ window.addEventListener('resize',()=>{try{if(YD.el&&YD.el.isConnected)yardRender
 {const _pi=petInfo;petInfo=function(ids){const r=_pi.apply(this,arguments);try{const p=petById(ACC,ids[ids.length-1]);const ps=$('petOvBody').querySelector('.pinfo .pst');if(p&&ps)ps.insertAdjacentHTML('beforeend',` · 💪 STR ${petStr(p.k)}/10`);}catch(e){}return r;};}
 
 // ================= Energy: everything that earns items / tokens / pets costs energy =================
-const EN_MAX=50,EN_MS=15*60*1000;
+const EN_MAX=99,EN_MS=15*60*1000;
 const EN_COST={story:L=>[3,4,5,6,7][Math.min(4,Math.floor((L-1)/20))],arena:2,room:2};
 const EN_BOLT=`<svg class="enb" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 1.5 4 13.2h6.3L8.8 22.5 20 9.8h-6.6z" fill="#FFD43B" stroke="#1d1838" stroke-width="2" stroke-linejoin="round"/><path d="M12.2 4.8 7.6 11.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></svg>`;
 function enSync(d){const now=Date.now();if(!d.en||typeof d.en.v!=='number')d.en={v:EN_MAX,t:now};const e=d.en;
@@ -3876,7 +3876,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797345030';
+const MH_BUILD='1797421987';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
