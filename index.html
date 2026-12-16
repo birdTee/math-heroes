@@ -195,7 +195,7 @@ img.inc{width:16px;height:16px;vertical-align:-3px}
 .qh{margin:10px 0 4px;font-size:.95rem}.quests{display:flex;flex-direction:column;gap:4px}.qrow{display:flex;align-items:center;gap:8px;font-size:.85rem;padding:3px 4px;border-radius:8px}.qrow img{width:22px;height:33px;object-fit:contain;margin-left:auto}
 .qc{width:18px;height:18px;border-radius:5px;border:2px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;color:#fff;flex:0 0 auto}.qrow.done .qc{background:#2E9A57;border-color:#2E9A57}.qrow.done .qt{color:var(--soft);text-decoration:line-through}
 .packov{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 42%,#33285c,#0c0918 75%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-.pstage{position:relative;width:min(68vw,320px,42vh);aspect-ratio:2/3}
+.pstage{position:relative;width:min(80vw,460px,78vh);aspect-ratio:2/3}
 .pburst{position:absolute;left:50%;top:50%;width:190%;transform:translate(-50%,-50%);animation:pspin 16s linear infinite;opacity:.8;pointer-events:none}
 @keyframes pspin{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .ppack{position:absolute;inset:0;animation:pfloat 2.6s ease-in-out infinite}.ppack canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -525,8 +525,8 @@ i.w.easy.on{background:#2E9A57;color:#fff}i.w.normal.on{background:#3A6FE0;color
 /* egg sprite strips */
 .egg.eimg{border:0;border-radius:0;box-shadow:none;background-color:transparent;background-size:600% 100%;background-position:0 0;background-repeat:no-repeat;width:auto;height:52px}
 .egg.eimg.lg{height:90px;width:auto}.egg.eimg.xl{height:200px;width:auto}
-.hstage .egg.eimg,.hatchov.crack .hstage .egg.eimg{animation:none;filter:none}
-.hatchov.open .hstage .egg.eimg{opacity:.55;transform:scale(1.05);transition:opacity .4s .3s}
+.hstage .egg.eimg,.hatchov .hstage .egg.eimg{animation:none}.hatchov.crack .hstage .egg.eimg{animation:hshake .16s ease-in-out 3;filter:brightness(1.15)}
+.hatchov.open .hstage .egg.eimg{opacity:0;transform:scale(1.18);transition:opacity .4s .12s,transform .4s .12s}@keyframes hshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
 .hatchov.open .hpet{z-index:2}
 .pshop .psR .egg.eimg{height:78px}
 .ecard .egg.eimg.lg{height:96px}
@@ -3079,9 +3079,9 @@ async function hatchEgg(t){if(!ACC||!(ACC.eggs&&ACC.eggs[t]>0))return;
  const ov=$('hatchOv'),P=PETS[p.k],R=PET_R[P.r];ov.hidden=false;ov.className='quizov hatchov';
  $('hatchBox').innerHTML=`<div class="hstage">${eggHtml(t,'xl')}<span class="hpet r${P.r}">${petImg(p.k)}</span></div><h3 class="hres"></h3><button type="button" class="sob go" id="hatchOk" hidden>Yay!</button>`;
  const eg=$('hatchBox').querySelector('.egg.eimg'),fr=i=>{if(eg)eg.style.backgroundPosition=(i*20)+'% 0';};
- if(eg)[[0,0],[160,1],[320,2],[480,1],[640,2],[780,0],[900,3],[1300,4],[1700,5]].forEach(([ms,i])=>setTimeout(()=>fr(i),ms));
- SFX.queue&&SFX.queue();setTimeout(()=>{ov.classList.add('crack');SFX.tap&&SFX.tap();},900);
- setTimeout(()=>{ov.classList.add('open','r'+P.r);SFX.win&&SFX.win();$('hatchBox').querySelector('.hres').innerHTML=`<span class="rtag r${P.r}">${R.n}</span> ${P.n}!`;$('hatchOk').hidden=false;},1700);
+ if(eg)[[0,0],[90,1],[190,2],[300,1],[410,2],[520,0],[650,3],[820,4],[980,5]].forEach(([ms,i])=>setTimeout(()=>fr(i),ms));
+ SFX.queue&&SFX.queue();setTimeout(()=>{ov.classList.add('crack');SFX.tap&&SFX.tap();},650);
+ setTimeout(()=>{ov.classList.add('open','r'+P.r);SFX.win&&SFX.win();$('hatchBox').querySelector('.hres').innerHTML=`<span class="rtag r${P.r}">${R.n}</span> ${P.n}!`;$('hatchOk').hidden=false;},1180);
  $('hatchOk').onclick=()=>{ov.hidden=true;};}
 
 // ---------- Story overlay
@@ -3876,7 +3876,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797423393';
+const MH_BUILD='1797423784';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
