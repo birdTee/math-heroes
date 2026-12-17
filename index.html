@@ -3879,7 +3879,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797505816';
+const MH_BUILD='1797509055';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -3920,5 +3920,23 @@ if(typeof renderGear==='function'){var og=renderGear;renderGear=function(){var r
 document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.target.closest('#petMergeAll')){e.preventDefault();window.mergeAllPets();}else if(e.target.closest('#gMergeAll')){e.preventDefault();window.mergeAllGear();}});
 })();
 </script>
+<style id="fixbatch1">
+/* (3) pack reveal: a generic .pback thumbnail rule (44x44, border) was also matching the
+   pack card's back FACE, shrinking it to a tiny box in the top-left corner. Reset it so the
+   back face fills the card like the front face does. */
+.pcard .pface.pback{width:100%;height:100%;border:0;border-radius:0;background:none}
+/* (2) ranking rows are flex: let the name grow so Elo + vs/fight buttons sit flush right */
+.arow2 .rn{flex:1 1 auto;min-width:0}
+.arow2 .re{flex:0 0 auto}
+/* (1) battle HUD on mobile: reserve the phase-pill row in every phase so #field stays
+   fixed and doesn't bounce when the pill shows/hides between turns */
+@media (max-width:640px){
+ #phaseLbl{min-height:30px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+ body #gameScreen.ph-math #phaseLbl,
+ body #gameScreen.ph-act #phaseLbl,
+ body.arauto #gameScreen.ph-math #phaseLbl,
+ body.arauto #gameScreen.ph-act #phaseLbl{display:flex!important;visibility:hidden!important}
+}
+</style>
 </body>
 </html>
