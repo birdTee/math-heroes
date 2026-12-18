@@ -1615,9 +1615,9 @@ const MUT={boost:{k:'boost',n:'Arcane Boost',cost:2,ally:1,group:1,magicOnly:1,s
 const MAGE=(w,u,ut)=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},{k:'ult',n:u,cost:4,mult:2,group:1,big:1,icon:'skl5'},{...MUT[ut]}];
 const S_HEAL={k:'heal',n:'Heal',cost:2,ally:1,heal:2.6,icon:'skl8'},S_CLEAN={k:'cleanse',n:'Cleanse',cost:1,ally:1,cleanse:1,heal:.5,icon:'ui10'};
 const H={
- tiger:{th:'Tiger Knight',cls:'Knight',row:'f',dt:'phys',hp:1090,atk:110,def:54,int:10,spd:45,fx:1,uh:10,acts:KNIGHT('wpn0')},
- rhino:{th:'Rhino Guardian',cls:'Knight',row:'f',dt:'phys',hp:1290,atk:80,def:78,int:10,spd:35,fx:1,uh:10,acts:KNIGHT('wpn6')},
- boar:{th:'Boar Berserker',cls:'Knight',row:'f',dt:'phys',hp:1040,atk:95,def:62,int:15,spd:50,fx:1,uh:10,acts:KNIGHT('wpn2')},
+ tiger:{th:'Tiger Knight',cls:'Knight',row:'f',dt:'phys',hp:1090,atk:77,def:54,int:10,spd:45,fx:1,uh:10,acts:KNIGHT('wpn0')},
+ rhino:{th:'Rhino Guardian',cls:'Knight',row:'f',dt:'phys',hp:1290,atk:56,def:78,int:10,spd:35,fx:1,uh:10,acts:KNIGHT('wpn6')},
+ boar:{th:'Boar Berserker',cls:'Knight',row:'f',dt:'phys',hp:1040,atk:67,def:62,int:15,spd:50,fx:1,uh:10,acts:KNIGHT('wpn2')},
  wolf:{th:'Wolf Assassin',cls:'Assassin',row:'f',dt:'phys',hp:770,atk:110,def:35,int:20,spd:90,fx:1,uh:10,acts:ASSASSIN('wpn4','Shadow Fang')},
  panther:{th:'Panther Rogue',cls:'Assassin',row:'f',dt:'phys',hp:715,atk:92,def:30,int:35,spd:95,fx:1,uh:10,acts:ASSASSIN('wpn5','Night Claw')},
  griffin:{th:'Griffin Archer',cls:'Archer',row:'b',dt:'phys',hp:600,atk:85,def:35,int:40,spd:70,fx:1,rel:3,shot:'arrow',acts:HUNTER('wpn8','Emerald Eagle')},
@@ -1627,7 +1627,7 @@ const H={
  dragon:{th:'Fire Dragon',cls:'Mage',row:'b',dt:'magic',hp:520,atk:30,def:44,int:72,spd:35,fx:1,rel:3,shot:'magic',acts:MAGE('wpn15','Dragon Flame','weaken')},
  rabbit:{th:'Rabbit Cleric',cls:'Support',row:'b',dt:'magic',hp:500,atk:15,def:25,int:75,spd:40,fx:1,rel:3,shot:'magic',
    acts:[{k:'bless',n:'Blessing',cost:3,ally:1,group:1,status:'defUp',turns:2,icon:'skl2'},{k:'revive',n:'Revive',cost:7,ally:1,dead:1,revive:.2,icon:'skl9'},{...S_HEAL},{...S_CLEAN}]},
- panda:{th:'Panda Warrior',cls:'Knight',row:'f',dt:'phys',hp:1180,atk:92,def:70,int:15,spd:40,fx:1,uh:10,acts:KNIGHT('xpandaa')},
+ panda:{th:'Panda Warrior',cls:'Knight',row:'f',dt:'phys',hp:1180,atk:64,def:70,int:15,spd:40,fx:1,uh:10,acts:KNIGHT('xpandaa')},
  leopard:{th:'Leopard Ninja',cls:'Assassin',row:'f',dt:'phys',hp:720,atk:108,def:30,int:20,spd:100,fx:1,uh:10,acts:ASSASSIN('xleoparda','Golden Flash')},
  mamba:{th:'Mamba Sorcerer',cls:'Mage',row:'b',dt:'magic',hp:500,atk:20,def:30,int:92,spd:30,fx:1,rel:3,shot:'magic',acts:[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:'xmambaa'},{k:'ult',n:'Dark Vortex',cost:4,mult:2,group:1,big:1,icon:'xmambau'},{k:'expose',n:'Dark Curse',cost:2,status:'defDown',turns:2,icon:'skl12'}]},
  axolotl:{th:'Axolotl Healer',cls:'Support',row:'b',dt:'magic',hp:560,atk:15,def:30,int:78,spd:45,fx:1,rel:3,shot:'magic',acts:[{...S_HEAL,icon:'xaxolotla'},{k:'theal',n:'Healing Rain',cost:4,ally:1,group:1,heal:1.6,big:1,icon:'xaxolotlu'},{...S_CLEAN},{k:'bless',n:'Bubble Guard',cost:3,ally:1,group:1,status:'defUp',turns:2,icon:'skl3'}]},
@@ -3895,7 +3895,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797596644';
+const MH_BUILD='1797615346';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
