@@ -1649,8 +1649,8 @@ const M={
  lantern:{th:'Lantern Wisp',row:'b',hp:800,atk:20,def:30,int:140,spd:30,dt:'magic',h:104,shot:'#5FF2D8'},
  shaman:{th:'Slime Shaman',row:'b',hp:750,atk:20,def:35,int:110,spd:30,dt:'magic',h:100,shot:'#C27CFF',heal:1},
  lavagolem:{th:'Lava Golem',row:'f',hp:1500,atk:120,def:85,int:10,spd:20,dt:'phys',h:112},
- skullboar:{th:'Skull Boar',row:'f',hp:1100,atk:140,def:50,int:40,spd:40,dt:'phys',h:96},
- skeleton:{th:'Skeleton Knight',row:'f',hp:950,atk:140,def:60,int:45,spd:45,dt:'phys',h:104},
+ skullboar:{th:'Skull Boar',row:'f',hp:1100,atk:140,def:50,int:40,mres:90,spd:40,dt:'phys',h:96},
+ skeleton:{th:'Skeleton Knight',row:'f',hp:950,atk:140,def:60,int:45,mres:115,spd:45,dt:'phys',h:104},
  hellhound:{th:'Hellhound',row:'b',hp:850,atk:30,def:35,int:130,spd:60,dt:'magic',h:96,shot:'#FF8A2F'},
  demonmage:{th:'Demon Mage',row:'b',hp:800,atk:20,def:30,int:150,spd:30,dt:'magic',h:106,shot:'#FF4D2E'},
  chomper:{th:'Chomper',row:'b',hp:900,atk:130,def:40,int:30,spd:30,dt:'phys',h:104,shot:'#B6F05A'},
@@ -2149,13 +2149,13 @@ function buildWave(stage,w,n,diff){
  return u;
 }
 const mh=v=>US*M[v.kind].h*(v.mini?1.3:1)*(M[v.kind].boss?1.45:1.3);
-function statsOf(u){const b=u.side!=='m'?H[u.kind]:M[u.kind];const k=(u.mini?1.3:1),g=hasSt(u,'guard');return {cls:u.side!=='m'?b.cls:'',dt:b.dt,atk:b.atk*k,def:b.def*(g?1.6:1),int:b.int*k*(g?1.3:1),spd:b.spd,arch:u.side!=='m'&&b.cls==='Archer',caster:b.dt==='magic',matk:(hasSt(u,'matkUp')?1.3:1)*(hasSt(u,'matkDown')?.6:1),takeP:(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1),takeM:(hasSt(u,'mshield')?.6:1)*(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1)};}
+function statsOf(u){const b=u.side!=='m'?H[u.kind]:M[u.kind];const k=(u.mini?1.3:1),g=hasSt(u,'guard');return {cls:u.side!=='m'?b.cls:'',dt:b.dt,atk:b.atk*k,def:b.def*(g?1.6:1),int:b.int*k*(g?1.3:1),mres:(b.mres!=null?b.mres:b.int)*k*(g?1.3:1),spd:b.spd,arch:u.side!=='m'&&b.cls==='Archer',caster:b.dt==='magic',matk:(hasSt(u,'matkUp')?1.3:1)*(hasSt(u,'matkDown')?.6:1),takeP:(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1),takeM:(hasSt(u,'mshield')?.6:1)*(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1)};}
 let DODGE={base:.03,k:.004,cap:.35,acc:.6,accArch:1.3,accKnight:1},MRES=1.3,KNIGHT_CRIT=.5;
 function dodgeChance(a,t){return Math.max(0,Math.min(DODGE.cap+(t.dodgeB||0),(t.dodgeB||0)+DODGE.base+(t.spd-a.spd*(a.arch?DODGE.accArch:a.cls==='Knight'?DODGE.accKnight:DODGE.acc))*DODGE.k));}
 function calc(a,mult,t,info){let d,f;
  if(Math.random()<dodgeChance(a,t))return null;
  if(a.dt==='phys'){f=100/(100+t.def*1.5)*(t.takeP||1);d=a.atk*mult*f;}
- else{f=100/(100+t.int*MRES)*(t.takeM||1);d=a.int*(a.matk||1)*mult*.85*f;}
+ else{f=100/(100+(t.mres!=null?t.mres:t.int)*MRES)*(t.takeM||1);d=a.int*(a.matk||1)*mult*.85*f;}
  if(a.arch&&t.caster){d*=1.3;if(info)info.tag='weak';}else if(info){if(f<.5)info.tag='resist';else if(f>.85)info.tag='weak';}
  return Math.round(d*(.95+Math.random()*.1));}
 const alive=(side,row)=>Object.values(G.units).filter(u=>u.side===side&&u.hp>0&&(!row||u.row===row));
@@ -3126,7 +3126,7 @@ const GKEYS=Object.keys(GSLOT),GBOUND={weapon:1};
 const GCLS=['Knight','Assassin','Archer','Mage','Support'];
 const GCLS_I={Knight:'🛡️',Assassin:'🗡️',Archer:'🏹',Mage:'🔮',Support:'💚'};
 // ability values by rarity [C,R,U,S] (grow +8% per item level)
-const AB_N={dmgB:['Damage','%'],stunB:['Stun chance','%'],brk:['Armor break chance','%'],critB:['Crit chance','%'],critD:['Crit damage','%'],ls:['Lifesteal','%'],combo:['Extra hit chance','%'],pen:['Ignore enemy DEF','%'],hcut:['Anti-heal hit chance','%'],
+const AB_N={mres:['Magic armor',''],dmgB:['Damage','%'],stunB:['Stun chance','%'],brk:['Armor break chance','%'],critB:['Crit chance','%'],critD:['Crit damage','%'],ls:['Lifesteal','%'],combo:['Extra hit chance','%'],pen:['Ignore enemy DEF','%'],hcut:['Anti-heal hit chance','%'],
  healB:['Heal power','%'],guardT:['Team shield at start','turns'],atkUpT:['Team ATK UP at start','turns'],guardS:['Self shield at start','turns'],
  dmgRed:['All damage taken','-%'],pRed:['Physical damage taken','-%'],mRed:['Magic damage taken','-%'],critRes:['Enemy crit chance','-%'],stunRes:['Stun resist','%'],refl:['Reflect damage','%'],dodgeB:['Dodge','%'],regen:['Regen each turn','% HP'],reflM:['Reflect melee damage','%'],stunAll:['Stun whole enemy team','%'],zap:['Lightning strike chance','%'],petAtk:['Team pets ATK','%']};
 // weapons: power for the hero who holds it (Support weapons also help the team)
@@ -3228,9 +3228,9 @@ const statTxt=st=>{const a=Object.entries(st).filter(([k,v])=>v&&STAT_N[k]).map(
 // ---- engine hooks: equipped gear boosts the hero (Story + Arena)
 {const _bu=buildUnits;buildUnits=function(roster,stage,diff,pvp){const u=_bu(roster,stage,diff,pvp);
  roster.forEach(r=>{if(!r.eq)return;const x=Object.values(u).find(v=>v.peer===r.peer);if(!x)return;x.eq=r.eq;x.max+=r.eq.hp||0;x.hp=x.max;if(r.eq.guardS){x.st=x.st||{};x.st.guard=Math.max(x.st.guard||0,r.eq.guardS+1);}if(r.eq.petAtk)Object.values(u).filter(v=>v.side===x.side&&H[v.kind]&&H[v.kind].pet).forEach(v=>{v.petAtkB=Math.max(v.petAtkB||0,r.eq.petAtk);});[['guardT','guard'],['atkUpT','atkUp']].forEach(([k,sn])=>{if(r.eq[k])Object.values(u).filter(v=>v.side===x.side).forEach(v=>{v.st=v.st||{};v.st[sn]=Math.max(v.st[sn]||0,r.eq[k]+1);});});});return u;};}
-{const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;if(s.dt==='magic')s.int+=e.pow||0;else s.atk+=e.pow||0;s.def+=e.def||0;s.int+=e.int||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];}if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
+{const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;if(s.dt==='magic')s.int+=e.pow||0;else s.atk+=e.pow||0;s.def+=e.def||0;s.int+=e.int||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];s.mres=s.int+(e.mres||0);}if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
 
-{const _c=calc;calc=function(a,mult,t,info){let tt=t;if(a.pen&&a.dt==='phys')tt={...t,def:t.def*(1-Math.min(.8,a.pen))};else if(a.pen)tt={...t,int:t.int*(1-Math.min(.8,a.pen))};let d=_c(a,mult,tt,info);if(d===null)return d;
+{const _c=calc;calc=function(a,mult,t,info){let tt=t;if(a.pen&&a.dt==='phys')tt={...t,def:t.def*(1-Math.min(.8,a.pen))};else if(a.pen)tt={...t,mres:(t.mres!=null?t.mres:t.int)*(1-Math.min(.8,a.pen))};let d=_c(a,mult,tt,info);if(d===null)return d;
  const red=(t.dmgRed||0)+(a.dt==='magic'?(t.mRed||0):(t.pRed||0));if(red)d*=1-Math.min(.6,red);return Math.round(d);};}
 {const _ht=hostTurnStart;hostTurnStart=function(gid){try{if(G&&G.gid===gid&&(G.turn||0)>0)Object.values(G.units).forEach(u=>{if(u.hp>0&&u.eq&&u.eq.regen&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+Math.round(u.max*u.eq.regen));});}catch(e){}return _ht(gid);};}
 // ---- Equipment overlay: role tabs · hero in the middle · drag to equip / merge · tap for info
@@ -3879,7 +3879,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797509055';
+const MH_BUILD='1797573607';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
