@@ -3483,19 +3483,19 @@ const AR_TURNS=10;
  return _h.apply(this,arguments);};}
 {const _so=showOver;showOver=function(r){document.body.classList.remove('arauto');return _so.apply(this,arguments);};}
 // ===== Arena: continuous auto battle, smart full-power plans, 1.5x speed =====
-function arPlan(src){const acts=H[src.kind].acts||[];let bud=MAXM;const q=[],used={};
+function arPlan(src){const acts=H[src.kind].acts||[];const isPet=!!(H[src.kind]&&H[src.kind].pet),QN=isPet?1:MAXQ;let bud=MAXM;const q=[],used={};
  const foes=Object.values(G.units).filter(u=>u.side!==src.side&&u.hp>0);
  const neg=u=>u.st&&(u.st.stun||u.st.defDown||u.st.matkDown);
- for(let i=0;i<MAXQ&&bud>0;i++){let best=null,bv=0,bt=null;
-  for(const a of acts){if(a.cost>bud)continue;const tg=Object.values(G.units).filter(t=>{try{return validTarget(src,a,t)}catch(e){return false}});if(!tg.length)continue;let v=0,t=null;
+ for(let i=0;i<QN&&bud>0;i++){let best=null,bv=0,bt=null;
+  for(const a of acts){if((a.cost||2)>bud)continue;const tg=Object.values(G.units).filter(t=>{try{return validTarget(src,a,t)}catch(e){return false}});if(!tg.length)continue;let v=0,t=null;
    if(a.revive){if(used.revive)continue;t=tg[0];v=9;}
    else if(a.mult){t=tg.slice().sort((x,y)=>x.hp-y.hp)[0];v=a.mult*(a.hits||1)*(a.group?Math.max(1,foes.length):1)+(a.stun?1:0);}
    else if(a.heal||a.healPct){const hurt=tg.filter(u=>u.hp>0&&u.hp<u.max*.75);if(!hurt.length)continue;hurt.sort((x,y)=>x.hp/x.max-y.hp/y.max);t=hurt[0];v=(a.group?hurt.length:1)*5*(1-t.hp/t.max)+(a.cleanse&&tg.some(neg)?2:0);}
    else if(a.cleanse){const n=tg.filter(neg);if(!n.length)continue;t=n[0];v=2;}
    else if(a.status){if(used[a.k])continue;const fresh=tg.filter(u=>!(u.st&&u.st[a.status]));if(!fresh.length)continue;t=a.self?src:fresh[0];v=a.group?1.3*fresh.length:(a.ally||a.self?1.8:2.4);if(a.status==='guard'&&src.hp/src.max>.6)v=.6;}
    else continue;
-   const sc=v/a.cost+v*.04;if(sc>bv){bv=sc;best=a;bt=t;}}
-  if(!best)break;bud-=best.cost;used[best.k]=1;q.push({k:best.k,tgt:best.self?src.key:bt.key});}
+   const sc=v/(a.cost||2)+v*.04;if(sc>bv){bv=sc;best=a;bt=t;}}
+  if(!best)break;bud-=(best.cost||2);used[best.k]=1;q.push({k:best.k,tgt:best.self?src.key:bt.key});}
  return q;}
 {const _ht=hostTurnStart;hostTurnStart=function(gid){_ht.apply(this,arguments);
  if(!G||G.stage!=='arena'||G.over||G.phase!=='math'||!hostOk(gid))return;clearTimeout(G.timer);G.phase='act';
@@ -3879,7 +3879,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797573607';
+const MH_BUILD='1797578434';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
