@@ -1602,11 +1602,11 @@ const KNIGHT=w=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},
  {k:'bash',n:'Shield Bash',cost:2,mult:1.2,stun:.5,icon:'skl15'},
  {k:'recover',n:'Recovery',cost:2,self:1,healPct:.15,icon:'skl8'}];
 const ASSASSIN=(w,u)=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},
- {k:'crit',n:'Critical Strike',cost:2,mult:2,crit:.4,critMul:1.6,icon:'skl11'},
+ {k:'crit',n:'Critical Strike',cost:2,mult:2,crit:.55,critMul:1.75,icon:'skl11'},
  {k:'double',n:'Double Attack',cost:2,mult:1,hits:2,extra:.4,icon:'skl1'},
  {k:'step',n:'Shadow Step',cost:3,mult:1.4,dive:1,icon:'skl13'},
- {k:'ult',n:u,cost:4,mult:3.8,dive:1,sureCrit:1,big:1,icon:'skl0'}];
-const HUNTER=(w,u)=>[{k:'atk',n:'Aimed Shot',cost:1,mult:1.6,front:1,icon:w},
+ {k:'ult',n:u,cost:4,mult:4.6,dive:1,sureCrit:1,big:1,icon:'skl0'}];
+const HUNTER=(w,u)=>[{k:'atk',n:'Aimed Shot',cost:1,mult:1.75,front:1,icon:w},
  {k:'rain',n:'Arrow Rain',cost:3,mult:.7,group:1,icon:'skl7'},
  {k:'ult',n:u,cost:4,mult:5,pierce:1,big:1,icon:'skl6'}];
 const MUT={boost:{k:'boost',n:'Arcane Boost',cost:2,ally:1,group:1,magicOnly:1,status:'matkUp',turns:2,icon:'skl10'},
@@ -1615,9 +1615,9 @@ const MUT={boost:{k:'boost',n:'Arcane Boost',cost:2,ally:1,group:1,magicOnly:1,s
 const MAGE=(w,u,ut)=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},{k:'ult',n:u,cost:4,mult:2,group:1,big:1,icon:'skl5'},{...MUT[ut]}];
 const S_HEAL={k:'heal',n:'Heal',cost:2,ally:1,heal:2.6,icon:'skl8'},S_CLEAN={k:'cleanse',n:'Cleanse',cost:1,ally:1,cleanse:1,heal:.5,icon:'ui10'};
 const H={
- tiger:{th:'Tiger Knight',cls:'Knight',row:'f',dt:'phys',hp:1210,atk:110,def:65,int:10,spd:45,fx:1,uh:10,acts:KNIGHT('wpn0')},
- rhino:{th:'Rhino Guardian',cls:'Knight',row:'f',dt:'phys',hp:1440,atk:80,def:95,int:10,spd:35,fx:1,uh:10,acts:KNIGHT('wpn6')},
- boar:{th:'Boar Berserker',cls:'Knight',row:'f',dt:'phys',hp:1150,atk:95,def:75,int:15,spd:50,fx:1,uh:10,acts:KNIGHT('wpn2')},
+ tiger:{th:'Tiger Knight',cls:'Knight',row:'f',dt:'phys',hp:1090,atk:110,def:54,int:10,spd:45,fx:1,uh:10,acts:KNIGHT('wpn0')},
+ rhino:{th:'Rhino Guardian',cls:'Knight',row:'f',dt:'phys',hp:1290,atk:80,def:78,int:10,spd:35,fx:1,uh:10,acts:KNIGHT('wpn6')},
+ boar:{th:'Boar Berserker',cls:'Knight',row:'f',dt:'phys',hp:1040,atk:95,def:62,int:15,spd:50,fx:1,uh:10,acts:KNIGHT('wpn2')},
  wolf:{th:'Wolf Assassin',cls:'Assassin',row:'f',dt:'phys',hp:770,atk:110,def:35,int:20,spd:90,fx:1,uh:10,acts:ASSASSIN('wpn4','Shadow Fang')},
  panther:{th:'Panther Rogue',cls:'Assassin',row:'f',dt:'phys',hp:715,atk:92,def:30,int:35,spd:95,fx:1,uh:10,acts:ASSASSIN('wpn5','Night Claw')},
  griffin:{th:'Griffin Archer',cls:'Archer',row:'b',dt:'phys',hp:600,atk:85,def:35,int:40,spd:70,fx:1,rel:3,shot:'arrow',acts:HUNTER('wpn8','Emerald Eagle')},
@@ -1627,7 +1627,7 @@ const H={
  dragon:{th:'Fire Dragon',cls:'Mage',row:'b',dt:'magic',hp:520,atk:30,def:44,int:72,spd:35,fx:1,rel:3,shot:'magic',acts:MAGE('wpn15','Dragon Flame','weaken')},
  rabbit:{th:'Rabbit Cleric',cls:'Support',row:'b',dt:'magic',hp:500,atk:15,def:25,int:75,spd:40,fx:1,rel:3,shot:'magic',
    acts:[{k:'bless',n:'Blessing',cost:3,ally:1,group:1,status:'defUp',turns:2,icon:'skl2'},{k:'revive',n:'Revive',cost:7,ally:1,dead:1,revive:.2,icon:'skl9'},{...S_HEAL},{...S_CLEAN}]},
- panda:{th:'Panda Warrior',cls:'Knight',row:'f',dt:'phys',hp:1320,atk:92,def:85,int:15,spd:40,fx:1,uh:10,acts:KNIGHT('xpandaa')},
+ panda:{th:'Panda Warrior',cls:'Knight',row:'f',dt:'phys',hp:1180,atk:92,def:70,int:15,spd:40,fx:1,uh:10,acts:KNIGHT('xpandaa')},
  leopard:{th:'Leopard Ninja',cls:'Assassin',row:'f',dt:'phys',hp:720,atk:108,def:30,int:20,spd:100,fx:1,uh:10,acts:ASSASSIN('xleoparda','Golden Flash')},
  mamba:{th:'Mamba Sorcerer',cls:'Mage',row:'b',dt:'magic',hp:500,atk:20,def:30,int:92,spd:30,fx:1,rel:3,shot:'magic',acts:[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:'xmambaa'},{k:'ult',n:'Dark Vortex',cost:4,mult:2,group:1,big:1,icon:'xmambau'},{k:'expose',n:'Dark Curse',cost:2,status:'defDown',turns:2,icon:'skl12'}]},
  axolotl:{th:'Axolotl Healer',cls:'Support',row:'b',dt:'magic',hp:560,atk:15,def:30,int:78,spd:45,fx:1,rel:3,shot:'magic',acts:[{...S_HEAL,icon:'xaxolotla'},{k:'theal',n:'Healing Rain',cost:4,ally:1,group:1,heal:1.6,big:1,icon:'xaxolotlu'},{...S_CLEAN},{k:'bless',n:'Bubble Guard',cost:3,ally:1,group:1,status:'defUp',turns:2,icon:'skl3'}]},
@@ -2149,7 +2149,7 @@ function buildWave(stage,w,n,diff){
  return u;
 }
 const mh=v=>US*M[v.kind].h*(v.mini?1.3:1)*(M[v.kind].boss?1.45:1.3);
-function statsOf(u){const b=u.side!=='m'?H[u.kind]:M[u.kind];const k=(u.mini?1.3:1),g=hasSt(u,'guard');return {cls:u.side!=='m'?b.cls:'',dt:b.dt,atk:b.atk*k,def:b.def*(g?1.6:1),int:b.int*k*(g?1.3:1),mres:(b.mres!=null?b.mres:b.int)*k*(g?1.3:1),spd:b.spd,arch:u.side!=='m'&&b.cls==='Archer',caster:b.dt==='magic',matk:(hasSt(u,'matkUp')?1.3:1)*(hasSt(u,'matkDown')?.6:1),takeP:(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1),takeM:(hasSt(u,'mshield')?.6:1)*(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1)};}
+function statsOf(u){const b=u.side!=='m'?H[u.kind]:M[u.kind];const k=(u.mini?1.3:1),g=hasSt(u,'guard');return {cls:u.side!=='m'?b.cls:'',dt:b.dt,atk:b.atk*k,def:b.def*(g?1.6:1),int:b.int*k,mres:(b.mres!=null?b.mres:b.int)*k,spd:b.spd,arch:u.side!=='m'&&b.cls==='Archer',caster:b.dt==='magic',matk:(hasSt(u,'matkUp')?1.3:1)*(hasSt(u,'matkDown')?.6:1),takeP:(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1),takeM:(hasSt(u,'mshield')?.6:1)*(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1)};}
 let DODGE={base:.03,k:.004,cap:.35,acc:.6,accArch:1.3,accKnight:1},MRES=1.3,KNIGHT_CRIT=.5;
 function dodgeChance(a,t){return Math.max(0,Math.min(DODGE.cap+(t.dodgeB||0),(t.dodgeB||0)+DODGE.base+(t.spd-a.spd*(a.arch?DODGE.accArch:a.cls==='Knight'?DODGE.accKnight:DODGE.acc))*DODGE.k));}
 function calc(a,mult,t,info){let d,f;
@@ -3229,7 +3229,7 @@ const statTxt=st=>{const a=Object.entries(st).filter(([k,v])=>v&&STAT_N[k]).map(
 {const _bu=buildUnits;buildUnits=function(roster,stage,diff,pvp){const u=_bu(roster,stage,diff,pvp);
  roster.forEach(r=>{if(!r.eq)return;const x=Object.values(u).find(v=>v.peer===r.peer);if(!x)return;x.eq=r.eq;x.max+=r.eq.hp||0;x.hp=x.max;if(r.eq.guardS){x.st=x.st||{};x.st.guard=Math.max(x.st.guard||0,r.eq.guardS+1);}if(r.eq.petAtk)Object.values(u).filter(v=>v.side===x.side&&H[v.kind]&&H[v.kind].pet).forEach(v=>{v.petAtkB=Math.max(v.petAtkB||0,r.eq.petAtk);});[['guardT','guard'],['atkUpT','atkUp']].forEach(([k,sn])=>{if(r.eq[k])Object.values(u).filter(v=>v.side===x.side).forEach(v=>{v.st=v.st||{};v.st[sn]=Math.max(v.st[sn]||0,r.eq[k]+1);});});});return u;};}
 {const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;if(s.dt==='magic')s.int+=e.pow||0;else s.atk+=e.pow||0;s.def+=e.def||0;s.int+=e.int||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];s.mres=s.int+(e.mres||0);}if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
-{const _st2=statsOf;const PAURA={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};const CLB={Knight:1.2,Support:1.3,Archer:1.15};
+{const _st2=statsOf;const PAURA={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};const CLB={Support:1.3,Archer:1.15};
 function teamAura(side){if(typeof G==='undefined'||!G||!G.units)return {};if(!G._aura||G._aura.t!==G.turn)G._aura={t:G.turn};if(G._aura[side])return G._aura[side];const A={atk:0,crit:0,mres:0,dodge:0,dmgRed:0,acc:0};Object.values(G.units).forEach(u=>{if(u.side!==side||u.hp<=0)return;const p=(u.kind||'').split('_');if(p[0]!=='pet')return;const pa=PAURA[p[1]];if(!pa)return;const lv=+p[2]||0;A[pa[0]]+=pa[1]*(.5+.1*Math.min(5,lv));});G._aura[side]=A;return A;}
 window.teamAura=teamAura;window.PAURA=PAURA;
 statsOf=function(u){const s=_st2(u);if(u.side!=='m'&&H[u.kind]){
@@ -3895,7 +3895,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797591774';
+const MH_BUILD='1797596644';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
