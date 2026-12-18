@@ -1602,10 +1602,10 @@ const KNIGHT=w=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},
  {k:'bash',n:'Shield Bash',cost:2,mult:1.2,stun:.5,icon:'skl15'},
  {k:'recover',n:'Recovery',cost:2,self:1,healPct:.15,icon:'skl8'}];
 const ASSASSIN=(w,u)=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},
- {k:'crit',n:'Critical Strike',cost:2,mult:2,crit:.6,critMul:1.8,icon:'skl11'},
+ {k:'crit',n:'Critical Strike',cost:2,mult:2,crit:.4,critMul:1.6,icon:'skl11'},
  {k:'double',n:'Double Attack',cost:2,mult:1,hits:2,extra:.4,icon:'skl1'},
  {k:'step',n:'Shadow Step',cost:3,mult:1.4,dive:1,icon:'skl13'},
- {k:'ult',n:u,cost:4,mult:6.5,dive:1,sureCrit:1,big:1,icon:'skl0'}];
+ {k:'ult',n:u,cost:4,mult:3.8,dive:1,sureCrit:1,big:1,icon:'skl0'}];
 const HUNTER=(w,u)=>[{k:'atk',n:'Aimed Shot',cost:1,mult:1.6,front:1,icon:w},
  {k:'rain',n:'Arrow Rain',cost:3,mult:.7,group:1,icon:'skl7'},
  {k:'ult',n:u,cost:4,mult:5,pierce:1,big:1,icon:'skl6'}];
@@ -1823,7 +1823,7 @@ function renderAcct(){
   const rows=Object.keys(STAGES).map(k=>{const s=w[k]||{};return `<div class="arow"><span>${STAGES[k].th}</span><span class="wb">${['easy','normal','hard'].map(d=>`<i class="w ${d}${s[d]?' on':''}" title="${DIFF[d].th}${s[d]?' – won '+s[d]+'×':''}">${DIFF[d].th[0]}</i>`).join('')}</span></div>`;}).join('');
   const np=(ACC.packs||[]).length,qd=ACC.quests||{};
     $('acctStats').innerHTML=(np?`<button class="packBtn has" id="packBtn" type="button"><img alt="" src="${PK.icon}"><span>Open pack${np>1?'s':''} (${np})</span></button>`:'')
-   +`<div class="stchips"><span class="stc"><img alt="" src="${PK.heroic||PK.back}"><span><b>${(ACC.owned||[]).length}<small>/${HORDER.length}</small></b><small>Heroes</small></span></span><span class="stc"><img alt="" src="${PK.coin}"><span><b>${ACC.tokens||0}</b><small>Hero Tokens</small></span></span></div>`+(ACC.tickets?`<p class="hint">Hero tickets: <b>${ACC.tickets}</b></p>`:'');
+   +`<div class="stchips"><span class="stc"><img alt="" src="pets/ui_m_heroes.webp"><span><b>${(ACC.owned||[]).length}<small>/${HORDER.length}</small></b><small>Heroes</small></span></span><span class="stc"><img alt="" src="${PK.coin}"><span><b>${ACC.tokens||0}</b><small>Hero Tokens</small></span></span></div>`+(ACC.tickets?`<p class="hint">Hero tickets: <b>${ACC.tickets}</b></p>`:'');
   $('acctMore').innerHTML=`<h4 class="qh">Daily Quests</h4><div class="quests daily">${(()=>{const dd=(ACC.daily&&ACC.daily.day===today())?ACC.daily:{g24:[0,0,0,0,0],pvp:0};const g=dd.g24.filter(Boolean).length;return `<div class="qrow${dd.pvp?' done':''}"><span class="qc">${dd.pvp?'✓':''}</span><span class="qt">Win a PvP battle with equal teams</span><span class="qtk"><img alt="" src="${PK.coin}">+${PVP_DAILY}</span></div><div class="qrow${g>=5?' done':''}"><span class="qc">${g>=5?'✓':''}</span><span class="qt">Practice Area (Game 24): ${g}/5</span><span class="qtk"><img alt="" src="${PK.coin}">+15</span></div>`;})()}</div>${qGroupsHtml(qd)}<h4 class="qh">Dungeon Quest</h4><div class="quests">${QUESTS.filter(q=>!q.g).map(q=>`<div class="qrow${qd[q.id]?' done':''}"><span class="qc">${qd[q.id]?'✓':''}</span><span class="qt">${q.t}</span><span class="qtk"><img alt="" src="${PK.coin}">+${q.tok}</span></div>`).join('')}</div>`+`<h4 class="qh">Wins</h4>`+rows;
   const pb=$('packBtn');if(pb)pb.onclick=openPackUI;}
  if(!ACC)$('acctMore').innerHTML='';renderShop();renderObBanners();
@@ -3229,6 +3229,22 @@ const statTxt=st=>{const a=Object.entries(st).filter(([k,v])=>v&&STAT_N[k]).map(
 {const _bu=buildUnits;buildUnits=function(roster,stage,diff,pvp){const u=_bu(roster,stage,diff,pvp);
  roster.forEach(r=>{if(!r.eq)return;const x=Object.values(u).find(v=>v.peer===r.peer);if(!x)return;x.eq=r.eq;x.max+=r.eq.hp||0;x.hp=x.max;if(r.eq.guardS){x.st=x.st||{};x.st.guard=Math.max(x.st.guard||0,r.eq.guardS+1);}if(r.eq.petAtk)Object.values(u).filter(v=>v.side===x.side&&H[v.kind]&&H[v.kind].pet).forEach(v=>{v.petAtkB=Math.max(v.petAtkB||0,r.eq.petAtk);});[['guardT','guard'],['atkUpT','atkUp']].forEach(([k,sn])=>{if(r.eq[k])Object.values(u).filter(v=>v.side===x.side).forEach(v=>{v.st=v.st||{};v.st[sn]=Math.max(v.st[sn]||0,r.eq[k]+1);});});});return u;};}
 {const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;if(s.dt==='magic')s.int+=e.pow||0;else s.atk+=e.pow||0;s.def+=e.def||0;s.int+=e.int||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];s.mres=s.int+(e.mres||0);}if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
+{const _st2=statsOf;const PAURA={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};const CLB={Knight:1.2,Support:1.3,Archer:1.15};
+function teamAura(side){if(typeof G==='undefined'||!G||!G.units)return {};if(!G._aura||G._aura.t!==G.turn)G._aura={t:G.turn};if(G._aura[side])return G._aura[side];const A={atk:0,crit:0,mres:0,dodge:0,dmgRed:0,acc:0};Object.values(G.units).forEach(u=>{if(u.side!==side||u.hp<=0)return;const p=(u.kind||'').split('_');if(p[0]!=='pet')return;const pa=PAURA[p[1]];if(!pa)return;const lv=+p[2]||0;A[pa[0]]+=pa[1]*(.5+.1*Math.min(5,lv));});G._aura[side]=A;return A;}
+window.teamAura=teamAura;window.PAURA=PAURA;
+statsOf=function(u){const s=_st2(u);if(u.side!=='m'&&H[u.kind]){
+ if(H[u.kind].pet){if(s.dt==='magic')s.int=Math.round(s.int*1.5);else s.atk=Math.round(s.atk*1.5);}
+ else if(CLB[s.cls]){const m=CLB[s.cls];if(s.dt==='magic')s.int=Math.round(s.int*m);else s.atk=Math.round(s.atk*m);}
+ if(G&&G.units&&Object.values(G.units).indexOf(u)>=0){const A=teamAura(u.side);
+  if(A.atk){s.atk=Math.round(s.atk*(1+A.atk));s.int=Math.round(s.int*(1+A.atk));}
+  if(A.crit)s.critB=(s.critB||0)+A.crit;
+  if(A.mres)s.mres=(s.mres||0)+A.mres;
+  if(A.dodge)s.dodgeB=(s.dodgeB||0)+A.dodge;
+  if(A.dmgRed){s.takeP=(s.takeP||1)*(1-A.dmgRed);s.takeM=(s.takeM||1)*(1-A.dmgRed);}
+  if(A.acc!=null)s.acc=A.acc;}
+ }return s;};}
+{const _dc=dodgeChance;dodgeChance=function(a,t){return Math.max(0,_dc(a,t)-((a&&a.acc)||0));};}
+
 
 {const _c=calc;calc=function(a,mult,t,info){let tt=t;if(a.pen&&a.dt==='phys')tt={...t,def:t.def*(1-Math.min(.8,a.pen))};else if(a.pen)tt={...t,mres:(t.mres!=null?t.mres:t.int)*(1-Math.min(.8,a.pen))};let d=_c(a,mult,tt,info);if(d===null)return d;
  const red=(t.dmgRed||0)+(a.dt==='magic'?(t.mRed||0):(t.pRed||0));if(red)d*=1-Math.min(.6,red);return Math.round(d);};}
@@ -3879,7 +3895,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797587558';
+const MH_BUILD='1797590913';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
