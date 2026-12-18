@@ -2572,7 +2572,7 @@ function resetBattleUI(){
 }
 function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
 function pvpRes(w){if(w==='draw')return 'draw';return G&&G.me&&((G.me.side==='h')===(w==='A'))?'win':'lose';}
-function showOver(r){if(G&&G.pvp){r==='win'?SFX.win():SFX.lose();$('over').hidden=false;$('loot').innerHTML=(r==='win'?['rew6','rew8','rew9']:['ui12']).map(k=>`<img alt="" src="${IC(k)}">`).join('');
+function showOver(r){try{if(G&&G.units&&typeof V!=='undefined'){for(const k in V){if(G.units[k]){V[k].hpShown=G.units[k].hp;if(G.units[k].hp<=0)V[k].dead=1;}}if(typeof syncDeaths==='function')syncDeaths();}}catch(e){}if(G&&G.pvp){r==='win'?SFX.win():SFX.lose();$('over').hidden=false;$('loot').innerHTML=(r==='win'?['rew6','rew8','rew9']:['ui12']).map(k=>`<img alt="" src="${IC(k)}">`).join('');
   $('overT').textContent=r==='win'?'Victory!':r==='draw'?'Draw!':'Defeated…';
   $('overP').textContent=(G.timeup?'Out of turns – the team with more HP left wins. ':'')+(r==='win'?`Your team won the PvP battle in ${G.turnNo||1} turns!`:r==='draw'?'Both teams are equally strong. Rematch?':'The other team won this time. Rematch?');
   if(r==='win'&&ACC&&G.me&&!G.recorded){G.recorded=1;const a=G.roster.filter(x=>x.team==='A').length,b=G.roster.filter(x=>x.team==='B').length;
@@ -2874,7 +2874,7 @@ PKEYS.forEach(k=>{const im=new Image();im.decoding='async';im.src=PET_DIR+k+'.we
 const petReady=sp=>{const im=PETIMG[sp];return !!(im&&im.complete&&im.naturalWidth);};
 function petCanvas(sp){if(petCv[sp])return petCv[sp];const c=document.createElement('canvas');c.width=c.height=160;const g=c.getContext('2d');g.textAlign='center';g.textBaseline='middle';g.font='120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';g.fillText(PETS[sp].e,80,88);petCv[sp]=c;return c;}
 function petFrame(sp,row,col){if(petReady(sp)){const [cw,ch]=PMETA[sp];return [PETIMG[sp],col*cw,row*ch,cw,ch];}const c=petCanvas(sp);return [c,0,0,c.width,c.height];}
-const FW_FARM={"hamster":75,"duckling":70,"hedgehog":78,"butterfly":78,"bee":68,"frog":71,"crab":82,"piglet":62,"redpanda":81,"penguin":64,"parrot":71,"otter":73,"koala":61,"seal":82,"unicorn":67,"phoenix":74,"sabertooth":66,"frostfox":73,"sphinx":73,"qilin":64};function petImg(k,cls){const m=PMETA[k];const fw=(cls&&cls.indexOf('pem')>=0&&FW_FARM[k])?('width:'+FW_FARM[k]+'px;'):'';return `<span class="pimg ${cls||''}" style="${fw}background-image:url(${PET_DIR}${k}.webp);aspect-ratio:${m[0]}/${m[1]}" role="img" aria-label="${PETS[k].n}"></span>`;}
+function petImg(k,cls){const m=PMETA[k];return `<span class="pimg ${cls||''}" style="background-image:url(${PET_DIR}${k}.webp);aspect-ratio:${m[0]}/${m[1]}" role="img" aria-label="${PETS[k].n}"></span>`;}
 function petScale(v){const u=H[v.kind];return u&&u.pet?PETS[u.pet].sz*.95+(PETS[u.pet].fly?.25:0):1;}
 function UH(v,n){return v&&H[v.kind]&&H[v.kind].pet&&v.side==='h'?n*petScale(v):n;}
 function petState(v,P){const u=G&&G.units[v.key];const ph=v.x*.013;
@@ -3895,7 +3895,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797590913';
+const MH_BUILD='1797591315';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
