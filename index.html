@@ -3556,9 +3556,9 @@ function arDayBoard(b,me,rows,myRank){const cl=(ACC&&ACC.claims)||{},t=today(),y
  const er=myRank?arERew(myRank):0;let ec=$('arEClaim');if(!ec){ec=document.createElement('div');ec.id='arEClaim';$('arBoard').parentNode.insertBefore(ec,$('arBoard'));}
  ec.innerHTML=er?arClaimHTML('e',`Rank #${myRank} daily reward`,er,cl.e===t):'';
  trRender(b,me);
- document.querySelectorAll('#arEClaim .arcbtn').forEach(bt=>bt.onclick=()=>arClaim('e',er));}
-async function arClaim(kind,amt){if(!amt)return;const key=kind==='e'?today():dayShift(-1);
- const got=await saveAcc(d=>{d.claims=d.claims||{};if(d.claims[kind]===key)return 0;d.claims[kind]=key;d.tokens=(d.tokens||0)+amt;return amt;});
+ document.querySelectorAll('#arEClaim .arcbtn').forEach(bt=>bt.onclick=()=>{if(bt.disabled||AUI.claiming)return;bt.disabled=true;arClaim('e',er);});}
+async function arClaim(kind,amt){if(!amt||AUI.claiming)return;AUI.claiming=true;const key=kind==='e'?today():dayShift(-1);
+ let got=0;try{got=await saveAcc(d=>{d.claims=d.claims||{};if(d.claims[kind]===key)return 0;d.claims[kind]=key;d.tokens=(d.tokens||0)+amt;return amt;});}finally{AUI.claiming=false;}
  if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
 
 // ===== Daily 8-player tournament: lock 18:00, start 19:00, one match per minute =====
@@ -3611,10 +3611,10 @@ function trRender(b,me){const host=$('arDay');if(!host)return;const tr=AUI.tour;
    <div class="t2">${Object.keys(GSLOT).map(s=>{const g=(x.gs||[]).find(z=>z[0]===s);if(g&&x.bot){const D=s==='weapon'?(WPN[g[3]]||{})[g[4]]:(GSET[s]||{})[g[4]];if(!D)return '<span class="gmini vsemp"></span>';}return g?gMini(g):'<span class="gmini vsemp"></span>';}).join('')}<span class="tsep"></span>${[0,1,2].map(j=>{const pt=(x.pets||[])[j];return pt&&PETS[pt[0]]?`<span class="vspet r${PETS[pt[0]].r} pL${pt[1]}">${petImg(pt[0])}</span>`:'<span class="vspet empty"></span>';}).join('')}</div></div></div>`;}).join('')}</div>`;
  host.querySelectorAll('.trow canvas').forEach((c,i)=>{const h=S.L[i].h;if(H[h])portrait(c,h,1.05);});
  if($('trJoin'))$('trJoin').onclick=trJoin;
- host.querySelectorAll('.arcbtn').forEach(bt=>bt.onclick=()=>arClaimT(AUI.trClaimS||S));}
+ host.querySelectorAll('.arcbtn').forEach(bt=>bt.onclick=()=>{if(bt.disabled||AUI.claiming)return;bt.disabled=true;arClaimT(AUI.trClaimS||S);});}
 function trNewDay(x,day){if(x.day!==day){if(x.day&&x.lk)x.prev={day:x.day,lk:x.lk};x.day=day;x.j={};x.lk=null;}}
-async function arClaimT(S){const me=arKey(),i=S.L.findIndex(x=>x.k===me);if(i<0||S.phase!=='done')return;const amt=trRw(trPlace(S,i).place||4,S.t);
- const got=await saveAcc(d=>{d.claims=d.claims||{};if(d.claims.t===S.day)return 0;d.claims.t=S.day;d.tokens=(d.tokens||0)+amt;return amt;});if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
+async function arClaimT(S){if(AUI.claiming)return;const me=arKey(),i=S.L.findIndex(x=>x.k===me);if(i<0||S.phase!=='done')return;AUI.claiming=true;const amt=trRw(trPlace(S,i).place||4,S.t);
+ let got=0;try{got=await saveAcc(d=>{d.claims=d.claims||{};if(d.claims.t===S.day)return 0;d.claims.t=S.day;d.tokens=(d.tokens||0)+amt;return amt;});}finally{AUI.claiming=false;}if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
 let trTimer=null;function trTick(){clearInterval(trTimer);trTimer=setInterval(()=>{if($('arenaOv').hidden){clearInterval(trTimer);return;}if(ATAB==='day')renderArenaBoard();},5000);}
 {const _so2=showOver;showOver=function(r){if(G){if(G.ovShown)return;G.ovShown=1;}return _so2.apply(this,arguments);};}
 
@@ -3913,7 +3913,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='2026-12-19-uifix';
+const MH_BUILD='2026-12-19-claimfix';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
