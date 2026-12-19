@@ -3598,8 +3598,8 @@ function trRender(b,me){const host=$('arDay');if(!host)return;const tr=AUI.tour;
  else{const c=S.ms[6].w;head=`<span>🏆 Champion: <b>${esc(S.L[c].n)}</b></span><span class="ardend">Next: 19:00</span>`;}
  // claim (finished today, or yesterday's locked result stored in claims via tr.prev)
  let claim='';const myI=S.L.findIndex(x=>x.k===me);
- const pg=tr&&tr.prev&&tr.prev.day===dayShift(-1)&&trGroups(tr.prev.lk);const pgi=pg?pg.findIndex(g=>g.L.some(x=>x.k===me)):-1;if(pgi>=0&&cl.t!==tr.prev.day){const pv=pg[pgi].L;const PS={day:tr.prev.day,L:pv,ms:trSim(pv,tr.prev.day,pgi),shown:7,phase:'done',t:pg[pgi].t||0};const pl=trPlace(PS,pv.findIndex(x=>x.k===me)).place||4;claim=arClaimHTML('t',`Yesterday: ${pl===1?'🏆 Champion':pl===2?'2nd':pl===3?'Semi-final':'Quarter-final'}`,trRw(pl,PS.t),false);AUI.trClaimS=PS;}
- else if(S.phase==='done'&&myI>=0){AUI.trClaimS=S;const pl=trPlace(S,myI).place||4;claim=arClaimHTML('t',pl===1?'🏆 Champion!':pl===2?'2nd place':pl===3?'Semi-final':'Quarter-final',trRw(pl,S.t),cl.t===S.day);}
+ const pg=tr&&tr.prev&&tr.prev.day===dayShift(-1)&&trGroups(tr.prev.lk);const pgi=pg?pg.findIndex(g=>g.L.some(x=>x.k===me)):-1;if(pgi>=0&&!cl['t_'+tr.prev.day]){const pv=pg[pgi].L;const PS={day:tr.prev.day,L:pv,ms:trSim(pv,tr.prev.day,pgi),shown:7,phase:'done',t:pg[pgi].t||0};const pl=trPlace(PS,pv.findIndex(x=>x.k===me)).place||4;claim=arClaimHTML('t',`Yesterday: ${pl===1?'🏆 Champion':pl===2?'2nd':pl===3?'Semi-final':'Quarter-final'}`,trRw(pl,PS.t),false);AUI.trClaimS=PS;}
+ else if(S.phase==='done'&&myI>=0){AUI.trClaimS=S;const pl=trPlace(S,myI).place||4;claim=arClaimHTML('t',pl===1?'🏆 Champion!':pl===2?'2nd place':pl===3?'Semi-final':'Quarter-final',trRw(pl,S.t),!!cl['t_'+S.day]);}
  const live=S.phase==='live'?S.ms[S.shown]:null;
  host.innerHTML=claim+`<div class="ardhead">${head}</div>
   <div class="ardpr"><span class="trlg" style="--lc:${TR_LGC[S.t]}">${TR_LG[S.t]}</span><span>${gImg(44,'rk3')}${trRw(1,S.t)}</span><span>${gImg(45,'rk3')}${trRw(2,S.t)}</span><span>SF·${trRw(3,S.t)}</span><span>QF·${trRw(4,S.t)}</span></div><p class="trrule">Top 3 ▲ next league · 4–5 stay · 6–8 ▼</p>
@@ -3614,7 +3614,7 @@ function trRender(b,me){const host=$('arDay');if(!host)return;const tr=AUI.tour;
  host.querySelectorAll('.arcbtn').forEach(bt=>bt.onclick=()=>{if(bt.disabled||AUI.claiming)return;bt.disabled=true;arClaimT(AUI.trClaimS||S);});}
 function trNewDay(x,day){if(x.day!==day){if(x.day&&x.lk)x.prev={day:x.day,lk:x.lk};x.day=day;x.j={};x.lk=null;}}
 async function arClaimT(S){if(AUI.claiming)return;const me=arKey(),i=S.L.findIndex(x=>x.k===me);if(i<0||S.phase!=='done')return;AUI.claiming=true;const amt=trRw(trPlace(S,i).place||4,S.t);
- let got=0;try{got=await saveAcc(d=>{d.claims=d.claims||{};if(d.claims.t===S.day)return 0;d.claims.t=S.day;d.tokens=(d.tokens||0)+amt;return amt;});}finally{AUI.claiming=false;}if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
+ let got=0;try{got=await saveAcc(d=>{d.claims=d.claims||{};const ck='t_'+S.day;if(d.claims[ck])return 0;d.claims[ck]=1;d.tokens=(d.tokens||0)+amt;return amt;});}finally{AUI.claiming=false;}if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
 let trTimer=null;function trTick(){clearInterval(trTimer);trTimer=setInterval(()=>{if($('arenaOv').hidden){clearInterval(trTimer);return;}if(ATAB==='day')renderArenaBoard();},5000);}
 {const _so2=showOver;showOver=function(r){if(G){if(G.ovShown)return;G.ovShown=1;}return _so2.apply(this,arguments);};}
 
@@ -3913,7 +3913,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='2026-12-19-claimfix';
+const MH_BUILD='2026-12-19-claimfix2';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
