@@ -298,7 +298,7 @@ i.w.easy.on{background:#2E9A57;color:#fff}i.w.normal.on{background:#3A6FE0;color
 .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .tile{font-family:Fredoka,Nunito,system-ui,sans-serif;font-size:1.7rem;font-weight:500;border:2px solid var(--line);background:var(--tile);border-radius:16px;aspect-ratio:1.3;max-height:76px;cursor:grab;touch-action:none;box-shadow:0 3px 0 var(--line)}
 .tile:active{transform:translateY(2px);box-shadow:none}
-.feedback{min-height:1.5em;font-family:Fredoka,Nunito,system-ui,sans-serif;color:var(--soft);display:flex;align-items:center;justify-content:center;gap:6px}
+.feedback{min-height:1.4em;font-family:Fredoka,Nunito,system-ui,sans-serif;color:var(--soft);display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 6px;text-align:center;line-height:1.25;padding:0 8px;font-size:13px;overflow-wrap:anywhere}
 .feedback img{width:22px;height:22px}
 .feedback.good{color:var(--good)}.feedback.bad{color:var(--bad)}
 .battlecol{display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:0;min-width:0}
@@ -1413,8 +1413,18 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
 .msqpad button[data-v="0"]{background:#FFD45A}
 .mdg{display:flex;flex-direction:column;align-items:center;gap:2px}.msum.d0::before{content:"↘"}.msum.d1::before{content:"↙"}.msum.d0::before,.msum.d1::before{font-size:.7rem;margin-right:1px;opacity:.7}
 .msqs{width:34px;height:34px;border-radius:10px;background:#A55CFF;border:3px solid #1d1838;display:inline-flex;align-items:center;justify-content:center;font:800 1.2rem Fredoka,sans-serif;color:#fff}
-.pbars{margin:6px 0 4px}.pbar{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:12px}.pbl{width:60px;flex:none;color:#e6dccb;font-weight:600}.pbt{flex:1;height:11px;background:rgba(0,0,0,.09);border-radius:6px;overflow:hidden}.pbf{display:block;height:100%;border-radius:6px;transition:width .4s}.pbv{width:48px;text-align:right;font-weight:800;flex:none;font-variant-numeric:tabular-nums;color:#ffe3b0}.psec{margin:7px 0;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 11px}.psec-h{font-weight:800;font-size:13px;margin-bottom:4px;color:#4a3f36}.psec-s{font-weight:500;font-size:10.5px;color:#a89a8c}.psec-b{font-size:12.5px;color:#5a4f45}.pskill{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-top:1px dashed rgba(0,0,0,.07)}.pskill:first-of-type{border-top:0}.pskill b{color:#4a3f36;flex:none}.pskill span{color:#8a7d70;text-align:right}
+.pbars{margin:6px 0 4px}.pbar{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:12px}.pbl{width:60px;flex:none;color:#e6dccb;font-weight:600}.pbt{flex:1;height:11px;background:rgba(0,0,0,.09);border-radius:6px;overflow:hidden}.pbf{display:block;height:100%;border-radius:6px;transition:width .4s}.pbv{width:48px;text-align:right;font-weight:800;flex:none;font-variant-numeric:tabular-nums;color:#ffe3b0}.psec{margin:7px 0;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 11px}.psec-h{font-weight:800;font-size:13px;margin-bottom:4px;color:#4a3f36}.psec-s{font-weight:500;font-size:10.5px;color:#a89a8c}.psec-b{font-size:12.5px;color:#5a4f45;overflow-wrap:anywhere;line-height:1.35}.pskill{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-top:1px dashed rgba(0,0,0,.07)}.pskill:first-of-type{border-top:0}.pskill b{color:#4a3f36;flex:none}.pskill span{color:#8a7d70;text-align:right}
 .vspa{display:block;font-size:8px;line-height:1.1;color:rgba(255,255,255,.72);margin-top:1px;white-space:nowrap;font-weight:700}.vstags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}.vstag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.13);color:#fff;white-space:nowrap}
+.vsn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vsc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.vspow{margin:8px 2px 4px;background:rgba(255,255,255,.1);border-radius:12px;padding:9px 12px}
+.vspow-t{display:flex;align-items:baseline;justify-content:space-between;font:800 1.15rem Fredoka,sans-serif;color:rgba(255,255,255,.7)}
+.vspow-t em{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55);font-style:normal}
+.vspow-t .hi{color:#fff}
+.vspow-bar{position:relative;height:9px;border-radius:9px;margin:7px 0 6px;background:#F0833F}
+.vspow-bar i{position:absolute;inset:0 auto 0 0;border-radius:9px;background:#5BD16A}
+.vspow-r{text-align:center;font:700 .78rem Fredoka,sans-serif;color:rgba(255,255,255,.8)}
+.vspow-r.win{color:#9be8ac}.vspow-r.lose{color:#ff9f9f}
 </style>
 <style id="geqsplit">
 @media (min-width:760px){
@@ -2593,7 +2603,7 @@ function setPhaseUI(ph,ms){
  contAct=(ph==='act'&&planEarly);planEarly=false;phase=ph;phaseMs=ms||1;phaseEnd=performance.now()+(ms||0);
  const gs=$('gameScreen');gs.classList.remove('ph-wait','ph-math','ph-act','ph-resolve');gs.classList.add('ph-'+ph);$('phaseLbl').textContent=PH[ph];
  armed=null;targeting=null;
- if(ph==='math'){myQueue=[];myReady=false;TL=null;tlIdx=-1;renderTL();newQ();streak=0;$('fb').className='feedback';$('fb').innerHTML=`Answer as many as you can in 20s · More stars = more mana`;for(const k in V){V[k].plan=null;V[k].ready=0;}}
+ if(ph==='math'){myQueue=[];myReady=false;TL=null;tlIdx=-1;renderTL();newQ();streak=0;$('fb').className='feedback';$('fb').innerHTML=`More stars = more mana ⚡`;for(const k in V){V[k].plan=null;V[k].ready=0;}}
  if(!contAct)buildActs();refreshMe();requestAnimationFrame(fit);
 }
 function renderTL(){
@@ -3054,7 +3064,7 @@ async function dropPet(ids,t){const d=ACC;if(!d)return;const src=ids[ids.length-
 const PAURA_UI={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};
 function auraShort(k){const a=PAURA_UI[k];if(!a)return '';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'DmgCut',acc:'Acc'};const v=a[0]==='mres'?('+'+a[1]):('+'+Math.round(a[1]*100));return T[a[0]]+v;}
 function teamTags(hero,pets){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<4)tags.push(AT[k]);});return tags;}
-function auraDesc(k){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};const val=a[0]==='mres'?('+'+a[1]):(a[0]==='dmgRed'?('\u2212'+Math.round(a[1]*100)+'%'):('+'+Math.round(a[1]*100)+'%'));return '<b>'+T[a[0]]+' '+val+'</b> <span class="psec-s">grows with level</span>';}
+function auraDesc(k){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};const val=a[0]==='mres'?('+'+a[1]):(a[0]==='dmgRed'?('\u2212'+Math.round(a[1]*100)+'%'):('+'+Math.round(a[1]*100)+'%'));return '<b>'+T[a[0]]+' '+val+'</b>';}
 function pactDesc(a){const A=PACTS[a];const t=[];if(A.revive)t.push('Revive a fallen ally');if(A.heal)t.push('Heal'+(A.group?' all allies':' an ally'));if(A.status==='atkUp')t.push('give ATK Up'+(A.group?' (team)':''));if(A.status==='defUp')t.push('give DEF Up'+(A.group?' (team)':''));if(A.cleanse)t.push('clear bad effects');if(A.mult&&!A.heal&&!A.status&&!A.revive){t.push('Damage'+(A.group?' \u00b7 ALL enemies':''));}if(A.hits)t.push(A.hits+' hits');if(A.pierce)t.push('ignores armor');if(A.dive)t.push('hits any row');if(A.stun)t.push(Math.round(A.stun*100)+'% stun');return t.join(' \u00b7 ')||'Basic hit';}
 function petStatBars(s,lv,magic){const mx={hp:1,atk:1,def:1,spd:1};for(const k in PETS){const q=petStats(k,lv);if(q.hp>mx.hp)mx.hp=q.hp;if(q.atk>mx.atk)mx.atk=q.atk;if(q.def>mx.def)mx.def=q.def;if(q.spd>mx.spd)mx.spd=q.spd;}
  const bar=(ic,lab,v,m,col)=>'<div class="pbar"><span class="pbl">'+ic+' '+lab+'</span><span class="pbt"><span class="pbf" style="width:'+Math.max(6,Math.round(v/m*100))+'%;background:'+col+'"></span></span><span class="pbv">'+v+'</span></div>';
@@ -3063,7 +3073,7 @@ function petInfo(ids){const d=ACC;if(!d)return;const id=ids[ids.length-1];const 
  const partner=mergePartner(d,id),fm=inFarm(d,id),tm=inTeam(d,id),n=farmSlots(d),free=(d.farm.slots||[]).slice(0,n).findIndex(x=>!x||!petById(d,x));
  const ov=$('petOv');ov.hidden=false;
  $('petOvBody').innerHTML=`<div class="pinfo r${P.r}">${petImg(p.k,"pem big")}<div><h3>${P.n}</h3><p><span class="rtag r${P.r}">${R.n}</span> Lv${p.lv} <span class="stars">${lvStars(p.lv)}</span>${ids.length>1?` · you have ×${ids.length}`:''}</p>
-  <div class="pbars">${petStatBars(s,p.lv,P.dt==='magic')}</div><p class="pst">${PGRP[P.grp].i} <b>${PGRP[P.grp].n}</b> · ${petRow(p.k)==='f'?'Front row':'Back row'}${P.fly?' · 🩽 Flying':''}</p><div class="psec"><div class="psec-h">🌟 Passive <span class="psec-s">always on</span></div><div class="psec-b">${auraDesc(p.k)}</div></div><div class="psec"><div class="psec-h">⚔️ Active</div>${P.acts.map(a=>`<div class="pskill"><b>${PACTS[a].n}</b><span>${pactDesc(a)}</span></div>`).join('')}</div><p class="pst">${UIMG('ui_barn')} Farm: <b>${petRate(p).toFixed(1)}</b> Tokens/hour${p.lv<PET_MAXLV?` (Lv${p.lv+1}: ${petRate({...p,lv:p.lv+1}).toFixed(1)}/h)`:''}</p></div></div>
+  <div class="pbars">${petStatBars(s,p.lv,P.dt==='magic')}</div><p class="pst">${PGRP[P.grp].i} <b>${PGRP[P.grp].n}</b> · ${petRow(p.k)==='f'?'Front row':'Back row'}${P.fly?' · 🩽 Flying':''}</p><div class="psec"><div class="psec-h">🌟 Passive</div><div class="psec-b">${auraDesc(p.k)}</div></div><div class="psec"><div class="psec-h">⚔️ Active</div>${P.acts.map(a=>`<div class="pskill"><b>${PACTS[a].n}</b><span>${pactDesc(a)}</span></div>`).join('')}</div><p class="pst">${UIMG('ui_barn')} Farm: <b>${petRate(p).toFixed(1)}</b> Tokens/hour${p.lv<PET_MAXLV?` (Lv${p.lv+1}: ${petRate({...p,lv:p.lv+1}).toFixed(1)}/h)`:''}</p></div></div>
   <div class="pkbtns">
    ${p.lv<PET_MAXLV?`<button type="button" class="sob${partner?' go':''}" id="piMerge"${partner?'':' disabled'}>✨ Merge → Lv${p.lv+1}${partner?'':` (need 2× Lv${p.lv})`}</button>`:'<span class="hint">Max level!</span>'}
    ${fm?`<button type="button" class="sob" id="piFarm">Remove from farm</button>`:(tm?`<button type="button" class="sob" id="piFarm" disabled>${UIMG('ui_barn')} In Story team – can't farm</button>`:`<button type="button" class="sob" id="piFarm"${n&&free>=0?'':' disabled'}>${UIMG('ui_barn')} ${free>=0?'Put in farm':'Farm is full'}</button>`)}
@@ -3394,7 +3404,7 @@ function renderArenaBoard(){if($('arenaOv').hidden)return;const b=AUI.board,me=a
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function arSide(nm,e,hero,gs,pets,mine){return `<div class="vsside${mine?' vsme':''}"><b class="vsn">${esc(nm)}</b><small class="vse">${gImg(44,'st')} ${e}</small><div class="vsh"><canvas width="240" height="240"></canvas></div><small class="vsc">${H[hero]?H[hero].th:'?'}</small>
  <div class="vsg">${Object.keys(GSLOT).map(s=>{const g=(gs||[]).find(x=>x[0]===s);return g?gMini(g):`<span class="gmini vsemp"><img alt="" src="pets/ui_s_${s==='neck'?'neck':s}.webp"></span>`;}).join('')}</div>
- <div class="vsp">${[0,1,2].map(i=>{const x=(pets||[])[i];if(!(x&&PETS[x[0]]))return '<span class="vspet empty"></span>';const P=PETS[x[0]];return `<span class="vspet r${P.r} pL${x[1]}">${petImg(x[0])}<i>Lv${x[1]}</i><em class="vspa">${PGRP[P.grp].n[0]}·${auraShort(x[0])}</em></span>`;}).join('')}</div><div class="vstags">${teamTags(hero,pets).map(tg=>`<span class="vstag">${tg}</span>`).join('')}</div></div>`;}
+ <div class="vsp">${[0,1,2].map(i=>{const x=(pets||[])[i];if(!(x&&PETS[x[0]]))return '<span class="vspet empty"></span>';const P=PETS[x[0]];return `<span class="vspet r${P.r} pL${x[1]}">${petImg(x[0])}<i>Lv${x[1]}</i></span>`;}).join('')}</div><div class="vstags">${teamTags(hero,pets).map(tg=>`<span class="vstag">${tg}</span>`).join('')}</div></div>`;}
 function arProfile(k){const b=AUI.board;if(!b||!b.p[k])return;AUI.sel=k;renderArenaBoard();const p=b.p[k],me=k===arKey(),left=arLeft(ACC),d=ACC;
  const ov=$('petOv');ov.hidden=false;sheetT('🏆 Arena');
  const mp=(d.pteam||[]).map(id=>petById(d,id)).filter(Boolean).slice(0,3).map(x=>[x.k,x.lv]),mb=b.p[arKey()];
@@ -3610,7 +3620,7 @@ let trTimer=null;function trTick(){clearInterval(trTimer);trTimer=setInterval(()
 
 // stat comparison (you vs opponent)
 function arStats(x){const B=H[x.h]||{},q=x.eq||{};return {HP:(B.hp||0)+(q.hp||0),ATK:Math.max((B.atk||0)+(q.pow||0),(B.int||0)+(q.int||0)),DEF:(B.def||0)+(q.def||0),SPD:(B.spd||0)+(q.spd||0),Team:Math.round(trPow(x))};}
-function arCmp(a,b){const A=arStats(a),B=arStats(b);return `<div class="vscmp">${Object.keys(A).map(k=>{const x=Math.round(A[k]),y=Math.round(B[k]),m=Math.max(x,y,1);return `<div class="vcr"><b class="${x>y?'hi':''}">${x}</b><span class="vcb l"><i style="width:${x/m*100}%"></i></span><em>${k==='Team'?'Power':k}</em><span class="vcb r"><i style="width:${y/m*100}%"></i></span><b class="${y>x?'hi':''}">${y}</b></div>`;}).join('')}</div>`;}
+function arCmp(a,b){const A=arStats(a),B=arStats(b);const x=Math.round(A.Team),y=Math.round(B.Team),m=x+y||1,pct=Math.round(x/m*100),diff=Math.round((x-y)/Math.max(y,1)*100),lead=x>y?'You lead':x<y?'They lead':'Even';return `<div class="vspow"><div class="vspow-t"><span class="${x>=y?'hi':''}">${x}</span><em>Power</em><span class="${y>x?'hi':''}">${y}</span></div><div class="vspow-bar"><i style="width:${pct}%"></i></div><div class="vspow-r ${x>y?'win':x<y?'lose':''}">${lead}${diff?` · ${Math.abs(diff)}%`:''}</div></div>`;}
 // ===== Tournament leagues: groups of 8 per tier, bots with full gear scaled by tier, daily promotion =====
 const TR_LG=['Bronze','Silver','Gold','Platinum','Diamond','Master'],TR_LGC=['#C98A4B','#AFC3D6','#F2C230','#5FD3C8','#6CA8FF','#C07CFF'];
 function trEqFromGs(gs){const q={};(gs||[]).forEach(([s,r,lv,c,w])=>{const st=gearStats({s,w,c,lv});for(const k in st)q[k]=(q[k]||0)+st[k];const D=s==='weapon'?(WPN[c]||{})[w]:(GSET[s]||{})[w];if(D&&D.ab)for(const a in D.ab)q[a]=+((q[a]||0)+abLv(D.ab[a],lv)).toFixed(3);});return q;}
@@ -3903,7 +3913,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='2026-12-19-nobonus';
+const MH_BUILD='2026-12-19-uifix';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
