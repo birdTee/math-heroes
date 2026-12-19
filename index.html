@@ -3554,11 +3554,15 @@ const arTRew=r=>r<=3?AR_TRW[r-1]:r<=10?AR_TRW10:AR_TRWP,arERew=r=>r<=3?AR_ERW[r-
 function arClaimHTML(kind,label,amt,done){return `<div class="arclaim${done?' done':''}"><img alt="" src="pets/ui_i_gift.webp"><span>${label}</span><button type="button" class="arcbtn" data-c="${kind}"${done?' disabled':''}>${done?'✓ Claimed':`+${amt} <img class="tki" alt="" src="${PK.coin}">`}</button></div>`;}
 function arDayBoard(b,me,rows,myRank){const cl=(ACC&&ACC.claims)||{},t=today(),y=dayShift(-1);
  const er=myRank?arERew(myRank):0;let ec=$('arEClaim');if(!ec){ec=document.createElement('div');ec.id='arEClaim';$('arBoard').parentNode.insertBefore(ec,$('arBoard'));}
- ec.innerHTML=er?arClaimHTML('e',`Rank #${myRank} daily reward`,er,cl.e===t):'';
+ ec.innerHTML=er?arClaimHTML('e',`Rank #${myRank} daily reward`,er,!!cl['e_'+t]):'';
  trRender(b,me);
  document.querySelectorAll('#arEClaim .arcbtn').forEach(bt=>bt.onclick=()=>{if(bt.disabled||AUI.claiming)return;bt.disabled=true;arClaim('e',er);});}
-async function arClaim(kind,amt){if(!amt||AUI.claiming)return;AUI.claiming=true;const key=kind==='e'?today():dayShift(-1);
- let got=0;try{got=await saveAcc(d=>{d.claims=d.claims||{};if(d.claims[kind]===key)return 0;d.claims[kind]=key;d.tokens=(d.tokens||0)+amt;return amt;});}finally{AUI.claiming=false;}
+async function claimReward(marker,amount){if(!amount||amount<=0)return 0;const db=await getDb();
+ if(db&&db.claim){let got=0;try{got=await db.claim(ACC.key,marker,amount)||0;}catch(e){got=0;}
+  if(got){ACC.tokens=(ACC.tokens||0)+got;ACC.claims=ACC.claims||{};ACC.claims[marker]=1;try{renderAcct();}catch(e){}}return got;}
+ return await saveAcc(d=>{d.claims=d.claims||{};if(d.claims[marker])return 0;d.claims[marker]=1;d.tokens=(d.tokens||0)+amount;return amount;})||0;}
+async function arClaim(kind,amt){if(!amt||AUI.claiming)return;AUI.claiming=true;const marker=kind==='e'?('e_'+today()):('t_'+dayShift(-1));
+ let got=0;try{got=await claimReward(marker,amt);}finally{AUI.claiming=false;}
  if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
 
 // ===== Daily 8-player tournament: lock 18:00, start 19:00, one match per minute =====
@@ -3614,7 +3618,7 @@ function trRender(b,me){const host=$('arDay');if(!host)return;const tr=AUI.tour;
  host.querySelectorAll('.arcbtn').forEach(bt=>bt.onclick=()=>{if(bt.disabled||AUI.claiming)return;bt.disabled=true;arClaimT(AUI.trClaimS||S);});}
 function trNewDay(x,day){if(x.day!==day){if(x.day&&x.lk)x.prev={day:x.day,lk:x.lk};x.day=day;x.j={};x.lk=null;}}
 async function arClaimT(S){if(AUI.claiming)return;const me=arKey(),i=S.L.findIndex(x=>x.k===me);if(i<0||S.phase!=='done')return;AUI.claiming=true;const amt=trRw(trPlace(S,i).place||4,S.t);
- let got=0;try{got=await saveAcc(d=>{d.claims=d.claims||{};const ck='t_'+S.day;if(d.claims[ck])return 0;d.claims[ck]=1;d.tokens=(d.tokens||0)+amt;return amt;});}finally{AUI.claiming=false;}if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
+ let got=0;try{got=await claimReward('t_'+S.day,amt);}finally{AUI.claiming=false;}if(got){SFX.queue&&SFX.queue();toast('🎁 +'+got+' Hero Tokens!');}renderArenaBoard();}
 let trTimer=null;function trTick(){clearInterval(trTimer);trTimer=setInterval(()=>{if($('arenaOv').hidden){clearInterval(trTimer);return;}if(ATAB==='day')renderArenaBoard();},5000);}
 {const _so2=showOver;showOver=function(r){if(G){if(G.ovShown)return;G.ovShown=1;}return _so2.apply(this,arguments);};}
 
@@ -3913,7 +3917,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='2026-12-19-claimfix2';
+const MH_BUILD='2026-12-19-atomicclaim';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}

@@ -39,6 +39,12 @@
             if (r.error) throw r.error;
           }
         };
+      },
+      // atomic single-grant claim (server enforces once-per-marker; ignores client tampering)
+      claim: async function (path, marker, amount) {
+        var r = await sb.rpc("mh_claim", { p_path: path, p_marker: marker, p_amount: amount | 0 });
+        if (r.error) throw r.error;
+        return r.data || 0;
       }
     };
   }
