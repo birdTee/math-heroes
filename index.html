@@ -2884,13 +2884,13 @@ function petState(v,P){const u=G&&G.units[v.key];const ph=v.x*.013;
  if(v.anim==='hit'||v.anim==='hurt')return [3,Math.floor(time*12)%4];
  if(u&&u.hp<u.max*.3){const f=time*3.2+ph;return [4,Math.floor(f)%4,1,f%1];}
  const f=time*3.6+ph;return [0,Math.floor(f)%4,1,f%1];}
-function drawPet(v){const sp=H[v.kind].pet,P=PETS[sp],R=PET_R[P.r];const hh=150*P.sz*US,fly=!!P.fly,real=petReady(sp);
+function drawPet(v){const sp=H[v.kind].pet,P=PETS[sp],R=PET_R[P.r];const hh=165*P.sz*US,fly=!!P.fly,real=petReady(sp);
  const bob=fly?Math.sin(time*4+v.x)*5:0;
  const x=v.x+v.ox,y=v.y+v.oy+(fly?-34*US:0)+bob;
  ctx.save();ctx.globalAlpha=v.dead?.25:.3;ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(v.x+v.ox,v.y+2,hh*.38,hh*.09,0,0,7);ctx.fill();
  if(!v.dead&&P.r!=='C'){ctx.globalAlpha=.3+.14*Math.sin(time*3+v.x);const g=ctx.createRadialGradient(x,y-hh*.45,hh*.08,x,y-hh*.45,hh*.75);g.addColorStop(0,R.col);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-hh*.45,hh*.75,0,7);ctx.fill();}
  ctx.globalAlpha=v.dead?.85:(v.alpha==null?1:v.alpha);ctx.translate(x,y);
- if(real){const [row,col,blend,fr]=petState(v,P);const [im,sx,sy,sw,sh]=petFrame(sp,row,col);const m=PMETA[sp],sc=hh/m[4];
+ if(real){const [row,col,blend,fr]=petState(v,P);const [im,sx,sy,sw,sh]=petFrame(sp,row,col);const m=PMETA[sp],sc=hh/Math.sqrt(m[3]*m[4]);
   const br=blend?Math.sin(time*2.6+v.x*.02)*.022:0;ctx.scale((v.flip?-1:1)*sc*(1-br*.6),sc*(1+br));const dx=-m[2],dy=-m[3];
   if(v.dead&&row===5&&col===3)ctx.drawImage(grayed(im,sx,sy,sw,sh),dx,dy,sw,sh);
   else if(blend){const ga=ctx.globalAlpha,e=fr<.7?0:(fr-.7)/.3;ctx.drawImage(im,sx,sy,sw,sh,dx,dy,sw,sh);if(e>0){const [,nx,ny]=petFrame(sp,row,(col+1)%4);ctx.globalAlpha=ga*e;ctx.drawImage(im,nx,ny,sw,sh,dx,dy,sw,sh);ctx.globalAlpha=ga;}}
@@ -3895,7 +3895,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='1797622391';
+const MH_BUILD='1797649946';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
