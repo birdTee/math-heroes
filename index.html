@@ -3767,54 +3767,39 @@ const SC_SEG={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg
 const SC_SETS={};for(const k in SC_SEG)SC_SETS[k]=new Set(SC_SEG[k].split(''));
 const sc_eq=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
 const sc_toD=s=>{for(const k in SC_SETS)if(sc_eq(s,SC_SETS[k]))return +k;return null;};
-const SC_FLIP={a:'d',d:'a',b:'e',e:'b',c:'f',f:'c',g:'g'},SC_MIR={a:'a',d:'d',g:'g',b:'f',f:'b',c:'e',e:'c'};
-const sc_map=(d,M)=>sc_toD(new Set([...SC_SETS[d]].map(x=>M[x])));
+const SC_FLIP={a:'d',d:'a',b:'e',e:'b',c:'f',f:'c',g:'g'};
 const SC_OVER=[];for(let a=0;a<=9;a++)for(let b=a+1;b<=9;b++){if(a===8||b===8)continue;const u=new Set([...SC_SETS[a],...SC_SETS[b]]);const r=sc_toD(u);if(r!=null&&r!==a&&r!==b)SC_OVER.push([a,b,r]);}
 const SC_ROM={1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI',7:'VII',8:'VIII',9:'IX'};
 const SC_FLIPCH={0:'O',1:'I',2:'Z',3:'E',4:'h',5:'S',6:'g',7:'L',8:'B',9:'G'},SC_INV={};for(const d in SC_FLIPCH)SC_INV[SC_FLIPCH[d]]=d;
 const SC_WORDS={3:['LEO','BEE','BOB','OIL','EEL','BIG','EGG','LOG'],4:['BELL','BOIL','GOES','BOSS','OBOE'],5:['IGLOO','GEESE','GOOSE','BELLS']};
 const SC_WCODE={};for(const L in SC_WORDS)SC_WORDS[L].forEach(w=>{SC_WCODE[w]=w.split('').reverse().map(c=>SC_INV[c]).join('');});
-const SC_KNOW=[[0,'Legs on a snake'],[0,'Corners on a circle'],
- [1,'A unicorn\u2019s horn'],[1,'Wheels on a unicycle'],[1,'The loneliest number'],
- [2,'Wheels on a bicycle'],[2,'Eyes on your face'],[2,'A bird\u2019s wings'],
- [3,'Wheels on a tricycle'],[3,'Sides of a triangle'],[3,'Lights on a traffic signal'],
- [4,'Legs on a dog'],[4,'Wheels on a car'],[4,'Sides of a square'],
- [5,'Fingers on one hand'],[5,'Points on a star'],[5,'Toes on one foot'],
- [6,'Legs on an insect'],[6,'Faces on a dice'],[6,'Sides of a hexagon'],
- [7,'Days in a week'],[7,'Colours in a rainbow'],[7,'Continents on Earth'],
- [8,'Legs on a spider'],[8,'Arms on an octopus'],[8,'Sides of a stop sign'],
- [9,'A cat\u2019s fabled lives'],[9,'Players on a baseball team'],[9,'The biggest single digit']];
-const SC_RIDDLE=[[0,'Nothing at all'],[0,'What\u2019s left when it\u2019s all gone'],
- [1,'The loneliest number'],[1,'Half of two'],
- [2,'The only even prime'],[2,'A pair'],
- [3,'A hat-trick of goals'],[3,'One more than two'],
- [4,'Two pairs together'],[4,'A square\u2019s corners'],
- [5,'Half of ten'],[5,'A high-five'],
- [6,'Half a dozen'],[6,'One shy of seven'],
- [7,'A lucky number, some say'],[7,'One more than six'],
- [8,'Twice four'],[8,'A cube\u2019s corners'],
- [9,'Three times three'],[9,'One less than ten']];
+const SC_KNOW=[[0,'Legs on a snake'],[0,'Corners on a circle'],[1,'A unicorn\u2019s horn'],[1,'Wheels on a unicycle'],[2,'Wheels on a bicycle'],[2,'Eyes on your face'],[2,'A bird\u2019s wings'],[3,'Wheels on a tricycle'],[3,'Sides of a triangle'],[3,'Legs on a stool'],[4,'Legs on a dog'],[4,'Wheels on a car'],[4,'Sides of a square'],[5,'Fingers on one hand'],[5,'Points on a star'],[5,'Toes on one foot'],[6,'Legs on an insect'],[6,'Faces on a dice'],[6,'Sides of a hexagon'],[7,'Days in a week'],[7,'Colours in a rainbow'],[7,'Continents on Earth'],[8,'Legs on a spider'],[8,'Arms on an octopus'],[8,'Sides of a stop sign'],[9,'A cat\u2019s fabled lives'],[9,'Players on a baseball team'],[9,'The biggest single digit']];
+const SC_RIDDLE=[[0,'Nothing at all'],[0,'What\u2019s left when it\u2019s all gone'],[1,'The loneliest number'],[1,'Half of two'],[2,'The only even prime'],[2,'A pair'],[3,'A hat-trick of goals'],[3,'One more than two'],[4,'Two pairs together'],[4,'A square\u2019s corners'],[5,'Half of ten'],[5,'A high-five'],[6,'Half a dozen'],[6,'One shy of seven'],[7,'A lucky number, some say'],[7,'One more than six'],[8,'Twice four'],[8,'A cube\u2019s corners'],[9,'Three times three'],[9,'One less than ten']];
+const SC_RHYME=[[0,'hero'],[1,'bun'],[1,'sun'],[2,'shoe'],[2,'zoo'],[3,'tree'],[3,'bee'],[4,'door'],[4,'floor'],[5,'hive'],[5,'dive'],[6,'sticks'],[6,'bricks'],[7,'heaven'],[8,'gate'],[8,'plate'],[9,'line'],[9,'pine']];
+const SC_LETTER=[[0,'O'],[1,'I'],[2,'Z'],[5,'S'],[6,'G'],[8,'B']];
+const SC_SPELL=[[5,'THREE'],[5,'SEVEN'],[5,'EIGHT'],[4,'ZERO'],[4,'NINE'],[4,'FIVE'],[4,'FOUR'],[3,'ONE'],[3,'TWO'],[3,'SIX']];
 function sc_rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const sc_pick=(rnd,arr)=>arr[Math.floor(rnd()*arr.length)];
 const SC_GEN={
  know:rnd=>{const p=sc_pick(rnd,SC_KNOW);return{type:'know',ans:p[0],text:p[1]+'.',vis:{k:'none'}};},
- riddle:rnd=>{const p=sc_pick(rnd,SC_RIDDLE);return{type:'riddle',ans:p[0],text:p[1]+'.',vis:{k:'none'}};},
+ riddle:rnd=>{const p=sc_pick(rnd,SC_RIDDLE);return{type:'riddle',ans:p[0],text:p[1]+'.',vis:{k:'riddle'}};},
+ rhyme:rnd=>{const p=sc_pick(rnd,SC_RHYME);return{type:'rhyme',ans:p[0],text:'A number that rhymes with \u201C'+p[1]+'\u201D.',vis:{k:'rhyme'}};},
+ letter:rnd=>{const p=sc_pick(rnd,SC_LETTER);return{type:'letter',ans:p[0],text:'In spy code, this letter is a digit.',vis:{k:'letter',ch:p[1]}};},
+ spell:rnd=>{const p=sc_pick(rnd,SC_SPELL);return{type:'spell',ans:p[0],text:'The number of letters in this word.',vis:{k:'spell',w:p[1]}};},
  roman:rnd=>{const n=1+Math.floor(rnd()*9);return{type:'roman',ans:n,text:'In Roman numerals.',vis:{k:'roman',r:SC_ROM[n]}};},
  flip:rnd=>{const p=sc_pick(rnd,[[6,9],[9,6]]);return{type:'flip',ans:p[1],text:'This digit, turned upside-down.',vis:{k:'flip',src:p[0]}};},
  mirror:rnd=>{const p=sc_pick(rnd,[[2,5],[5,2]]);return{type:'mirror',ans:p[1],text:'This digit, seen in a mirror.',vis:{k:'mirror',src:p[0]}};},
  overlap:rnd=>{const p=sc_pick(rnd,SC_OVER);return{type:'overlap',ans:p[2],text:'These two, with their bars merged.',vis:{k:'overlap',a:p[0],b:p[1]}};}};
 function sc_types(L){
- if(L<=10)return['know','riddle','roman','flip'];
- if(L<=20)return['know','riddle','roman','flip','mirror'];
- if(L<=30)return['know','riddle','roman','mirror','overlap'];
- if(L<=40)return['know','riddle','roman','overlap','flip'];
- return['know','riddle','roman','overlap','mirror'];}
+ if(L<=10)return['know','riddle','rhyme','spell','letter','roman'];
+ if(L<=20)return['know','riddle','rhyme','spell','letter','roman','flip'];
+ if(L<=30)return['know','riddle','rhyme','letter','roman','mirror'];
+ if(L<=40)return['know','riddle','rhyme','spell','roman','overlap'];
+ return['know','riddle','rhyme','letter','roman','overlap'];}
 function sc_dig(L){if(L<=8)return L>4?2:1;if(L<=20)return 2;if(L<=30)return 3;if(L<=40)return 4;return 5;}
-const scWordLv=L=>L>=21&&L%3===2;
-const scWordLen=L=>L<=30?3:L<=40?4:5;
+const scWordLv=L=>L>=21&&L%3===2;const scWordLen=L=>L<=30?3:L<=40?4:5;
 function scGen(L){const rnd=sc_rng(0xC0DE+L*2654435761);
- if(scWordLv(L)){const w=sc_pick(rnd,SC_WORDS[scWordLen(L)]),code=SC_WCODE[w];
-  return{D:code.length,mode:'word',word:w,code,clues:[],cur:new Array(code.length).fill(0)};}
+ if(scWordLv(L)){const w=sc_pick(rnd,SC_WORDS[scWordLen(L)]),code=SC_WCODE[w];return{D:code.length,mode:'word',word:w,code,clues:[],cur:new Array(code.length).fill(0)};}
  const D=sc_dig(L),ty=sc_types(L),clues=[];let last=null;
  for(let i=0;i<D;i++){let t,n=0;do{t=sc_pick(rnd,ty);n++;}while(t===last&&D>1&&n<8);last=t;clues.push(SC_GEN[t](rnd));}
  return{D,mode:'digit',code:clues.map(c=>String(c.ans)).join(''),clues,cur:new Array(D).fill(0)};}
@@ -3831,7 +3816,11 @@ function scCV(c){const v=c.vis;
  if(v.k==='mirror')return '<div class="cv">'+seg7(v.src)+'<span class="cvmir"></span></div>';
  if(v.k==='overlap')return '<div class="cv">'+seg7(v.a)+'<span class="cvp">+</span>'+seg7(v.b)+'<span class="cvp">=?</span></div>';
  if(v.k==='roman')return '<div class="cv"><span class="cvrom">'+v.r+'</span></div>';
- return '<div class="cv"><span class="cvbulb">\uD83D\uDCA1</span></div>';}
+ if(v.k==='letter')return '<div class="cv"><span class="cvlet">'+v.ch+'</span></div>';
+ if(v.k==='spell')return '<div class="cv2 w"><span class="cvword">'+v.w+'</span></div>';
+ if(v.k==='rhyme')return '<div class="cv2"><span class="cvemo">\uD83C\uDFB5</span></div>';
+ if(v.k==='riddle')return '<div class="cv2"><span class="cvemo">\uD83E\uDDE9</span></div>';
+ return '<div class="cv2"><span class="cvemo">\uD83D\uDCA1</span></div>';}
 function scDials(g){return '<div class="scread">'+g.cur.map((v,i)=>
  '<div class="scdial"><button type="button" class="scstep up" data-i="'+i+'" data-d="1"'+(g.done?' disabled':'')+' aria-label="Up">\u25B2</button>'
  +'<div class="s7box" data-i="'+i+'">'+seg7(v)+'</div>'
@@ -3841,15 +3830,17 @@ function scStart(){PR.t0=Date.now();SC={...scGen(PR.L),done:false,won:null,msg:'
 function scFlipStr(g){return g.cur.slice().reverse().map(d=>seg7fl(d)).join('');}
 function scPlay(){const g=SC,D=PRG_DEF.sc,ti=prTierOf(D,PR.L);
  let mid;
- if(g.mode==='word'){
-  mid=`<div class="scword"><div class="scwlab">\uD83D\uDD04 Turn the whole lock upside-down \u2014 it must spell this word:</div><div class="scwtarget">${g.word}</div></div>`
+ if(g.done){
+  mid=`<div class="scsolved">${g.mode==='word'?'\uD83D\uDD24 It spells <b>'+g.word+'</b>':'\uD83D\uDD13 Code cracked'}</div>`+scDials(g);
+ }else if(g.mode==='word'){
+  mid=`<div class="scword"><div class="scwlab">\uD83D\uDD04 Turn the whole lock upside-down \u2014 it spells:</div><div class="scwtarget">${g.word}</div></div>`
    +scDials(g)
    +`<div class="scflipwrap"><span class="scfliplab">upside-down it reads</span><div class="scflip">${scFlipStr(g)}</div></div>`;
  }else{
   const cl=g.clues.map((c,i)=>`<li class="scclue"><span class="scn">${i+1}</span><div class="scvw">${scCV(c)}</div><div class="sctx">${c.text}</div></li>`).join('');
   mid=`<ol class="scclues">${cl}</ol>`+scDials(g);
  }
- const hint=g.mode==='word'?'Spin each dial \u2014 watch the word appear upside-down.':'Read each clue \u2014 one digit each \u2014 then enter the code.';
+ const hint=g.mode==='word'?'Spin the dials \u2014 watch the word appear upside-down.':'Read each clue \u2014 one digit each \u2014 then enter the code.';
  $('prBody').innerHTML=`<div class="prplay scp"><div class="prhd"><b>Level ${PR.L}</b><small style="color:${prTC(D,ti)}">${D.tiers[ti][2]}</small></div>
   <div class="scgoal"><span class="sclock${g.done?' open':''}">${g.done?'\uD83D\uDD13':'\uD83D\uDD12'}</span> Crack the <b>${g.D}-digit</b> secret code</div>
   ${mid}
@@ -4088,36 +4079,41 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .prgi:has(img){background:transparent!important;border-color:transparent!important;box-shadow:none;padding:0}
 .prgi img{filter:drop-shadow(0 2px 3px #0003)}
 .s7{width:28px;height:auto;display:inline-block;vertical-align:middle}
-.scp .scgoal{text-align:center;font-size:15px;margin:2px 0 12px;color:var(--ink,#2a2550)}
-.scp .sclock{font-size:24px;display:inline-block;transition:transform .3s}
+.scp .scgoal{text-align:center;font-size:13.5px;margin:0 0 9px;color:var(--ink,#2a2550)}
+.scp .sclock{font-size:21px;display:inline-block;transition:transform .3s}
 .scp .sclock.open{transform:scale(1.15) rotate(-8deg)}
-.scp .scclues{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;counter-reset:n}
-.scp .scclue{display:flex;align-items:center;gap:11px;background:var(--panel,#fff);border:1px solid var(--line,#e6e2f0);border-radius:14px;padding:10px 12px}
-.scp .scn{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#7a5be0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
-.scp .scvw{flex:0 0 auto;min-width:40px;display:flex;align-items:center;justify-content:center}
-.scp .cv{display:inline-flex;align-items:center;gap:4px;background:#161007;border-radius:9px;padding:6px 8px}
-.scp .cv .s7{width:26px}
+.scp .scclues{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:7px}
+.scp .scclue{display:flex;align-items:center;gap:10px;background:var(--panel,#fff);border:1px solid var(--line,#e6e2f0);border-radius:13px;padding:8px 11px}
+.scp .scn{flex:0 0 22px;width:22px;height:22px;border-radius:50%;background:#7a5be0;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.scp .scvw{flex:0 0 auto;min-width:46px;display:flex;align-items:center;justify-content:center}
+.scp .cv{display:inline-flex;align-items:center;gap:4px;background:#161007;border-radius:9px;padding:5px 8px}
+.scp .cv .s7{width:24px}
+.scp .cv2{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:38px;background:linear-gradient(135deg,#f3eeff,#eae3fb);border-radius:10px;padding:4px 10px}
+.scp .cv2.w{background:linear-gradient(135deg,#fff3dd,#ffe7bd)}
+.scp .cvemo{font-size:21px;line-height:1}
+.scp .cvword{font-weight:900;font-size:15px;letter-spacing:1px;color:#8a5a12}
+.scp .cvlet{color:#9fe0ff;font-weight:900;font-size:24px;font-family:'Trebuchet MS',sans-serif;padding:0 4px}
 .scp .cvp{color:#ffb347;font-weight:800;font-size:15px}
-.scp .cvn{color:#ff8a1e;font-weight:800;font-size:22px;font-family:monospace}
 .scp .cvop{color:#ffb347;font-size:16px;font-weight:800}
-.scp .cvbulb{font-size:22px}
-.scp .cvmir{width:2px;height:40px;background:repeating-linear-gradient(#8fd3ff,#8fd3ff 4px,transparent 4px,transparent 8px);margin-left:3px;border-radius:2px}
+.scp .cvrom{color:#ffd27a;font-weight:900;font-size:21px;font-family:Georgia,'Times New Roman',serif;letter-spacing:1px;padding:0 3px}
+.scp .cvmir{width:2px;height:38px;background:repeating-linear-gradient(#8fd3ff,#8fd3ff 4px,transparent 4px,transparent 8px);margin-left:3px;border-radius:2px}
 .scp .sctx{flex:1;font-size:13px;line-height:1.4;color:var(--ink,#2a2550)}
-.scp .scread{display:flex;justify-content:center;gap:12px;margin:6px 0 16px;flex-wrap:wrap}
-.scp .scdial{display:flex;flex-direction:column;align-items:center;gap:7px}
-.scp .s7box{background:#1a1205;border-radius:9px;padding:6px 8px;box-shadow:inset 0 2px 6px #000a}
-.scp .s7box .s7{width:34px}
-.scp .scstep{width:48px;height:30px;border:none;border-radius:9px;background:#efeaff;color:#6a4fd0;font-size:13px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 0 #cdbff2;transition:transform .08s}
+.scp .scsolved{text-align:center;font-size:15px;font-weight:800;color:#2ea853;margin:4px 0 10px}
+.scp .scsolved b{color:#7a5be0}
+.scp .scread{display:flex;justify-content:center;gap:11px;margin:4px 0 13px;flex-wrap:wrap}
+.scp .scdial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.scp .s7box{background:#1a1205;border-radius:9px;padding:5px 7px;box-shadow:inset 0 2px 6px #000a}
+.scp .s7box .s7{width:32px}
+.scp .scstep{width:46px;height:26px;border:none;border-radius:8px;background:#efeaff;color:#6a4fd0;font-size:12px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 2px 0 #cdbff2;transition:transform .08s}
 .scp .scstep:active{transform:translateY(2px);box-shadow:0 0 0 #cdbff2}
 .scp .scstep:disabled{opacity:.4;box-shadow:none}
-.scp .cvrom{color:#ffd27a;font-weight:900;font-size:22px;font-family:Georgia,'Times New Roman',serif;letter-spacing:1px;padding:0 3px}
-.scp .scword{text-align:center;margin:4px auto 14px;max-width:340px}
-.scp .scwlab{font-size:13px;line-height:1.45;color:var(--ink,#2a2550);margin-bottom:9px}
-.scp .scwtarget{display:inline-block;font-size:30px;font-weight:900;letter-spacing:4px;color:#fff;background:linear-gradient(135deg,#7a5be0,#9b7bf0);padding:8px 20px;border-radius:13px;box-shadow:0 4px 12px #7a5be055}
-.scp .scflipwrap{text-align:center;margin:-4px 0 16px}
-.scp .scfliplab{display:block;font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut,#9a93b5);margin-bottom:5px}
-.scp .scflip{display:inline-flex;gap:3px;background:#161007;border-radius:11px;padding:8px 12px;transform:scaleY(1)}
-.scp .scflip .s7{width:26px}
+.scp .scword{text-align:center;margin:2px auto 11px;max-width:340px}
+.scp .scwlab{font-size:12.5px;line-height:1.4;color:var(--ink,#2a2550);margin-bottom:7px}
+.scp .scwtarget{display:inline-block;font-size:27px;font-weight:900;letter-spacing:4px;color:#fff;background:linear-gradient(135deg,#7a5be0,#9b7bf0);padding:6px 18px;border-radius:12px;box-shadow:0 4px 12px #7a5be055}
+.scp .scflipwrap{text-align:center;margin:-2px 0 13px}
+.scp .scfliplab{display:block;font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--mut,#9a93b5);margin-bottom:4px}
+.scp .scflip{display:inline-flex;gap:3px;background:#161007;border-radius:10px;padding:7px 11px}
+.scp .scflip .s7{width:24px}
 .scp .scunlock{display:block;width:100%;max-width:280px;margin:0 auto 10px;padding:13px;border:none;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f0a848,#e8732b);box-shadow:0 4px 12px #e8732b55;cursor:pointer}
 .scp .scunlock:active{transform:scale(.97)}
 .scp .scunlock.ok{background:linear-gradient(135deg,#43c76a,#2ea853);box-shadow:0 4px 12px #2ea85355}
