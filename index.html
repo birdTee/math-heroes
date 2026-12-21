@@ -3763,46 +3763,59 @@ const PRG_DEF={
   cost:[2,3,4,5,6],par:[75,100,130,160,200],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]}};
 
 // ---- Secret Code (logic + general-knowledge + creative; 7-seg lock) ----
+let SC=null;
 const SC_SEG={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
 const SC_SETS={};for(const k in SC_SEG)SC_SETS[k]=new Set(SC_SEG[k].split(''));
-const sc_eq=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
-const sc_toD=s=>{for(const k in SC_SETS)if(sc_eq(s,SC_SETS[k]))return +k;return null;};
+const sc_eq=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));const sc_toD=s=>{for(const k in SC_SETS)if(sc_eq(s,SC_SETS[k]))return +k;return null;};
 const SC_FLIP={a:'d',d:'a',b:'e',e:'b',c:'f',f:'c',g:'g'};
 const SC_OVER=[];for(let a=0;a<=9;a++)for(let b=a+1;b<=9;b++){if(a===8||b===8)continue;const u=new Set([...SC_SETS[a],...SC_SETS[b]]);const r=sc_toD(u);if(r!=null&&r!==a&&r!==b)SC_OVER.push([a,b,r]);}
 const SC_ROM={1:'I',2:'II',3:'III',4:'IV',5:'V',6:'VI',7:'VII',8:'VIII',9:'IX'};
 const SC_FLIPCH={0:'O',1:'I',2:'Z',3:'E',4:'h',5:'S',6:'g',7:'L',8:'B',9:'G'},SC_INV={};for(const d in SC_FLIPCH)SC_INV[SC_FLIPCH[d]]=d;
 const SC_WORDS={3:['LEO','BEE','BOB','OIL','EEL','BIG','EGG','LOG'],4:['BELL','BOIL','GOES','BOSS','OBOE'],5:['IGLOO','GEESE','GOOSE','BELLS']};
 const SC_WCODE={};for(const L in SC_WORDS)SC_WORDS[L].forEach(w=>{SC_WCODE[w]=w.split('').reverse().map(c=>SC_INV[c]).join('');});
-const SC_KNOW=[[0,'Legs on a snake'],[0,'Corners on a circle'],[1,'A unicorn\u2019s horn'],[1,'Wheels on a unicycle'],[2,'Wheels on a bicycle'],[2,'Eyes on your face'],[2,'A bird\u2019s wings'],[3,'Wheels on a tricycle'],[3,'Sides of a triangle'],[3,'Legs on a stool'],[4,'Legs on a dog'],[4,'Wheels on a car'],[4,'Sides of a square'],[5,'Fingers on one hand'],[5,'Points on a star'],[5,'Toes on one foot'],[6,'Legs on an insect'],[6,'Faces on a dice'],[6,'Sides of a hexagon'],[7,'Days in a week'],[7,'Colours in a rainbow'],[7,'Continents on Earth'],[8,'Legs on a spider'],[8,'Arms on an octopus'],[8,'Sides of a stop sign'],[9,'A cat\u2019s fabled lives'],[9,'Players on a baseball team'],[9,'The biggest single digit']];
-const SC_RIDDLE=[[0,'Nothing at all'],[0,'What\u2019s left when it\u2019s all gone'],[1,'The loneliest number'],[1,'Half of two'],[2,'The only even prime'],[2,'A pair'],[3,'A hat-trick of goals'],[3,'One more than two'],[4,'Two pairs together'],[4,'A square\u2019s corners'],[5,'Half of ten'],[5,'A high-five'],[6,'Half a dozen'],[6,'One shy of seven'],[7,'A lucky number, some say'],[7,'One more than six'],[8,'Twice four'],[8,'A cube\u2019s corners'],[9,'Three times three'],[9,'One less than ten']];
+const SC_KNOW=[[0,'Legs on a snake'],[0,'Corners on a circle'],[0,'Wheels on a sled'],[1,'A unicorn\u2019s horn'],[1,'Wheels on a unicycle'],[1,'Moons orbiting Earth'],[1,'Noses on your face'],[2,'Wheels on a bicycle'],[2,'Eyes on your face'],[2,'A bird\u2019s wings'],[2,'Thumbs on two hands'],[3,'Wheels on a tricycle'],[3,'Sides of a triangle'],[3,'Legs on a stool'],[3,'Meals in a day'],[4,'Legs on a dog'],[4,'Wheels on a car'],[4,'Sides of a square'],[4,'Strings on a violin'],[5,'Fingers on one hand'],[5,'Points on a star'],[5,'Toes on one foot'],[5,'Rings on the Olympic flag'],[6,'Legs on an insect'],[6,'Faces on a dice'],[6,'Sides of a hexagon'],[6,'Strings on a guitar'],[7,'Days in a week'],[7,'Colours in a rainbow'],[7,'Continents on Earth'],[7,'Dwarfs with Snow White'],[8,'Legs on a spider'],[8,'Arms on an octopus'],[8,'Sides of a stop sign'],[9,'A cat\u2019s fabled lives'],[9,'Players on a baseball team'],[9,'Innings in a baseball game'],[9,'The biggest single digit']];
+const SC_RIDDLE=[[0,'Nothing at all'],[0,'What\u2019s left when it\u2019s all gone'],[0,'Neither plus nor minus'],[1,'The loneliest number'],[1,'Half of two'],[1,'The first counting number'],[2,'The only even prime'],[2,'A pair'],[2,'A couple'],[3,'A hat-trick of goals'],[3,'One more than two'],[3,'The sides a triangle needs'],[4,'Two pairs together'],[4,'A square\u2019s corners'],[4,'Half of eight'],[5,'Half of ten'],[5,'A high-five'],[5,'The middle of nothing and ten'],[6,'Half a dozen'],[6,'One shy of seven'],[6,'Two threes'],[7,'A lucky number, some say'],[7,'One more than six'],[7,'Days you wait for a full week'],[8,'Twice four'],[8,'A cube\u2019s corners'],[8,'Two less than ten'],[9,'Three times three'],[9,'One less than ten'],[9,'The last single digit']];
 const SC_RHYME=[[0,'hero'],[1,'bun'],[1,'sun'],[2,'shoe'],[2,'zoo'],[3,'tree'],[3,'bee'],[4,'door'],[4,'floor'],[5,'hive'],[5,'dive'],[6,'sticks'],[6,'bricks'],[7,'heaven'],[8,'gate'],[8,'plate'],[9,'line'],[9,'pine']];
 const SC_LETTER=[[0,'O'],[1,'I'],[2,'Z'],[5,'S'],[6,'G'],[8,'B']];
 const SC_SPELL=[[5,'THREE'],[5,'SEVEN'],[5,'EIGHT'],[4,'ZERO'],[4,'NINE'],[4,'FIVE'],[4,'FOUR'],[3,'ONE'],[3,'TWO'],[3,'SIX']];
+const SC_SHAPE2=[[0,'a ring or a hoop'],[0,'an empty hole'],[1,'a tall candle'],[1,'a flagpole standing straight'],[2,'a swan gliding'],[2,'a duck on water'],[3,'a pair of lips'],[4,'a sailboat\u2019s sail'],[6,'a curled-up snail'],[7,'a walking cane'],[8,'a snowman'],[8,'a pair of glasses'],[9,'a balloon on a string']];
+const SC_SEQ=[[8,'2, 4, 6, __'],[7,'1, 3, 5, __'],[6,'0, 2, 4, __'],[4,'1, 2, 3, __'],[2,'8, 6, 4, __'],[8,'5, 6, 7, __'],[3,'9, 7, 5, __'],[6,'3, 4, 5, __'],[9,'5, 6, 7, 8, __'],[0,'4, 3, 2, 1, __']];
+const SC_HIDDEN=[[1,'HONEY'],[1,'BONE'],[1,'STONE'],[1,'THRONE'],[1,'ALONE'],[1,'PHONE'],[1,'ZONE'],[9,'CANINE']];
 function sc_rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const sc_pick=(rnd,arr)=>arr[Math.floor(rnd()*arr.length)];
 const SC_GEN={
- know:rnd=>{const p=sc_pick(rnd,SC_KNOW);return{type:'know',ans:p[0],text:p[1]+'.',vis:{k:'none'}};},
- riddle:rnd=>{const p=sc_pick(rnd,SC_RIDDLE);return{type:'riddle',ans:p[0],text:p[1]+'.',vis:{k:'riddle'}};},
- rhyme:rnd=>{const p=sc_pick(rnd,SC_RHYME);return{type:'rhyme',ans:p[0],text:'A number that rhymes with \u201C'+p[1]+'\u201D.',vis:{k:'rhyme'}};},
- letter:rnd=>{const p=sc_pick(rnd,SC_LETTER);return{type:'letter',ans:p[0],text:'In spy code, this letter is a digit.',vis:{k:'letter',ch:p[1]}};},
- spell:rnd=>{const p=sc_pick(rnd,SC_SPELL);return{type:'spell',ans:p[0],text:'The number of letters in this word.',vis:{k:'spell',w:p[1]}};},
- roman:rnd=>{const n=1+Math.floor(rnd()*9);return{type:'roman',ans:n,text:'In Roman numerals.',vis:{k:'roman',r:SC_ROM[n]}};},
- flip:rnd=>{const p=sc_pick(rnd,[[6,9],[9,6]]);return{type:'flip',ans:p[1],text:'This digit, turned upside-down.',vis:{k:'flip',src:p[0]}};},
- mirror:rnd=>{const p=sc_pick(rnd,[[2,5],[5,2]]);return{type:'mirror',ans:p[1],text:'This digit, seen in a mirror.',vis:{k:'mirror',src:p[0]}};},
- overlap:rnd=>{const p=sc_pick(rnd,SC_OVER);return{type:'overlap',ans:p[2],text:'These two, with their bars merged.',vis:{k:'overlap',a:p[0],b:p[1]}};}};
+ know:(r,u)=>mk(r,u,SC_KNOW,p=>({type:'know',ans:p[0],key:'kn:'+p[1],text:p[1]+'.',vis:{k:'none'}})),
+ riddle:(r,u)=>mk(r,u,SC_RIDDLE,p=>({type:'riddle',ans:p[0],key:'ri:'+p[1],text:p[1]+'.',vis:{k:'riddle'}})),
+ rhyme:(r,u)=>mk(r,u,SC_RHYME,p=>({type:'rhyme',ans:p[0],key:'rh:'+p[1],text:'A number that rhymes with \u201C'+p[1]+'\u201D.',vis:{k:'rhyme'}})),
+ letter:(r,u)=>mk(r,u,SC_LETTER,p=>({type:'letter',ans:p[0],key:'le:'+p[1],text:'In spy code, this letter is a digit.',vis:{k:'letter',ch:p[1]}})),
+ spell:(r,u)=>mk(r,u,SC_SPELL,p=>({type:'spell',ans:p[0],key:'sp:'+p[1],text:'The number of letters in this word.',vis:{k:'spell',w:p[1]}})),
+ shape2:(r,u)=>mk(r,u,SC_SHAPE2,p=>({type:'shape2',ans:p[0],key:'s2:'+p[1],text:'A digit shaped like '+p[1]+'.',vis:{k:'shape2'}})),
+ seq:(r,u)=>mk(r,u,SC_SEQ,p=>({type:'seq',ans:p[0],key:'sq:'+p[1],text:'Finish the run: '+p[1]+'.',vis:{k:'seq'}})),
+ hidden:(r,u)=>mk(r,u,SC_HIDDEN,p=>({type:'hidden',ans:p[0],key:'hd:'+p[1],text:'A number hiding inside \u201C'+p[1]+'\u201D.',vis:{k:'spell',w:p[1]}})),
+ roman:(r,u)=>{let n,key,tries=0;do{n=1+Math.floor(r()*9);key='ro:'+n;tries++;}while(u.has(key)&&tries<30);return{type:'roman',ans:n,key,text:'In Roman numerals.',vis:{k:'roman',r:SC_ROM[n]}};},
+ flip:(r,u)=>{const p=sc_pick(r,[[6,9],[9,6]]);return{type:'flip',ans:p[1],key:'fl:'+p[0],text:'This digit, turned upside-down.',vis:{k:'flip',src:p[0]}};},
+ mirror:(r,u)=>{const p=sc_pick(r,[[2,5],[5,2]]);return{type:'mirror',ans:p[1],key:'mi:'+p[0],text:'This digit, seen in a mirror.',vis:{k:'mirror',src:p[0]}};},
+ overlap:(r,u)=>mk(r,u,SC_OVER,p=>({type:'overlap',ans:p[2],key:'ov:'+p[0]+'-'+p[1],text:'These two, with their bars merged.',vis:{k:'overlap',a:p[0],b:p[1]}}))};
+function mk(rnd,used,pool,f){let c,t=0;do{c=f(sc_pick(rnd,pool));t++;}while(used.has(c.key)&&t<40);return c;}
 function sc_types(L){
- if(L<=10)return['know','riddle','rhyme','spell','letter','roman'];
- if(L<=20)return['know','riddle','rhyme','spell','letter','roman','flip'];
- if(L<=30)return['know','riddle','rhyme','letter','roman','mirror'];
- if(L<=40)return['know','riddle','rhyme','spell','roman','overlap'];
- return['know','riddle','rhyme','letter','roman','overlap'];}
+ if(L<=10)return['know','riddle','rhyme','spell','letter','roman','shape2','seq'];
+ if(L<=20)return['know','riddle','rhyme','spell','letter','roman','shape2','seq','hidden','flip'];
+ if(L<=30)return['know','riddle','rhyme','letter','roman','shape2','seq','hidden','mirror'];
+ if(L<=40)return['know','riddle','rhyme','spell','roman','shape2','seq','hidden','overlap'];
+ return['know','riddle','rhyme','letter','roman','shape2','seq','hidden','overlap'];}
 function sc_dig(L){if(L<=8)return L>4?2:1;if(L<=20)return 2;if(L<=30)return 3;if(L<=40)return 4;return 5;}
 const scWordLv=L=>L>=21&&L%3===2;const scWordLen=L=>L<=30?3:L<=40?4:5;
-function scGen(L){const rnd=sc_rng(0xC0DE+L*2654435761);
- if(scWordLv(L)){const w=sc_pick(rnd,SC_WORDS[scWordLen(L)]),code=SC_WCODE[w];return{D:code.length,mode:'word',word:w,code,clues:[],cur:new Array(code.length).fill(0)};}
- const D=sc_dig(L),ty=sc_types(L),clues=[];let last=null;
- for(let i=0;i<D;i++){let t,n=0;do{t=sc_pick(rnd,ty);n++;}while(t===last&&D>1&&n<8);last=t;clues.push(SC_GEN[t](rnd));}
- return{D,mode:'digit',code:clues.map(c=>String(c.ans)).join(''),clues,cur:new Array(D).fill(0)};}
+let SC_LADDER=null;
+function scBuildLadder(){const used=new Set(),usedW=new Set(),lad={};
+ for(let L=1;L<=50;L++){const rnd=sc_rng(0xC0DE+L*2654435761);
+  if(scWordLv(L)){let w,t=0;do{w=sc_pick(rnd,SC_WORDS[scWordLen(L)]);t++;}while(usedW.has(w)&&t<40);usedW.add(w);const code=SC_WCODE[w];lad[L]={D:code.length,mode:'word',word:w,code,clues:[]};continue;}
+  const D=sc_dig(L),ty=sc_types(L),clues=[];let last=null;
+  for(let i=0;i<D;i++){let c=null,best=null;
+   for(let tries=0;tries<80;tries++){let t,n=0;do{t=sc_pick(rnd,ty);n++;}while(t===last&&D>1&&n<8);const cand=SC_GEN[t](rnd,used);best=cand;if(!used.has(cand.key)){c=cand;break;}}
+   if(!c)c=best;used.add(c.key);last=c.type;clues.push(c);}
+  lad[L]={D,mode:'digit',code:clues.map(c=>String(c.ans)).join(''),clues};}
+ return lad;}
+function scGen(L){if(!SC_LADDER)SC_LADDER=scBuildLadder();const t=SC_LADDER[L];return{...t,clues:t.clues.map(c=>({...c})),cur:new Array(t.D).fill(0)};}
 const SC_RECT={a:[9,3,28,6],f:[3,9,6,32],b:[37,9,6,32],g:[9,38,28,6],e:[3,44,6,32],c:[37,44,6,32],d:[9,77,28,6]};
 function seg7core(lit,hi){let p='';
  for(const k in SC_RECT){const R=SC_RECT[k],on=lit.has(k),H=hi===k;
@@ -3819,13 +3832,14 @@ function scCV(c){const v=c.vis;
  if(v.k==='letter')return '<div class="cv"><span class="cvlet">'+v.ch+'</span></div>';
  if(v.k==='spell')return '<div class="cv2 w"><span class="cvword">'+v.w+'</span></div>';
  if(v.k==='rhyme')return '<div class="cv2"><span class="cvemo">\uD83C\uDFB5</span></div>';
+ if(v.k==='shape2')return '<div class="cv2"><span class="cvemo">\u270F\uFE0F</span></div>';
+ if(v.k==='seq')return '<div class="cv2"><span class="cvemo">\uD83D\uDD22</span></div>';
  if(v.k==='riddle')return '<div class="cv2"><span class="cvemo">\uD83E\uDDE9</span></div>';
  return '<div class="cv2"><span class="cvemo">\uD83D\uDCA1</span></div>';}
 function scDials(g){return '<div class="scread">'+g.cur.map((v,i)=>
  '<div class="scdial"><button type="button" class="scstep up" data-i="'+i+'" data-d="1"'+(g.done?' disabled':'')+' aria-label="Up">\u25B2</button>'
  +'<div class="s7box" data-i="'+i+'">'+seg7(v)+'</div>'
  +'<button type="button" class="scstep dn" data-i="'+i+'" data-d="-1"'+(g.done?' disabled':'')+' aria-label="Down">\u25BC</button></div>').join('')+'</div>';}
-let SC=null;
 function scStart(){PR.t0=Date.now();SC={...scGen(PR.L),done:false,won:null,msg:''};}
 function scFlipStr(g){return g.cur.slice().reverse().map(d=>seg7fl(d)).join('');}
 function scPlay(){const g=SC,D=PRG_DEF.sc,ti=prTierOf(D,PR.L);
