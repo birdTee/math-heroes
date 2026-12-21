@@ -2584,7 +2584,7 @@ function resetBattleUI(){
 }
 function banner(t){const b=$('banner');b.textContent=t;b.classList.remove('show');void b.offsetWidth;b.classList.add('show');}
 function pvpRes(w){if(w==='draw')return 'draw';return G&&G.me&&((G.me.side==='h')===(w==='A'))?'win':'lose';}
-function showOver(r){try{if(G&&G.units&&typeof V!=='undefined'){for(const k in V){if(G.units[k]){V[k].hpShown=G.units[k].hp;if(G.units[k].hp<=0)V[k].dead=1;}}if(typeof syncDeaths==='function')syncDeaths();}}catch(e){}if(G&&G.pvp){r==='win'?SFX.win():SFX.lose();$('over').hidden=false;$('loot').innerHTML=(r==='win'?['rew6','rew8','rew9']:['ui12']).map(k=>`<img alt="" src="${IC(k)}">`).join('');
+function showOver(r){try{if(G&&G.units&&typeof V!=='undefined'){var _ms=(G.me&&G.me.side)||'h';var _wipe=(r==='win'&&!G.timeup);for(const k in V){if(G.units[k]){var _u=G.units[k];if(_wipe&&_u.side!==_ms){V[k].hpShown=0;V[k].dead=1;}else{V[k].hpShown=_u.hp;if(_u.hp<=0)V[k].dead=1;}}}if(typeof syncDeaths==='function')syncDeaths();}}catch(e){}if(G&&G.pvp){r==='win'?SFX.win():SFX.lose();$('over').hidden=false;$('loot').innerHTML=(r==='win'?['rew6','rew8','rew9']:['ui12']).map(k=>`<img alt="" src="${IC(k)}">`).join('');
   $('overT').textContent=r==='win'?'Victory!':r==='draw'?'Draw!':'Defeated…';
   $('overP').textContent=(G.timeup?'Out of turns – the team with more HP left wins. ':'')+(r==='win'?`Your team won the PvP battle in ${G.turnNo||1} turns!`:r==='draw'?'Both teams are equally strong. Rematch?':'The other team won this time. Rematch?');
   if(r==='win'&&ACC&&G.me&&!G.recorded){G.recorded=1;const a=G.roster.filter(x=>x.team==='A').length,b=G.roster.filter(x=>x.team==='B').length;
@@ -3453,7 +3453,7 @@ async function arSettlePending(){const P=ACC&&ACC.arena&&ACC.arena.pend;if(!P||(
  const me=arEntry(ACC,b.p[arKey()]),o=b.p[P.k]||{n:P.n,h:me.h,eq:{},pets:[],e:P.e};const pa=trPow(me)**2,pb=trPow(o)**2,R=trHash('ar'+P.id);
  const r=R()<pa/(pa+pb)?'win':'lose';const out=await arRecord(r,{k:P.k,n:P.n,e:P.e,id:P.id});
  if(out)toast(`⚔️ Your unfinished Arena battle vs ${P.n}: ${r==='win'?'Victory':'Defeat'} (${out.res?(out.res.dA>=0?'+':'')+out.res.dA:'?'} ⭐, +${out.tok} tokens)`);renderArenaBoard();}
-{const _so=showOver;showOver=function(r){if(arenaOn())return arenaOver(r);return _so(r);};}
+{const _so=showOver;showOver=function(r){if(arenaOn()){try{if(G&&G.units&&typeof V!=='undefined'){var _ms=(G.me&&G.me.side)||'h';var _wipe=(r==='win'&&!G.timeup);for(const k in V){if(G.units[k]){var _u=G.units[k];if(_wipe&&_u.side!==_ms){V[k].hpShown=0;V[k].dead=1;}else{V[k].hpShown=_u.hp;if(_u.hp<=0)V[k].dead=1;}}}if(typeof syncDeaths==='function')syncDeaths();}}catch(e){}return arenaOver(r);}return _so(r);};}
 {const _rs=renderStorySetup;renderStorySetup=function(){try{renderArena();}catch(e){}return _rs();};}
 
 function sheetT(t){const b=$('petOv').querySelector('.qzh b');if(b)b.textContent=t;}
@@ -3749,16 +3749,79 @@ const TC=['#3fbf6a','#2E86D8','#8F49E0','#E28B00','#D8392B'];
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 // each game: levels, tiers, cost, reward. Reward items only on first clear; every 10th level +1 item.
 const PRG_DEF={
- g24:{n:'Game 24',d:'Make 24 with 4 numbers',icon:'24',max:100,key:'g24p',
+ g24:{n:'Game 24',d:'Make 24 with 4 numbers',icon:'24',img:'pracicons/g24.webp',max:100,key:'g24p',
   tiers:[[1,20,'Easy'],[21,40,'Normal'],[41,60,'Hard'],[61,80,'Expert'],[81,100,'Master']],
   cost:[2,3,4,5,6],par:[45,60,90,120,150],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]},
- sdk:{n:'Sudoku',d:'Fill every row, column and box',icon:'#',max:50,key:'sdp',
+ sdk:{n:'Sudoku',d:'Fill every row, column and box',icon:'#',img:'pracicons/sdk.webp',max:50,key:'sdp',
   tiers:[[1,20,'4×4'],[21,35,'6×6'],[36,50,'9×9']],
   cost:[3,4,6],par:[60,240,600],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,1]},{n:[3,4],lv:[1,2]}]},
- msq:{n:'Magic Square',d:'Every row, column and diagonal adds up the same',icon:'Σ',max:50,key:'msqp',
+ msq:{n:'Magic Square',d:'Every row, column and diagonal adds up the same',icon:'Σ',img:'pracicons/msq.webp',max:50,key:'msqp',
   tiers:[[1,10,'Easy'],[11,20,'Normal'],[21,30,'Hard'],[31,40,'Expert'],[41,50,'Master']],
-  cost:[2,3,4,5,6],par:[60,90,120,240,360],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]}};
-const PR_GAMES=['g24','sdk','msq','soon'];
+  cost:[2,3,4,5,6],par:[60,90,120,240,360],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]},
+ sc:{n:'Secret Code',d:'Decode the 7-segment lock',icon:'🔒',img:'pracicons/sc.webp',max:50,key:'scp',new:1,
+  tiers:[[1,10,'Novice'],[11,20,'Apprentice'],[21,30,'Clever'],[31,40,'Expert'],[41,50,'Master']],
+  cost:[2,3,4,5,6],par:[75,100,130,160,200],rw:[{n:[1,2],lv:[0,0]},{n:[2,3],lv:[0,0]},{n:[3,3],lv:[0,1]},{n:[3,4],lv:[1,1]},{n:[3,4],lv:[1,2]}]}};
+
+// ---- Secret Code (7-segment logic / creative-thinking puzzle) ----
+const SC_SEG={0:'abcdef',1:'bc',2:'abdeg',3:'abcdg',4:'bcfg',5:'acdfg',6:'acdefg',7:'abc',8:'abcdefg',9:'abcdfg'};
+const SC_SETS={};for(const k in SC_SEG)SC_SETS[k]=new Set(SC_SEG[k].split(''));
+const sc_eq=(a,b)=>a.size===b.size&&[...a].every(x=>b.has(x));
+const sc_toD=s=>{for(const k in SC_SETS)if(sc_eq(s,SC_SETS[k]))return +k;return null;};
+const SC_FLIP={a:'d',d:'a',b:'e',e:'b',c:'f',f:'c',g:'g'},SC_MIR={a:'a',d:'d',g:'g',b:'f',f:'b',c:'e',e:'c'};
+const sc_map=(d,M)=>sc_toD(new Set([...SC_SETS[d]].map(x=>M[x])));
+const SC_FLIPM={},SC_MIRM={};for(let d=0;d<=9;d++){let r=sc_map(d,SC_FLIP);if(r!=null)SC_FLIPM[d]=r;r=sc_map(d,SC_MIR);if(r!=null)SC_MIRM[d]=r;}
+const SC_OVER=[];for(let a=0;a<=9;a++)for(let b=a+1;b<=9;b++){if(a===8||b===8)continue;const u=new Set([...SC_SETS[a],...SC_SETS[b]]);const r=sc_toD(u);if(r!=null&&r!==a&&r!==b)SC_OVER.push([a,b,r]);}
+const SC_SEGN={a:'top',b:'top-right',c:'bottom-right',d:'bottom',e:'bottom-left',f:'top-left',g:'middle'};
+const SC_REM=[];for(const gg of 'abcdefg'){const u=new Set([...SC_SETS[8]]);u.delete(gg);const r=sc_toD(u);if(r!=null)SC_REM.push([gg,r]);}
+const SC_KNOW=[[0,'legs on a snake'],[1,'wheels on a unicycle'],[1,'horns on a unicorn'],[2,'wheels on a bicycle'],[2,'eyes on your face'],[3,'sides of a triangle'],[3,'wheels on a tricycle'],[4,'sides of a square'],[4,'legs on a dog'],[4,'wheels on a car'],[5,'fingers on one hand'],[5,'points on a star'],[5,'sides of a pentagon'],[6,'sides of a hexagon'],[6,'legs on an insect'],[6,'faces on a dice'],[7,'days in a week'],[7,'colours in a rainbow'],[7,'continents on Earth'],[8,'legs on a spider'],[8,'sides of a stop sign'],[8,'arms on an octopus'],[9,'lives a cat is said to have'],[9,'players on a baseball team']];
+const SC_SHAPE=[[5,'looks like the letter S'],[8,'looks like a snowman (two stacked loops)'],[1,'is just one straight bar'],[0,'is a single round loop'],[4,'looks like a little flag or sail'],[7,'looks like a hook / a flag on a pole']];
+function sc_rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const sc_pick=(rnd,arr)=>arr[Math.floor(rnd()*arr.length)];
+const SC_GEN={
+ flip:rnd=>{const p=sc_pick(rnd,[[6,9],[9,6]]);return{type:'flip',ans:p[1],text:'Flip this digit upside-down \u2014 what does it turn into?',vis:{k:'flip',src:p[0]}};},
+ mirror:rnd=>{const p=sc_pick(rnd,[[2,5],[5,2]]);return{type:'mirror',ans:p[1],text:'Hold this digit up to a mirror \u2014 what do you see?',vis:{k:'mirror',src:p[0]}};},
+ overlap:rnd=>{const p=sc_pick(rnd,SC_OVER);return{type:'overlap',ans:p[2],text:'Light up BOTH of these at once (combine their bars). Which digit appears?',vis:{k:'overlap',a:p[0],b:p[1]}};},
+ remove:rnd=>{const p=sc_pick(rnd,SC_REM);return{type:'remove',ans:p[1],text:'Take an 8 and switch OFF the '+SC_SEGN[p[0]]+' bar. What is left?',vis:{k:'remove',seg:p[0]}};},
+ count:rnd=>{const p=sc_pick(rnd,[[2,1],[3,7],[4,4],[7,8]]);return{type:'count',ans:p[1],text:'Which digit is drawn with exactly '+p[0]+' bars?',vis:{k:'count',n:p[0]}};},
+ know:rnd=>{const p=sc_pick(rnd,SC_KNOW);return{type:'know',ans:p[0],text:'How many '+p[1]+'?',vis:{k:'none'}};},
+ shape:rnd=>{const p=sc_pick(rnd,SC_SHAPE);return{type:'shape',ans:p[0],text:'Which single digit '+p[1]+'?',vis:{k:'none'}};}
+};
+function sc_types(L){if(L<=10)return['know','count','flip','shape'];if(L<=20)return['know','count','flip','mirror','shape'];if(L<=30)return['know','count','flip','mirror','overlap','shape'];return['flip','mirror','overlap','remove','count','know','shape'];}
+function sc_dig(L){if(L<=8)return L>4?2:1;if(L<=20)return 2;if(L<=30)return 3;if(L<=40)return 4;return 5;}
+function scGen(L){const rnd=sc_rng(0xC0DE+L*2654435761),D=sc_dig(L),ty=sc_types(L),clues=[];let last=null;
+ for(let i=0;i<D;i++){let t,n=0;do{t=sc_pick(rnd,ty);n++;}while(t===last&&D>1&&n<8);last=t;clues.push(SC_GEN[t](rnd));}
+ return {D,code:clues.map(c=>String(c.ans)).join(''),clues,cur:new Array(D).fill(0)};}
+const SC_RECT={a:[9,3,28,6],f:[3,9,6,32],b:[37,9,6,32],g:[9,38,28,6],e:[3,44,6,32],c:[37,44,6,32],d:[9,77,28,6]};
+function seg7(d,hi){const lit=SC_SEG[d]||'';let p='';
+ for(const k in SC_RECT){const R=SC_RECT[k],on=lit.indexOf(k)>=0,H=hi===k;
+  const fill=H?'#ff4d4d':on?'#ff8a1e':'#2a2515',op=H?1:on?1:0.16;
+  p+='<rect x="'+R[0]+'" y="'+R[1]+'" width="'+R[2]+'" height="'+R[3]+'" rx="2" fill="'+fill+'" opacity="'+op+'"/>';}
+ return '<svg class="s7" viewBox="0 0 46 86">'+p+'</svg>';}
+function scCV(c){const v=c.vis;
+ if(v.k==='flip')return '<div class="cv"><span class="cvop">\u21BB</span>'+seg7(v.src)+'</div>';
+ if(v.k==='mirror')return '<div class="cv">'+seg7(v.src)+'<span class="cvmir"></span></div>';
+ if(v.k==='overlap')return '<div class="cv">'+seg7(v.a)+'<span class="cvp">+</span>'+seg7(v.b)+'<span class="cvp">=?</span></div>';
+ if(v.k==='remove')return '<div class="cv">'+seg7(8,v.seg)+'<span class="cvp">\u2192?</span></div>';
+ if(v.k==='count')return '<div class="cv"><span class="cvn">'+v.n+'</span><span class="cvp">bars</span></div>';
+ return '<div class="cv"><span class="cvbulb">\uD83D\uDCA1</span></div>';}
+let SC=null;
+function scStart(){PR.t0=Date.now();SC={...scGen(PR.L),done:false,won:null,msg:''};}
+function scPlay(){const g=SC,D=PRG_DEF.sc,ti=prTierOf(D,PR.L);
+ const cl=g.clues.map((c,i)=>`<li class="scclue"><span class="scn">${i+1}</span><div class="scvw">${scCV(c)}</div><div class="sctx">${c.text}</div></li>`).join('');
+ $('prBody').innerHTML=`<div class="prplay scp"><div class="prhd"><b>Level ${PR.L}</b><small style="color:${prTC(D,ti)}">${D.tiers[ti][2]}</small></div>
+  <div class="scgoal"><span class="sclock${g.done?' open':''}">${g.done?'\uD83D\uDD13':'\uD83D\uDD12'}</span> Decode the <b>${g.D}-digit</b> secret code</div>
+  <ol class="scclues">${cl}</ol>
+  <div class="scread">${g.cur.map((v,i)=>`<div class="scdial"><div class="s7box" data-i="${i}">${seg7(v)}</div><input type="range" min="0" max="9" step="1" value="${v}" data-i="${i}"${g.done?' disabled':''} aria-label="Digit ${i+1}"></div>`).join('')}</div>
+  <button type="button" class="scunlock${g.done?' ok':''}" id="scGo"${g.done?' disabled':''}>${g.done?'\u2705 Unlocked!':'\uD83D\uDD13 Enter Code'}</button>
+  <p class="prmsg ${g.msgc||''}" aria-live="polite">${g.msg||'Solve each clue \u2014 one digit each \u2014 then enter the code.'}</p>${prWonHTML(g.won)}</div>${prFoot(g.done)}`;
+ $('prBody').querySelectorAll('.scread input').forEach(inp=>{inp.oninput=()=>{const i=+inp.dataset.i;g.cur[i]=+inp.value;const b=$('prBody').querySelector('.s7box[data-i="'+i+'"]');if(b)b.innerHTML=seg7(g.cur[i]);if(g.msgc==='no'){g.msg='';g.msgc='';const p=$('prBody').querySelector('.prmsg');if(p){p.textContent='Solve each clue \u2014 one digit each \u2014 then enter the code.';p.className='prmsg';}}};});
+ const go=$('scGo');if(go)go.onclick=()=>{if(g.done)return;const guess=g.cur.join('');
+  if(guess===g.code){g.done=true;g.msg='\uD83C\uDF89 Code cracked!';g.msgc='ok';SFX.win&&SFX.win();scPlay();return prWin(w=>{g.won=w;if(!$('pracOv').hidden&&PR.view==='play'&&PR.game==='sc')scPlay();});}
+  g.msg='\uD83D\uDD12 Not the code \u2014 re-check your clues!';g.msgc='no';SFX.wrong&&SFX.wrong();scPlay();
+  const dd=$('prBody').querySelector('.scread');if(dd){dd.classList.add('shake');setTimeout(()=>{try{dd.classList.remove('shake');}catch(e){}},420);}};
+ prNextBtn();}
+
+const PR_GAMES=['g24','sdk','msq','sc','soon'];
 const gDefP=()=>PRG_DEF[PR.game];
 const prTierOf=(D,L)=>D.tiers.findIndex(([a,b])=>L>=a&&L<=b);
 const prTC=(D,i)=>TC[D.tiers.length<5?i*2:i];
@@ -3774,7 +3837,7 @@ function prRender(){const v=PR.view,D=gDefP();$('prT').textContent=v==='pick'?'P
  $('prBx').innerHTML=v==='pick'?'':`<img alt="" src="pets/ui_i_map.webp"> ${prMaxOf(D)}<small>/${D.max}</small>`;$('prBx').hidden=v==='pick';enPaint();
  if(v==='pick')return prPick();if(v==='map')return prMap();PR_PLAY[PR.game]();}
 function prPick(){$('prBody').innerHTML=`<div class="prgames">${PR_GAMES.map(id=>{const D=PRG_DEF[id];if(!D)return `<button type="button" class="prg soon" disabled><span class="prgi q">?</span><b>Coming soon</b></button>`;const m=prMaxOf(D);
-  return `<button type="button" class="prg" data-g="${id}"><span class="prgi g-${id}">${D.img?`<img alt="" src="${D.img}">`:D.icon}</span><b>${D.n}</b><small>${D.d}</small><span class="prbar"><i style="width:${m/D.max*100}%"></i></span><small>${m}/${D.max}</small></button>`;}).join('')}</div>`;
+  return `<button type="button" class="prg" data-g="${id}"><span class="prgi g-${id}">${D.img?`<img alt="" src="${D.img}">`:D.icon}</span><b>${D.n}${D.new?' <span class=\"prnew\">NEW</span>':''}</b><small>${D.d}</small><span class="prbar"><i style="width:${m/D.max*100}%"></i></span><small>${m}/${D.max}</small></button>`;}).join('')}</div>`;
  $('prBody').querySelectorAll('.prg[data-g]').forEach(b=>b.onclick=()=>{PR.game=b.dataset.g;const D=gDefP();prGoto(Math.min(D.max,prMaxOf(D)+1));PR.view='map';prRender();});}
 function prGoto(L){const D=gDefP();PR.L=L;PR.tier=prTierOf(D,L);PR.pg=Math.floor((L-D.tiers[PR.tier][0])/10);}
 function prMap(){const D=gDefP(),mx=prMaxOf(D),L=PR.L,[ta,tb]=D.tiers[PR.tier],pages=Math.ceil((tb-ta+1)/10),base=ta+PR.pg*10,end=Math.min(tb,base+9),rw=prReward(D,L),done=L<=mx,ti=prTierOf(D,L);
@@ -3899,7 +3962,7 @@ function msqPlay(){const m=MSQ,D=PRG_DEF.msq,ti=prTierOf(D,PR.L),{n}=m,ck=msqChe
   else{const nx=m.cur.flat().findIndex((x,i)=>!x&&i>m.sel);if(nx>=0)m.sel=nx;}
   msqPlay();});
  prNextBtn();}
-const PR_START={g24:g24Start,sdk:sdkStart,msq:msqStart},PR_PLAY={g24:g24Play,sdk:sdkPlay,msq:msqPlay};
+const PR_START={g24:g24Start,sdk:sdkStart,msq:msqStart,sc:scStart},PR_PLAY={g24:g24Play,sdk:sdkPlay,msq:msqPlay,sc:scPlay};
 
 $('storyBtn').onclick=()=>openStory();$('stX').onclick=closeStory;$('stGo').onclick=()=>startStory(SUI.L);
 $('petX').onclick=closePetOv;$('petShop').onclick=openPetShop;$('petShop').onkeydown=e=>{if(e.key==='Enter')openPetShop();};
@@ -3976,5 +4039,37 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
  body.arauto #gameScreen.ph-act #phaseLbl{display:flex!important;visibility:hidden!important}
 }
 </style>
-</body>
+<style id="scCss">
+.prnew{display:inline-block;background:#E8452B;color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:7px;vertical-align:middle;letter-spacing:.5px;box-shadow:0 1px 3px #0003}
+.prgi:has(img){background:transparent!important;border-color:transparent!important;box-shadow:none;padding:0}
+.prgi img{filter:drop-shadow(0 2px 3px #0003)}
+.s7{width:28px;height:auto;display:inline-block;vertical-align:middle}
+.scp .scgoal{text-align:center;font-size:15px;margin:2px 0 12px;color:var(--ink,#2a2550)}
+.scp .sclock{font-size:24px;display:inline-block;transition:transform .3s}
+.scp .sclock.open{transform:scale(1.15) rotate(-8deg)}
+.scp .scclues{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:9px;counter-reset:n}
+.scp .scclue{display:flex;align-items:center;gap:11px;background:var(--panel,#fff);border:1px solid var(--line,#e6e2f0);border-radius:14px;padding:10px 12px}
+.scp .scn{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#7a5be0;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.scp .scvw{flex:0 0 auto;min-width:40px;display:flex;align-items:center;justify-content:center}
+.scp .cv{display:inline-flex;align-items:center;gap:4px;background:#161007;border-radius:9px;padding:6px 8px}
+.scp .cv .s7{width:26px}
+.scp .cvp{color:#ffb347;font-weight:800;font-size:15px}
+.scp .cvn{color:#ff8a1e;font-weight:800;font-size:22px;font-family:monospace}
+.scp .cvop{color:#ffb347;font-size:16px;font-weight:800}
+.scp .cvbulb{font-size:22px}
+.scp .cvmir{width:2px;height:40px;background:repeating-linear-gradient(#8fd3ff,#8fd3ff 4px,transparent 4px,transparent 8px);margin-left:3px;border-radius:2px}
+.scp .sctx{flex:1;font-size:13px;line-height:1.4;color:var(--ink,#2a2550)}
+.scp .scread{display:flex;justify-content:center;gap:12px;margin:2px 0 16px;flex-wrap:wrap}
+.scp .scdial{display:flex;flex-direction:column;align-items:center;gap:8px}
+.scp .s7box{background:#1a1205;border-radius:9px;padding:6px 8px;box-shadow:inset 0 2px 6px #000a}
+.scp .s7box .s7{width:34px}
+.scp .scdial input[type=range]{-webkit-appearance:none;appearance:none;width:52px;height:8px;border-radius:6px;background:var(--line,#d9d3ea);outline:none}
+.scp .scdial input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;background:#7a5be0;border:3px solid #fff;box-shadow:0 2px 5px #0004;cursor:pointer}
+.scp .scdial input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#7a5be0;border:3px solid #fff;box-shadow:0 2px 5px #0004;cursor:pointer}
+.scp .scunlock{display:block;width:100%;max-width:280px;margin:0 auto 10px;padding:13px;border:none;border-radius:14px;font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,#f0a848,#e8732b);box-shadow:0 4px 12px #e8732b55;cursor:pointer}
+.scp .scunlock:active{transform:scale(.97)}
+.scp .scunlock.ok{background:linear-gradient(135deg,#43c76a,#2ea853);box-shadow:0 4px 12px #2ea85355}
+.scp .scread.shake{animation:scShake .4s}
+@keyframes scShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+</style></body>
 </html>
