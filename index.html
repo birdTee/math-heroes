@@ -869,7 +869,7 @@ i.w.easy.on{background:#2E9A57;color:#fff}i.w.normal.on{background:#3A6FE0;color
 #storyOv .stpets,#arenaOv .stpets{margin-top:6px;gap:6px}
 #storyOv .stslot,#arenaOv .stslot{padding:4px 2px;min-height:0}
 #storyOv .stslot .pkchip,#arenaOv .stslot .pkchip{width:42px;height:44px}
-.pfoot{position:static;flex:none;margin:0 -14px;padding:6px 14px calc(8px + env(safe-area-inset-bottom));background:none}
+.pfoot{position:sticky;bottom:0;flex:none;margin:auto -14px 0;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#1f2236 72%,rgba(31,34,54,0))}
 .pfoot .big{min-height:50px;padding:8px}
 #arenaOv .arme{flex:none;min-height:0;padding:6px 12px}#arenaOv .arme canvas{width:48px;height:48px}
 #arenaOv .ptab{flex:1;min-height:0;overflow-y:auto;padding-bottom:10px}
@@ -3063,7 +3063,7 @@ async function dropPet(ids,t){const d=ACC;if(!d)return;const src=ids[ids.length-
 // pet info sheet
 const PAURA_UI={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};
 function auraShort(k){const a=PAURA_UI[k];if(!a)return '';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'DmgCut',acc:'Acc'};const v=a[0]==='mres'?('+'+a[1]):('+'+Math.round(a[1]*100));return T[a[0]]+v;}
-function teamTags(hero,pets){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<4)tags.push(AT[k]);});return tags;}
+function teamTags(hero,pets,gs){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const ABT={petAtk:'🐾 Beastmaster',refl:'↩️ Reflect',reflM:'↩️ Reflect',ls:'🩸 Lifesteal',stunAll:'💫 Stun',stunB:'💫 Stun',pen:'🗡️ Pierce',healB:'💚 Heal',guardT:'🛡️ Guard',guardS:'🛡️ Guard',regen:'♻️ Regen',combo:'⚔️ Combo'};const ac={};(gs||[]).forEach(g=>{const sl=g[0],cc=g[3],ww=g[4];const D=sl==='weapon'?(WPN[cc]||{})[ww]:(GSET[sl]||{})[ww];if(D&&D.ab)for(const k in D.ab)if(ABT[k])ac[ABT[k]]=(ac[ABT[k]]||0)+1;});Object.keys(ac).sort((a,b)=>ac[b]-ac[a]).forEach(t=>{if(tags.length<3&&tags.indexOf(t)<0)tags.push(t);});const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<5&&tags.indexOf(AT[k])<0)tags.push(AT[k]);});return tags;}
 function auraDesc(k){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};const val=a[0]==='mres'?('+'+a[1]):(a[0]==='dmgRed'?('\u2212'+Math.round(a[1]*100)+'%'):('+'+Math.round(a[1]*100)+'%'));return '<b>'+T[a[0]]+' '+val+'</b>';}
 function pactDesc(a){const A=PACTS[a];const t=[];if(A.revive)t.push('Revive a fallen ally');if(A.heal)t.push('Heal'+(A.group?' all allies':' an ally'));if(A.status==='atkUp')t.push('give ATK Up'+(A.group?' (team)':''));if(A.status==='defUp')t.push('give DEF Up'+(A.group?' (team)':''));if(A.cleanse)t.push('clear bad effects');if(A.mult&&!A.heal&&!A.status&&!A.revive){t.push('Damage'+(A.group?' \u00b7 ALL enemies':''));}if(A.hits)t.push(A.hits+' hits');if(A.pierce)t.push('ignores armor');if(A.dive)t.push('hits any row');if(A.stun)t.push(Math.round(A.stun*100)+'% stun');return t.join(' \u00b7 ')||'Basic hit';}
 function petStatBars(s,lv,magic){const mx={hp:1,atk:1,def:1,spd:1};for(const k in PETS){const q=petStats(k,lv);if(q.hp>mx.hp)mx.hp=q.hp;if(q.atk>mx.atk)mx.atk=q.atk;if(q.def>mx.def)mx.def=q.def;if(q.spd>mx.spd)mx.spd=q.spd;}
@@ -3402,9 +3402,10 @@ function renderArenaBoard(){if($('arenaOv').hidden)return;const b=AUI.board,me=a
  $('arBoard').querySelectorAll('.rbf[data-f]').forEach(bt=>bt.onclick=e=>{e.stopPropagation();startArena(bt.dataset.f);});
   arDayBoard(b,me,rows,myRank);}
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AURA_ICON={crit:'\uD83D\uDCA5',dodge:'\uD83C\uDF00',mres:'\uD83E\uDDE3',atk:'\u26A1',dmgRed:'\uD83D\uDEE1\uFE0F',acc:'\uD83C\uDFAF'};const AFF_ICON={dmgRed:'\uD83D\uDEE1\uFE0F',dmgB:'\u26A1',mRed:'\uD83E\uDDE3',stunAll:'\uD83D\uDCAB',stun:'\uD83D\uDCAB',crit:'\uD83D\uDCA5',dodge:'\uD83C\uDF00',acc:'\uD83C\uDFAF',heal:'\uD83D\uDC9A',ally:'\uD83D\uDC9A',pow:'\u26A1',def:'\uD83D\uDEE1\uFE0F',hp:'\u2764\uFE0F',int:'\uD83D\uDD2E',spd:'\uD83D\uDCA8'};function gearAff(g){const sl=g[0],c=g[3],w=g[4];const D=sl==='weapon'?(WPN[c]||{})[w]:(GSET[sl]||{})[w];if(!D)return '';if(D.ab){for(const k in D.ab)if(AFF_ICON[k])return AFF_ICON[k];}if(D.st){let bk='',bv=-1;for(const k in D.st)if(D.st[k]>bv){bv=D.st[k];bk=k;}return AFF_ICON[bk]||'';}return '';}
 function arSide(nm,e,hero,gs,pets,mine){return `<div class="vsside${mine?' vsme':''}"><b class="vsn">${esc(nm)}</b><small class="vse">${gImg(44,'st')} ${e}</small><div class="vsh"><canvas width="240" height="240"></canvas></div><small class="vsc">${H[hero]?H[hero].th:'?'}</small>
- <div class="vsg">${Object.keys(GSLOT).map(s=>{const g=(gs||[]).find(x=>x[0]===s);return g?gMini(g):`<span class="gmini vsemp"><img alt="" src="pets/ui_s_${s==='neck'?'neck':s}.webp"></span>`;}).join('')}</div>
- <div class="vsp">${[0,1,2].map(i=>{const x=(pets||[])[i];if(!(x&&PETS[x[0]]))return '<span class="vspet empty"></span>';const P=PETS[x[0]];return `<span class="vspet r${P.r} pL${x[1]}">${petImg(x[0])}<i>Lv${x[1]}</i></span>`;}).join('')}</div><div class="vstags">${teamTags(hero,pets).map(tg=>`<span class="vstag">${tg}</span>`).join('')}</div></div>`;}
+ <div class="vsg">${Object.keys(GSLOT).map(s=>{const g=(gs||[]).find(x=>x[0]===s);return g?`<span class="gaff">`+gMini(g)+(gearAff(g)?`<i class="affb">`+gearAff(g)+`</i>`:'')+`</span>`:`<span class="gmini vsemp"><img alt="" src="pets/ui_s_${s==='neck'?'neck':s}.webp"></span>`;}).join('')}</div>
+ <div class="vsp">${[0,1,2].map(i=>{const x=(pets||[])[i];if(!(x&&PETS[x[0]]))return '<span class="vspet empty"></span>';const P=PETS[x[0]],au=PAURA_UI[x[0]];return `<span class="vspet r${P.r} pL${x[1]}">${petImg(x[0])}<i>Lv${x[1]}</i>${au&&AURA_ICON[au[0]]?`<i class="affb pet">${AURA_ICON[au[0]]}</i>`:''}</span>`;}).join('')}</div><div class="vstags">${teamTags(hero,pets,gs).map(tg=>`<span class="vstag">${tg}</span>`).join('')}</div></div>`;}
 function arProfile(k){const b=AUI.board;if(!b||!b.p[k])return;AUI.sel=k;renderArenaBoard();const p=b.p[k],me=k===arKey(),left=arLeft(ACC),d=ACC;
  const ov=$('petOv');ov.hidden=false;sheetT('🏆 Arena');
  const mp=(d.pteam||[]).map(id=>petById(d,id)).filter(Boolean).slice(0,3).map(x=>[x.k,x.lv]),mb=b.p[arKey()];
@@ -3787,7 +3788,7 @@ const SC_LV=[
 {a:'4',c:'Holes?',h:'Look inside both digits.',r:'holes',p:{ds:'88'},x:'Two 8s have two holes each \u2014 four holes.'},
 {a:'25',c:'',h:'One digit per hand.',r:'ill',p:{e:'\u270C\uFE0F \u270B',big:1},x:'Two fingers then five: 25.'},
 {a:'89',c:'',h:'Turn the whole thing.',r:'calcrot',p:{d:'68'},x:'68 turned upside down reads 89.'},
-{a:'67',c:'Which meme?',h:'Fill in the vowels.',r:'ill',p:{e:'\uD83D\uDE4C',cap:'S_X  S_V_N'},x:'The \u201Csix-seven\u201D meme: 67.'},
+{a:'67',c:'Which meme?',h:'Fill in the vowels.',r:'meme',p:{cap:'S_X  S_V_N'},x:'The \u201Csix-seven\u201D meme: 67.'},
 {a:'12',c:'Months with at least 28 days?',h:'Does March count too?',r:'ill',p:{e:'\uD83D\uDCC5'},x:'Every month has at least 28 days \u2014 all 12.'},
 {a:'29',c:'TONIGHT',h:'Try a sound joke.',r:'sound',p:{w:'TONIGHT',sub:'TWO + NI_E'},x:'\u201CTonight\u201D plays on two-nine: 29.'},
 {a:'23',c:'',h:'Reflect the shirt.',r:'reveal',p:{e:'\uD83D\uDC55'},x:'Flip the jersey 23 back to read 23.'},
@@ -3831,11 +3832,12 @@ function scStart(){const d=SC_LV[PR.L-1];PR.t0=Date.now();SC={...d,D:d.a.length,
 // ---- clue window renderers ----
 function scBig(ds,on){return '<div class="scdisp">'+ds.split('').map(c=>seg7(c,on)).join('')+'</div>';}
 function scClue(g){const p=g.p||{},r=g.r;
- if(r==='ill'){return '<div class="scill'+(p.big?' xl':'')+'">'+p.e+'</div>'+(p.cap?'<div class="sccap">'+p.cap+'</div>':'');}
+ if(r==='ill'){const cap=p.cap||g.c;return '<div class="scill'+(p.big?' xl':'')+'">'+p.e+'</div>'+(cap?'<div class="sccap">'+cap+'</div>':'');}
+ if(r==='meme'){return '<div class="scmeme"><span class="scmh l">\uD83D\uDD90\uFE0F</span><span class="scmh r">\uD83D\uDD90\uFE0F</span></div>'+(p.cap?'<div class="sccap">'+p.cap+'</div>':'')+(g.c?'<div class="sccap">'+g.c+'</div>':'');}
  if(r==='rot'){return '<div class="scrotwrap"><div class="scrotbox" id="scRot">'+(g.rot?seg7fl(p.d):seg7(p.d))+'</div><button type="button" class="scrotbtn" id="scRotB">\uD83D\uDD04 turn</button></div>';}
  if(r==='calcrot'){const shown=g.rot?p.d.split('').reverse().map(d=>seg7fl(d)).join(''):p.d.split('').map(d=>seg7(d)).join('');return '<div class="scrotwrap"><div class="scdisp" id="scRot">'+shown+'</div><button type="button" class="scrotbtn" id="scRotB">\uD83D\uDD04 turn the whole thing</button></div>';}
  if(r==='mir'){return '<div class="scmirwrap">'+(g.rev?seg7(g.a):seg7(p.d))+'<span class="scmirline"></span></div><button type="button" class="scrotbtn" id="scRotB">\uD83E\uDE9E '+(g.rev?'hide':'show')+' mirror</button>';}
- if(r==='over'){return '<div class="scoverwrap">'+seg7(p.a,'#59b6ff')+'<span class="scplus">+</span>'+seg7(p.b,'#ff7ab0')+'<span class="scplus">=</span><span class="scq2">?</span></div>';}
+ if(r==='over'){return '<div class="scoverwrap">'+seg7(p.a,'#59b6ff')+seg7(p.b,'#ff7ab0')+'<span class="scplus">=</span><span class="scq2">?</span></div><div class="sccap">Stack one on top of the other — what digit shows?</div>';}
  if(r==='holes'){return scBig(p.ds)+'<div class="sccap">count the enclosed holes</div>';}
  if(r==='holesG'){return '<div class="scgrp3">'+p.g.map(x=>'<div class="scgcard">'+scBig(x)+'</div>').join('')+'</div><div class="sccap">holes in each group</div>';}
  if(r==='litbars'){return scBig(p.ds)+'<div class="sccap">count the '+(p.off?'UNLIT':'lit')+' bars in each</div>';}
@@ -3858,12 +3860,15 @@ function scPlay(){const g=SC,D=PRG_DEF.sc,ti=prTierOf(D,PR.L);
  const stars=g.won?scStars(g):0;
  $('prBody').innerHTML=`<div class="prplay scp"><div class="prhd"><b>Level ${String(PR.L).padStart(2,'0')} / 50</b><small style="color:${prTC(D,ti)}">${D.tiers[ti][2]}</small></div>
   <div class="scgoal"><span class="sclock${g.done?' open':''}">${g.done?'\uD83D\uDD13':'\uD83D\uDD12'}</span> ${g.done?'Unlocked!':'Crack the <b>'+g.D+'-digit</b> code'}</div>
-  <div class="scwin">${g.done?'<div class="scsolved">\uD83C\uDF89 '+g.x+'</div>':scClue(g)}</div>
+  <div class="scsplit">
+  <div class="scleft"><div class="scwin">${g.done?'<div class="scsolved">\uD83C\uDF89 '+g.x+'</div>':scClue(g)}</div></div>
+  <div class="scright">
   ${scSlots(g)}
   ${g.done?'':scPad(g)}
   <div class="scctl">${g.done?'':'<button type="button" class="scmini" id="scHint">\uD83D\uDCA1 Hint</button><button type="button" class="scmini" id="scReset">\u21BA Reset</button>'}</div>
   ${g.hintOn&&!g.done?'<p class="schint">'+g.h+'</p>':''}
   ${g.done?'<div class="scstars">'+'\u2B50'.repeat(stars)+'\u2606'.repeat(3-stars)+'</div>':''}
+  </div></div>
   <p class="prmsg ${g.msgc||''}" aria-live="polite">${g.msg||(g.c?'Clue: '+g.c:'Read the lock, then type the code.')}</p>${prWonHTML(g.won)}</div>${prFoot(g.done)}`;
  // keypad
  $('prBody').querySelectorAll('.sckey').forEach(b=>{b.onclick=()=>scKey(b.dataset.k);});
@@ -4199,5 +4204,30 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .scp .screvE{font-size:40px}
 .scp .screvT{font-size:12px;color:#c9c4e4}
 .scp .scslots.shake{animation:scShake .4s}
+
+.scp .scsplit{display:flex;flex-direction:column}
+.scp .scmeme{display:flex;justify-content:center;gap:2px;font-size:46px;line-height:1}
+.scp .scmh{display:inline-block}
+.scp .scmh.l{transform:rotate(-20deg)}
+.scp .scmh.r{transform:scaleX(-1) rotate(-20deg)}
+@media(min-width:760px){
+.scp .scsplit{flex-direction:row;align-items:center;justify-content:center;gap:32px}
+.scp .scleft{flex:0 1 430px;width:100%;max-width:460px}
+.scp .scright{flex:0 0 300px}
+.scp .scwin{min-height:240px}
+.scp .scpad{margin-bottom:8px}
+}
+
+.prplay:has(.prwon) .msqpad,.prplay:has(.prwon) .sdkpad{display:none}
+.prplay:has(.prwon) .prwon{padding:8px 12px;gap:4px}
+@media(min-width:720px){.prplay:has(.prwon) .msq{max-width:300px;margin:0 auto}}
+@media(orientation:landscape) and (max-height:900px){.prplay:has(.prwon) .msq{max-width:262px;margin:0 auto}.prplay:has(.prwon) .prwon{padding:6px 10px;gap:3px}}
+
+.gaff{position:relative;display:inline-flex}
+.affb{position:absolute;top:-5px;right:-5px;font-size:10px;background:#1d1838;border:1px solid #ffffff2a;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 1px 3px #0008;z-index:2}
+.vspet{position:relative}
+.vspet .affb{top:-5px;left:-5px;right:auto}
+#petOv .qzc{max-height:94vh}
+#petOv #petOvBody{flex:1;min-height:0;overflow-y:auto}
 </style></body>
 </html>
