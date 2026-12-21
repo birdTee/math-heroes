@@ -3785,7 +3785,7 @@ const SC_LV=[
 {a:'8',c:'ATE',h:'Say it out loud.',r:'sound',p:{w:'ATE'},x:'\u201CAte\u201D sounds like eight.'},
 {a:'5',c:'',h:'Look in the mirror.',r:'mir',p:{d:'2'},x:'A 2 in a mirror looks like a 5.'},
 {a:'4',c:'',h:'Count the leaves.',r:'ill',p:{e:'\uD83C\uDF40'},x:'A four-leaf clover has four leaves.'},
-{a:'4',c:'Holes?',h:'Look inside both digits.',r:'holes',p:{ds:'88'},x:'Two 8s have two holes each \u2014 four holes.'},
+{a:'4',c:'Holes?',h:'Count the holes in each digit \u2014 that\u2019s the number.',r:'holes',p:{ds:'88'},x:'Two 8s have two holes each \u2014 four holes.'},
 {a:'25',c:'',h:'One digit per hand.',r:'ill',p:{e:'\u270C\uFE0F \u270B',big:1},x:'Two fingers then five: 25.'},
 {a:'89',c:'',h:'Turn the whole thing.',r:'calcrot',p:{d:'68'},x:'68 turned upside down reads 89.'},
 {a:'67',c:'Which meme?',h:'Fill in the vowels.',r:'meme',p:{cap:'S_X  S_V_N'},x:'The \u201Csix-seven\u201D meme: 67.'},
@@ -3801,9 +3801,9 @@ const SC_LV=[
 {a:'624',c:'Underneath?',h:'Opposite sides total seven.',r:'dice',p:{top:'153'},x:'Dice opposites sum to 7: under 1,5,3 are 6,2,4.'},
 {a:'037',c:'LEO',h:'Turn the calculator upside down.',r:'word',p:{w:'LEO'},x:'037 upside down spells LEO.'},
 {a:'666',c:'CALL MOM',h:'One key per letter.',r:'phone',p:{w:'MOM'},x:'On a phone MOM dials 6-6-6.'},
-{a:'630',c:'Holes per group?',h:'Count enclosed spaces.',r:'holesG',p:{g:['888','609','123']},x:'Holes: 888\u21926, 609\u21923, 123\u21920 \u2192 630.'},
+{a:'630',c:'Holes per group?',h:'Count the enclosed holes in each group.',r:'holesG',p:{g:['888','609','123']},x:'Holes: 888\u21926, 609\u21923, 123\u21920 \u2192 630.'},
 {a:'193',c:'',h:'Pop them.',r:'reveal',p:{e:'\uD83C\uDF88'},x:'Pop the balloons to find 193.'},
-{a:'762',c:'Lights on?',h:'Count lit bars separately.',r:'litbars',p:{ds:'801'},x:'Lit bars: 8\u21927, 0\u21926, 1\u21922 \u2192 762.'},
+{a:'762',c:'Lights on?',h:'Count how many bars glow in each digit.',r:'litbars',p:{ds:'801'},x:'Lit bars: 8\u21927, 0\u21926, 1\u21922 \u2192 762.'},
 {a:'572',c:'',h:'Move the light.',r:'reveal',p:{e:'\uD83D\uDD26'},x:'Sweep the UV torch to reveal 572.'},
 {a:'169',c:'',h:'Try a half-turn.',r:'calcrot',p:{d:'691'},x:'691 turned upside down reads 169.'},
 {a:'407',c:'',h:'Warm the ice.',r:'reveal',p:{e:'\uD83E\uDDCA'},x:'Melt the ice to read 407.'},
@@ -3818,7 +3818,7 @@ const SC_LV=[
 {a:'3142',c:'',h:'Count each group of knocks.',r:'reveal',p:{e:'\uD83D\uDC4A'},x:'Knock groups: 3,1,4,2 \u2192 3142.'},
 {a:'6381',c:'',h:'Look at the bigger dots.',r:'reveal',p:{e:'\uD83D\uDD35'},x:'The brighter dots spell 6381.'},
 {a:'7142',c:'Shortest first.',h:'Read from short to tall.',r:'reveal',p:{e:'\uD83D\uDCDA'},x:'Books shortest\u2192tallest read 7142.'},
-{a:'2232',c:'Lights off?',h:'Each digit has seven bars.',r:'litbars',p:{ds:'2345',off:1},x:'Unlit bars per digit: 2,2,3,2 \u2192 2232.'},
+{a:'2232',c:'Lights off?',h:'Count the UNLIT bars in each digit.',r:'litbars',p:{ds:'2345',off:1},x:'Unlit bars per digit: 2,2,3,2 \u2192 2232.'},
 {a:'5803',c:'',h:'Still the water, then flip.',r:'reveal',p:{e:'\uD83C\uDF0A'},x:'Flip the calm reflection to read 5803.'},
 {a:'6428',c:'',h:'Line up the marks.',r:'reveal',p:{e:'\u2699\uFE0F'},x:'Turn each gear into place to read 6428.'},
 {a:'6328',c:'',h:'Try both lenses in order.',r:'reveal',p:{e:'\uD83D\uDD0D'},x:'Lens A shows 63, lens B shows 28: 6328.'},
@@ -3828,7 +3828,8 @@ const SC_LV=[
 {a:'7294',c:'',h:'Read from lightest to darkest.',r:'reveal',p:{e:'\uD83C\uDF11'},x:'Lightest\u2192darkest prints read 7294.'}];
 const SC_PHONE={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'};
 const SC_ALPHA=s=>s.toUpperCase().split('').map(c=>c.charCodeAt(0)-64);
-function scStart(){const d=SC_LV[PR.L-1];PR.t0=Date.now();SC={...d,D:d.a.length,cur:'',done:false,won:null,msg:'',mist:0,hintOn:false,rev:false,rot:false};}
+const SC_H1={word:'Picture it on a calculator screen.',rot:'Try spinning the digit around.',calcrot:'Flip the whole display over.',mir:'Imagine a mirror right beside it.',over:'Lay the two shapes on top of each other.',ill:'What number does the picture stand for?',meme:'It\u2019s a viral hand gesture.',holes:'Look at the enclosed loops inside.',holesG:'Count the enclosed loops in each group.',litbars:'Look only at the glowing bars.',dice:'You can see five faces \u2014 picture the hidden one.',alpha:'Where does each letter sit in A\u2013Z?',phone:'Think of the letters on an old phone keypad.',spell:'Count the letters \u2014 don\u2019t read the word.',shapes:'Each shape hides the outline of a digit.',sound:'Say it out loud and listen.',reveal:'Look closely at what\u2019s shown.'};
+function scStart(){const d=SC_LV[PR.L-1];PR.t0=Date.now();SC={...d,D:d.a.length,cur:'',done:false,won:null,msg:'',mist:0,hintLv:0,usedHint:false,rev:false,rot:false};}
 // ---- clue window renderers ----
 function scBig(ds,on){return '<div class="scdisp">'+ds.split('').map(c=>seg7(c,on)).join('')+'</div>';}
 function scClue(g){const p=g.p||{},r=g.r;
@@ -3838,13 +3839,13 @@ function scClue(g){const p=g.p||{},r=g.r;
  if(r==='calcrot'){const shown=g.rot?p.d.split('').reverse().map(d=>seg7fl(d)).join(''):p.d.split('').map(d=>seg7(d)).join('');return '<div class="scrotwrap"><div class="scdisp" id="scRot">'+shown+'</div><button type="button" class="scrotbtn" id="scRotB">\uD83D\uDD04 turn the whole thing</button></div>';}
  if(r==='mir'){return '<div class="scmirwrap">'+(g.rev?seg7(g.a):seg7(p.d))+'<span class="scmirline"></span></div><button type="button" class="scrotbtn" id="scRotB">\uD83E\uDE9E '+(g.rev?'hide':'show')+' mirror</button>';}
  if(r==='over'){return '<div class="scoverwrap">'+seg7(p.a,'#59b6ff')+seg7(p.b,'#ff7ab0')+'<span class="scplus">=</span><span class="scq2">?</span></div><div class="sccap">Stack one on top of the other — what digit shows?</div>';}
- if(r==='holes'){return scBig(p.ds)+'<div class="sccap">count the enclosed holes</div>';}
- if(r==='holesG'){return '<div class="scgrp3">'+p.g.map(x=>'<div class="scgcard">'+scBig(x)+'</div>').join('')+'</div><div class="sccap">holes in each group</div>';}
- if(r==='litbars'){return scBig(p.ds)+'<div class="sccap">count the '+(p.off?'UNLIT':'lit')+' bars in each</div>';}
+ if(r==='holes'){return scBig(p.ds)+(g.c?'<div class="sccap">'+g.c+'</div>':'');}
+ if(r==='holesG'){return '<div class="scgrp3">'+p.g.map(x=>'<div class="scgcard">'+scBig(x)+'</div>').join('')+'</div>'+(g.c?'<div class="sccap">'+g.c+'</div>':'');}
+ if(r==='litbars'){return scBig(p.ds)+(g.c?'<div class="sccap">'+g.c+'</div>':'');}
  if(r==='dice'){const F={1:'\u2680',2:'\u2681',3:'\u2682',4:'\u2683',5:'\u2684',6:'\u2685'};return '<div class="scdice">'+p.top.split('').map(d=>'<span class="scdie">'+F[d]+'</span>').join('')+'</div><div class="sccap">what\u2019s on the hidden underside?</div>';}
  if(r==='alpha'){return '<div class="scword2">'+p.w+'</div><div class="scalpha">A=1 \u00b7 B=2 \u00b7 C=3 \u00b7 \u2026</div>';}
  if(r==='sound'){return '<div class="scill">\uD83D\uDD0A</div><div class="scword2">'+p.w+'</div>'+(p.sub?'<div class="sccap">'+p.sub+'</div>':'<div class="sccap">say it out loud</div>');}
- if(r==='word'){return '<div class="sccase"><span class="sccaselbl">calculator shows</span><div class="scword2 flip">'+g.p.w+'</div></div><div class="sccap">turn it upside down \u2014 what digits?</div>';}
+ if(r==='word'){return '<div class="sccase"><div class="scword2">'+g.p.w+'</div></div>';}
  if(r==='phone'){return '<div class="scword2">'+p.w+'</div><div class="scphonehint">dial it \u2014 letters are on the keys</div>';}
  if(r==='shapes'){return '<div class="scill">'+p.e+'</div><div class="sccap">what digit does each shape hide?</div>';}
  if(r==='reveal'){return '<div class="screveal" id="scRev">'+(g.rev?'<div class="scdisp">'+g.a.split('').map(c=>seg7(c)).join('')+'</div>':'<div class="sccover"><div class="screvE">'+p.e+'</div><div class="screvT">tap to reveal</div></div>')+'</div>';}
@@ -3865,14 +3866,15 @@ function scPlay(){const g=SC,D=PRG_DEF.sc,ti=prTierOf(D,PR.L);
   <div class="scright">
   ${scSlots(g)}
   ${g.done?'':scPad(g)}
-  <div class="scctl">${g.done?'':'<button type="button" class="scmini" id="scHint">\uD83D\uDCA1 Hint</button><button type="button" class="scmini" id="scReset">\u21BA Reset</button>'}</div>
-  ${g.hintOn&&!g.done?'<p class="schint">'+g.h+'</p>':''}
+  <div class="scctl">${g.done?'':'<button type="button" class="scmini" id="scHint"'+(g.hintLv>=2?' disabled':'')+'>\uD83D\uDCA1 '+(g.hintLv>=2?'No more hints':'Hint \u26A1 1')+'</button><button type="button" class="scmini" id="scReset">\u21BA Reset</button>'}</div>
+  ${g.hintLv>=1&&!g.done?'<p class="schint">\uD83D\uDCA1 '+(SC_H1[g.r]||'Look carefully at the lock.')+'</p>':''}
+  ${g.hintLv>=2&&!g.done?'<p class="schint h2">\uD83D\uDD0D '+g.h+'</p>':''}
   ${g.done?'<div class="scstars">'+'\u2B50'.repeat(stars)+'\u2606'.repeat(3-stars)+'</div>':''}
   </div></div>
   <p class="prmsg ${g.msgc||''}" aria-live="polite">${g.msg||(g.c?'Clue: '+g.c:'Read the lock, then type the code.')}</p>${prWonHTML(g.won)}</div>${prFoot(g.done)}`;
  // keypad
  $('prBody').querySelectorAll('.sckey').forEach(b=>{b.onclick=()=>scKey(b.dataset.k);});
- const hb=$('scHint');if(hb)hb.onclick=()=>{if(!g.hintOn){g.hintOn=true;scPlay();}};
+ const hb=$('scHint');if(hb)hb.onclick=async()=>{if(g.hintLv>=2)return;if(!await enUse(1))return;g.hintLv=(g.hintLv||0)+1;g.usedHint=true;scPlay();};
  const rb=$('scReset');if(rb)rb.onclick=()=>{g.cur='';g.msg='';g.msgc='';scPlay();};
  // interactive clue bits
  const rbtn=$('scRotB');if(rbtn)rbtn.onclick=()=>{g.rot=!g.rot;g.rev=!g.rev;scPlay();SFX.tap&&SFX.tap();};
@@ -4185,6 +4187,7 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .scp .scctl{display:flex;gap:10px;justify-content:center;margin:0 0 6px}
 .scp .scmini{background:#ffffff14;color:#e8e5f6;border:1px solid #ffffff22;border-radius:10px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer}
 .scp .schint{text-align:center;font-size:12.5px;color:#ffd9a6;background:#ffffff0c;border-radius:10px;padding:7px 12px;margin:4px auto;max-width:300px}
+.scp .schint.h2{color:#9fe0ff;background:#9fe0ff14}
 .scp .scstars{text-align:center;font-size:24px;letter-spacing:3px;margin:6px 0}
 .scp .scrotwrap,.scp .scmirwrap,.scp .scoverwrap{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .scp .scrotbtn{margin-top:4px;background:#7a5be0;color:#fff;border:none;border-radius:10px;padding:7px 14px;font-weight:800;font-size:12.5px;cursor:pointer}
