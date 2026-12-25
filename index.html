@@ -4082,7 +4082,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612251358';
+const MH_BUILD='202612251359';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -4199,7 +4199,7 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 /* pictures keep their own shape */
 .ba img{object-fit:contain}
 .trow .t2 .vspet .pimg{width:auto!important;height:16px!important}
-.gauges .g{grid-template-columns:36px minmax(0,1fr)}.gauges em{white-space:nowrap;letter-spacing:0}
+.lobby .heroes .gauges .g{grid-template-columns:max-content minmax(0,1fr);gap:4px}.lobby .heroes .gauges em{white-space:nowrap;letter-spacing:0;min-width:3.1em}
 </style>
 <script>
 // ================= My Team: one team for each mode, favourites and recent teams =================
