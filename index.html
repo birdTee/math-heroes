@@ -1130,10 +1130,8 @@ i.w.easy.on{background:#2E9A57;color:#fff}i.w.normal.on{background:#3A6FE0;color
 .enstc.enpill em{display:block}
 /* v20: bigger item cards, no wrapper, white region tiles */
 .tmgear{background:none!important;padding:0!important;gap:8px!important}
-.tmgear .gchip{width:min(72px,19vw,9vh)!important;height:min(72px,19vw,9vh)!important}
 .tmgear .gchip b .gimg{width:82%!important;height:82%!important}
 .tmgear .gchip.gempty .gsil{width:56%;height:56%}
-#storyOv .tmgear .gchip{width:min(68px,18vw,8.4vh)!important;height:min(68px,18vw,8.4vh)!important}
 .gbox .gchip,.ginvl .gchip{width:68px;height:68px}
 .gbox .gchip b .gimg,.ginvl .gchip b .gimg{width:56px;height:56px}
 .gbox .ginvl{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
@@ -4074,7 +4072,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612251120';
+const MH_BUILD='202612251225';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -4129,12 +4127,10 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .mtt small{font:600 .78rem/1.2 Nunito,sans-serif;color:var(--soft);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mtps{display:flex;gap:3px;justify-content:center;min-height:26px;align-items:center}
 .mtp{--cf:#A9E67C;width:26px;height:26px;border-radius:8px;background:var(--cf);display:inline-flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
-.mtp.rR{--cf:#86CFFF}.mtp.rU{--cf:#D7A3FF}.mtp.rS{--cf:#FFDA6E}
 .mtp .pimg{width:auto;height:22px;margin:0;animation:none}
 .mtp.no{background:none;border:2px dashed currentColor;opacity:.3}
 .mtp.farm{filter:grayscale(1);opacity:.55}
 /* panel */
-#tmOv .stheroes{display:flex;gap:12px;align-items:stretch}
 #tmOv .stpets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
 #tmOv .stpets[hidden]{display:none}
 .mtc{flex:none;background:rgba(0,0,0,.2);border-radius:18px;padding:10px}
@@ -4158,10 +4154,6 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .mtr .mtps{justify-content:flex-start}
 .mtu{flex:none;min-width:64px;min-height:44px;border:0;border-radius:13px;background:linear-gradient(#ffd75a,#f0a91c);color:#1d1838;font:700 .95rem Fredoka,sans-serif;cursor:pointer;padding:0 10px}
 .mtr.inuse .mtu{background:none;color:#ffd54a;cursor:default}
-/* gear slots stay inside their box on narrow phones */
-.tmgear .gslot{width:100%;min-width:0;display:flex;justify-content:center}
-.tmgear .gchip{box-sizing:border-box;max-width:100%}
-#tmOv .tmgear .gchip{width:min(52px,13vw,6.6vh);height:min(52px,13vw,6.6vh)}#tmOv .tmgear .gchip b .gimg{width:min(42px,10.5vw,5.3vh);height:min(42px,10.5vw,5.3vh)}
 /* quick switch inside Story and Arena */
 .mtqk{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex:none}
 .mtqk .mts{width:40px;margin-left:-4px}
@@ -4176,6 +4168,27 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .mtren input{font:600 1.1rem Fredoka,Nunito,sans-serif;padding:10px 14px;border-radius:14px;border:0;background:#fff;color:#2B2340;width:100%;box-sizing:border-box;-webkit-user-select:text;user-select:text}
 .mtz button:focus-visible,#tmOv button:focus-visible,.mtqk button:focus-visible{outline:3px solid #ffd54a;outline-offset:2px}
 @media (max-height:700px){.mtqk{margin-bottom:4px}.mtk{height:38px}.mtk canvas{width:32px;height:32px}.mtqk .mta{min-height:38px}.mtqk .mts{height:38px}}
+/* one unit (--c) sizes the whole team block, so slots are always square and pictures keep their shape */
+:is(#storyOv,#arenaOv) .ptab[data-p=team],.mtc{container-type:inline-size}
+:is(#storyOv,#arenaOv,#tmOv) :is(.stheroes,.stpets,.argear){--c:min(calc((100cqw - 28px)/4.9),96px,var(--vc));--vc:9vh;width:calc(var(--c)*4.9 + 28px);margin-inline:auto}
+#storyOv :is(.stheroes,.stpets){--vc:7.4vh}
+:is(#storyOv,#arenaOv,#tmOv) .stheroes{display:flex;gap:12px;align-items:stretch;justify-content:flex-start;overflow:visible;padding:0}
+:is(#storyOv,#arenaOv,#tmOv) .tmhero{flex:none;box-sizing:border-box;width:calc(var(--c)*1.9);height:calc(var(--c)*2 + 8px);aspect-ratio:auto;padding:0;gap:1px}
+:is(#storyOv,#arenaOv,#tmOv) .tmhero canvas{flex:none;width:calc(var(--c)*1.5);height:calc(var(--c)*1.5)}
+:is(#storyOv,#arenaOv,#tmOv) .tmhero small{line-height:1.1}
+:is(#storyOv,#arenaOv,#tmOv) .tmgear{flex:none;grid-template-columns:repeat(3,var(--c));grid-template-rows:repeat(2,var(--c));gap:8px;padding:0;background:none}
+:is(#storyOv,#arenaOv,#tmOv) .tmgear .gslot{width:var(--c);height:var(--c);display:block}
+:is(#storyOv,#arenaOv,#tmOv) .tmgear .gchip{box-sizing:border-box;width:100%;height:100%;max-width:none}
+:is(#storyOv,#arenaOv,#tmOv) .tmgear .gchip b{display:flex}
+:is(#storyOv,#arenaOv,#tmOv) .tmgear .gchip b .gimg{width:calc(var(--c)*.8);height:calc(var(--c)*.8)}
+:is(#storyOv,#arenaOv,#tmOv) .stpets{gap:10px;margin-top:10px}
+:is(#storyOv,#arenaOv,#tmOv) .pslot{box-sizing:border-box;height:calc(var(--c)*1.25)}
+:is(#storyOv,#arenaOv,#tmOv) .pslot .pimg{width:auto;height:calc(var(--c)*.86);margin:0}
+#tmOv .mtnote{flex:1;min-width:0}
+@supports not (width:1cqw){:is(#storyOv,#arenaOv,#tmOv) :is(.stheroes,.stpets,.argear){--c:min(13vw,72px,var(--vc))}}
+/* pictures keep their own shape */
+.ba img{object-fit:contain}
+.trow .t2 .vspet .pimg{width:auto!important;height:16px!important}
 </style>
 <script>
 // ================= My Team: one team for each mode, favourites and recent teams =================
@@ -4221,7 +4234,7 @@ function mtFav(c){const d=ACC,t=mtFind(d,c),on=!(t&&t.f);if(on&&mtTeams(d).filte
 function mtRename(t){const ov=$('petOv');ov.hidden=false;sheetT('Team name');$('petOvBody').innerHTML='<form class="mtren"><input id="mtNm" maxlength="16" autocomplete="off" aria-label="Team name"><button class="sob go" type="submit">Save</button></form>';
  const i=$('mtNm');i.value=t.n||'';i.placeholder=mtName({...t,n:''});i.focus();
  $('petOvBody').querySelector('form').onsubmit=e=>{e.preventDefault();const n=i.value.trim().slice(0,16);closePetOv();mtSave(x=>{const T=mtRemember(x,t.h,t.p);if(T){T.n=n;if(n&&!T.f)T.f=Date.now();}});};}
-const mtPet=(d,id)=>{const p=petById(d,id);return p?`<span class="mtp r${PETS[p.k].r}${inFarm(d,id)?' farm':''}">${petImg(p.k)}</span>`:'';};
+const mtPet=(d,id)=>{const p=petById(d,id);return p?`<span class="mtp pL${p.lv}${inFarm(d,id)?' farm':''}">${petImg(p.k)}</span>`:'';};
 const mtPets=(d,p,n)=>{const l=p.filter(id=>petById(d,id));return l.map(id=>mtPet(d,id)).join('')+'<span class="mtp no"></span>'.repeat(Math.max(0,n-l.length));};
 // ---- home: three tiles above Rooms
 let mtStripSig='';
