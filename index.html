@@ -2854,7 +2854,7 @@ const SREG=[
  {n:'Fire Lands',bg:'fire',pool:['skullboar','chomper','m_skel','hellhound','skeleton','demonmage'],mini:'lavagolem'},
  {n:'Dragon Mountains',bg:'lair2',pool:['skeleton','hellhound','chomper','demonmage','m_ghost','skullboar'],mini:'mushroom'},
  {n:'Sky Kingdom',bg:'sky',pool:['bat','goblin','demonmage','skeleton','hellhound','lantern'],mini:'lavagolem'}];
-let SL_HP=900,SL_DMG=.6,SL_HPG=.07,SL_DMGG=.045,SL_GRP=.4,SL_BOSSM=1.8,SL_GRPM=1.5;
+let SL_HP=900,SL_DMG=.6,SL_HPG=.075,SL_DMGG=.045,SL_DMGC=.05,SL_GRP=.4,SL_BOSSM=1.8,SL_GRPM=1.5;
 
 // ---------- helpers
 const pRand=()=>Math.random().toString(36).slice(2,9);
@@ -2953,7 +2953,7 @@ function storyLevel(L){const r=Math.min(4,Math.floor((L-1)/20)),R=SREG[r],i=L-1;
  let list;if(L===100)list=[[pick(0),0],['boss',0],[pick(1),0]];else if(L%10===0)list=[[R.mini,1],[pick(0),0],[pick(1),0]];else if(L%5===0)list=[[pick(0),0],[pick(1),0],[pick(2),0]];else list=[[pick(0),0]];
  const total=SL_HP*(1+SL_HPG*(L-1))*(L%10===0?SL_BOSSM:L%5===0?SL_GRPM:1)*(levelTrait(L)==='curse'?TR.curseHP:1),wsum=list.reduce((a,[k,m])=>a+M[k].hp*(m?3:1),0);
  const cnt={f:0,b:0},order=[1,0,2],mons=list.map(([k,mini])=>{const row=M[k].boss?'b':M[k].row;const s=order[cnt[row]++];return [k,row,s,mini,Math.max(50,Math.round(total*M[k].hp*(mini?3:1)/wsum/10)*10)];});
- return {L,trait:levelTrait(L),region:r,reg:R,mons,dmgK:SL_DMG*(1+SL_DMGG*(L-1))*(list.length>1?SL_GRP:1),special:L%10===0?'U':L%5===0?'R':''};}
+ return {L,trait:levelTrait(L),region:r,reg:R,mons,dmgK:SL_DMG*(1+SL_DMGG*(L-1))*(1+SL_DMGC*(L-1))*(list.length>1?SL_GRP:1),special:L%10===0?'U':L%5===0?'R':''};}
 function defineStoryStage(L){const s=storyLevel(L);Object.defineProperty(STAGES,'story',{value:{th:'Story Lv '+L,sub:s.reg.n,icon:'boss',bg:s.reg.bg,story:1,L,trait:s.trait,dmgK:s.dmgK,waves:[{abs:1,mons:s.mons}]},enumerable:false,configurable:true,writable:true});return s;}
 let SUI={L:1,reg:0,hero:null,team:[]};
 function startStory(L){if(!ACC){acctMsg('Log in first to play Story Mode!',1);return;}
