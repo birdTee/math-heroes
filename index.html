@@ -1727,7 +1727,7 @@ let REF_N=3,EXTRA_PER_PLAYER=1,EXTRA_N={1:0,2:0,3:0,4:2,5:4},CAL_M=null;
 // balance table: monster HP & damage multiplier by team size and difficulty
 let TUNE={1:{easy:.32,normal:.45,hard:.55},2:{easy:.6,normal:.65,hard:.8},3:{easy:.85,normal:.95,hard:1.05},4:{easy:1.05,normal:1.2,hard:1.25},5:{easy:1.1,normal:1.25,hard:1.35}};
 const TM=(n,diff)=>CAL_M!=null?CAL_M:((TUNE[Math.min(5,Math.max(1,n))]||{})[diff]||1);
-const PVP_DMG=1.3;
+let PVP_DMG=1.55;
 const BUILD='11140859';
 const turnLimit=()=>G&&G.stage==='arena'?10:G&&G.pvp?12:G&&STAGES[G.stage]&&STAGES[G.stage].story?5:G&&STAGES[G.stage]&&STAGES[G.stage].waves.length>3?12:10;
 const DIFF={easy:{th:'Easy',hp:1.15,dmg:2.6,crit:.13,extra:0},normal:{th:'Normal',hp:1.15,dmg:2.6,crit:.13,extra:0},hard:{th:'Hard',hp:1.15,dmg:2.6,crit:.13,extra:0}};
@@ -1965,7 +1965,7 @@ function assignRoster(ps){
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2700);}
 function buildHeroGrid(){
  HORDER.forEach(k=>{const h=H[k];const b=document.createElement('div');b.className='hero '+(h.row==='f'?'rf':'rb');b.dataset.k=k;b.tabIndex=0;b.setAttribute('role','button');b.setAttribute('aria-label',`Pick ${h.th} (${h.cls})`);
-  const gauges=[['ui0','HP',h.hp,1450,'hp'],['ui1','ATK',h.atk,115,'atk'],['ui2','DEF',h.def,95,'def'],['ui3','INT (magic ATK & DEF)',h.int,95,'int'],['ui4','SPD',h.spd,95,'spd']].map(([ic,l,v,mx])=>`<span class="g" title="${l} ${v}"><em>${l.split(' ')[0]}</em><span class="seg">${[0,1,2,3,4].map(i=>`<i class="${i<Math.max(1,Math.round(v/mx*5))?'on':''}"></i>`).join('')}</span></span>`).join('');
+  const gauges=[['ui0','HP',h.hp,2270,'hp'],['ui1','ATK',h.atk,115,'atk'],['ui2','DEF',h.def,95,'def'],['ui3','INT (Magic ATK and heals)',h.int,152,'int'],['ui2','M.DEF',h.mres,86,'mdef'],['ui4','SPD',h.spd,95,'spd']].map(([ic,l,v,mx])=>`<span class="g" title="${l} ${v}"><em>${l.split(' ')[0]}</em><span class="seg">${[0,1,2,3,4].map(i=>`<i class="${i<Math.max(1,Math.round(v/mx*5))?'on':''}"></i>`).join('')}</span></span>`).join('');
   const acts=h.acts.map(a=>{const inf=actInfo(a,h);return `<div class="ba"><img alt="" src="${IC(a.icon)}"><div><span class="bn"><span>${a.n}</span><i>${a.cost}</i></span><span class="bt">${inf[0]}${a.group||a.self?' · Tap':''}</span><span class="bp">${inf[1]}</span></div></div>`;}).join('');
   b.innerHTML=`<div class="flip"><div class="face front"><span class="who" hidden></span><span class="rowtag">${h.cls}</span><canvas width="200" height="200"></canvas><b>${h.th}</b><span class="gauges">${gauges}</span><small>${h.row==='f'?'Front row':'Back row'} · ${h.dt==='phys'?'Physical':'Magic'}</small></div>
    <div class="face back"><div class="bh">${h.th}<small>Actions · <i class="mc">mana</i> cost</small></div>${acts}</div></div>
@@ -2167,8 +2167,12 @@ function buildWave(stage,w,n,diff){
  return u;
 }
 const mh=v=>US*M[v.kind].h*(v.mini?1.3:1)*(M[v.kind].boss?1.45:1.3);
+// HP and M.DEF of a role (hero and its equipment). hp0 = before roles, only for tournament results locked earlier
+let MRED_CAP=.35;
+let HPK={Knight:1.6,Assassin:1.65,Archer:2.1,Mage:1.75,Support:1.45},INK={Mage:1.6,Support:1.9},MDK={Knight:1,Assassin:1,Archer:1,Mage:.6,Support:1.1};
+function roleBase(){for(const k in H){const h=H[k];if(h.pet)continue;if(h.hp0==null){h.hp0=h.hp;h.int0=h.int;}h.int=Math.round(h.int0*(INK[h.cls]||1));h.hp=Math.round(h.hp0*HPK[h.cls]/10)*10;h.mres=Math.round(h.int0*MDK[h.cls]);}}roleBase();
 function statsOf(u){const b=u.side!=='m'?H[u.kind]:M[u.kind];const k=(u.mini?1.3:1),g=hasSt(u,'guard');return {cls:u.side!=='m'?b.cls:'',dt:b.dt,atk:b.atk*k,def:b.def*(g?1.6:1),int:b.int*k,mres:(b.mres!=null?b.mres:b.int)*k,spd:b.spd,arch:u.side!=='m'&&b.cls==='Archer',caster:b.dt==='magic',matk:(hasSt(u,'matkUp')?1.3:1)*(hasSt(u,'matkDown')?.6:1),takeP:(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1),takeM:(hasSt(u,'mshield')?.6:1)*(hasSt(u,'defUp')?.7:1)*(hasSt(u,'defDown')?1.35:1)};}
-let DODGE={base:.03,k:.004,cap:.35,acc:.6,accArch:1.3,accKnight:1},MRES=1.3,KNIGHT_CRIT=.5;
+let DODGE={base:.03,k:.004,cap:.35,acc:.6,accArch:1.3,accKnight:1},MRES=1,KNIGHT_CRIT=.5;
 function dodgeChance(a,t){return Math.max(0,Math.min(DODGE.cap+(t.dodgeB||0),(t.dodgeB||0)+DODGE.base+(t.spd-a.spd*(a.arch?DODGE.accArch:a.cls==='Knight'?DODGE.accKnight:DODGE.acc))*DODGE.k));}
 function calc(a,mult,t,info){let d,f;
  if(Math.random()<dodgeChance(a,t))return null;
@@ -2317,7 +2321,7 @@ function resolve(src,act,tgt){
    for(let i=0;i<n&&x.hp>0;i++){const inf={};const d=calc(st,act.mult,statsOf(x),inf);if(d===null)continue;
     G.combo=(G.combo||0)+1;let dd=d*(G.pvp?PVP_DMG:(1+Math.min(.5,.08*(G.combo-1))));const cc=(act.sureCrit?1:(act.crit!=null?act.crit:.12+st.spd*.0015))+(st.critB||0)-(statsOf(x).critRes||0);
     if(Math.random()<cc){const cm=(act.critMul||1.7)+(st.critD||0);dd*=statsOf(x).cls==='Knight'?1+(cm-1)*KNIGHT_CRIT:cm;cr=1;}dd=Math.round(dd*(1+(st.dmgB||0)));x.hp=Math.max(0,x.hp-dd);tot+=dd;{const xs=statsOf(x),rf=(xs.refl||0)+(src.row==='f'?(xs.reflM||0):0);if(rf&&src.hp>0){src.hp=Math.max(1,src.hp-Math.round(dd*rf));h.refl=1;}}h.tag=h.tag||inf.tag;}
-   if(tot>0){if(st.ls&&src.hp>0){src.hp=Math.min(src.max,src.hp+Math.round(tot*st.ls));h.ls=1;}if(st.brk&&x.hp>0&&Math.random()<st.brk){x.st=x.st||{};x.st.defDown=3;}if(st.hcut&&x.hp>0&&Math.random()<st.hcut){x.st=x.st||{};x.st.noHeal=3;}if(st.zap&&x.hp>0&&Math.random()<st.zap){const zd=Math.max(1,Math.round(tot*.5*(1-Math.min(.6,(statsOf(x).mRed||0)))));x.hp=Math.max(0,x.hp-zd);tot+=zd;h.zap=zd;}if(st.stunAll&&!ev._sa&&x.hp>0&&Math.random()<st.stunAll){ev._sa=1;Object.values(G.units).filter(u=>u.side===x.side&&u.hp>0&&u!==x&&Math.random()>=(statsOf(u).stunRes||0)).forEach(u=>{u.st=u.st||{};u.st.stun=2;ev._ex=(ev._ex||[]);ev._ex.push({tgt:u.key,stun:1});});if(Math.random()>=(statsOf(x).stunRes||0)){x.st=x.st||{};x.st.stun=2;h.stun=1;}}h.dmg=tot;h.crit=cr;h.n=n;if(x.hp<=0)h.ko=1;if(((act.stun||0)+(st.stunB||0))>0&&x.hp>0&&Math.random()<(act.stun||0)+(st.stunB||0)&&Math.random()>=(statsOf(x).stunRes||0)){x.st=x.st||{};x.st.stun=2;h.stun=1;}}else h.miss=1;}
+   if(tot>0){if(st.ls&&src.hp>0){src.hp=Math.min(src.max,src.hp+Math.round(tot*st.ls));h.ls=1;}if(st.brk&&x.hp>0&&Math.random()<st.brk){x.st=x.st||{};x.st.defDown=3;}if(st.hcut&&x.hp>0&&Math.random()<st.hcut){x.st=x.st||{};x.st.noHeal=3;}if(st.zap&&x.hp>0&&Math.random()<st.zap){const zd=Math.max(1,Math.round(tot*.5*(1-Math.min(MRED_CAP,(statsOf(x).mRed||0)))));x.hp=Math.max(0,x.hp-zd);tot+=zd;h.zap=zd;}if(st.stunAll&&!ev._sa&&x.hp>0&&Math.random()<st.stunAll){ev._sa=1;Object.values(G.units).filter(u=>u.side===x.side&&u.hp>0&&u!==x&&Math.random()>=(statsOf(u).stunRes||0)).forEach(u=>{u.st=u.st||{};u.st.stun=2;ev._ex=(ev._ex||[]);ev._ex.push({tgt:u.key,stun:1});});if(Math.random()>=(statsOf(x).stunRes||0)){x.st=x.st||{};x.st.stun=2;h.stun=1;}}h.dmg=tot;h.crit=cr;h.n=n;if(x.hp<=0)h.ko=1;if(((act.stun||0)+(st.stunB||0))>0&&x.hp>0&&Math.random()<(act.stun||0)+(st.stunB||0)&&Math.random()>=(statsOf(x).stunRes||0)){x.st=x.st||{};x.st.stun=2;h.stun=1;}}else h.miss=1;}
   if(act.revive){x.hp=Math.round(x.max*act.revive);x.st={};h.heal=x.hp;h.revive=1;}
   if(act.heal||act.healPct){const v=Math.round((act.healPct?x.max*act.healPct:st.int*act.heal)*(1+(st.healB||0))*(hasSt(x,'noHeal')?.5:1));x.hp=Math.min(x.max,x.hp+v);h.heal=v;}
   if(act.cleanse){x.st=x.st||{};for(const k in NEG)delete x.st[k];h.cleanse=1;}
@@ -2812,7 +2816,7 @@ const PACTS={
  rainbow:{k:'prainbow',n:'Rainbow Light',ally:1,group:1,heal:1.2,cleanse:1,icon:'ui10'},
  cloud:{k:'pcloud',n:'Blessing Cloud',ally:1,group:1,heal:1.1,status:'defUp',turns:1,icon:'skl8'}};
 const UIMG=(f,c)=>`<img class="${c||'gic'}" alt="" src="pets/${f}.webp?v=3">`;
-const PGRP={tank:{n:'Tank',i:UIMG('ui_grp_tank'),d:'Stands in the front row and protects the team'},atk:{n:'Attack',i:UIMG('ui_grp_atk'),d:'Deals damage in different ways – most attack from far away'},sup:{n:'Support',i:UIMG('ui_grp_sup'),d:'Heals and powers up the team'}};
+const PGRP={tank:{n:'Tank',i:UIMG('ui_grp_tank'),d:'Lots of HP – stands in front and protects the team'},atk:{n:'Attack',i:UIMG('ui_grp_atk'),d:'Hits hard, but has little HP'},sup:{n:'Support',i:UIMG('ui_grp_sup'),d:'Heals and powers up the team – best M.DEF'}};
 const PETS={
  hamster:{n:'Hamster',r:'C',e:'🐹',grp:'sup',acts:['snack','poke'],sz:.5,fv:1},
  duckling:{n:'Duckling',r:'C',e:'🐤',grp:'sup',acts:['bubble','poke'],sz:.5,fv:.9},
@@ -2878,11 +2882,13 @@ const petById=(d,id)=>(d.pets||[]).find(p=>p.id===id);
 const inFarm=(d,id)=>((d.farm&&d.farm.slots)||[]).slice(0,farmSlots(d)).includes(id);
 const petsOf=(d,m)=>(m==='arena'&&d.arena&&d.arena.pets)||d.pteam||[];
 const inTeam=(d,id)=>(d.pteam||[]).includes(id)||petsOf(d,'arena').includes(id);
-function petStats(sp,lv){const P=PETS[sp],R=PET_R[P.r],m=PET_LV[lv];let hp=R.hp*m,atk=R.atk*m,def=R.def*m,int=R.atk*m;
- if(P.grp==='tank'){hp*=1.6;def*=1.6;atk*=.75;int=atk;}else if(P.grp==='atk'){atk*=1.2;hp*=.9;int=atk;}else{atk*=.7;}
- return {hp:Math.round(hp),atk:Math.round(atk),def:Math.round(def),int:Math.round(int),spd:R.spd+(P.fly?10:0)};}
+let PHK={tank:1.9,atk:.9,sup:1.1},PMD={tank:20,atk:35,sup:75},PMR={C:1,R:1.1,U:1.25,S:1.4};
+function petStats(sp,lv,old){const P=PETS[sp],R=PET_R[P.r],m=PET_LV[lv];let hp=R.hp*m,atk=R.atk*m,def=R.def*m,int=R.atk*m;
+ if(P.grp==='tank'){def*=1.6;atk*=.75;int=atk;}else if(P.grp==='atk'){atk*=1.2;int=atk;}else{atk*=.7;}
+ hp*=(old?{tank:1.6,atk:.9,sup:1}:PHK)[P.grp];
+ return {mres:Math.round(PMD[P.grp]*PMR[P.r]*Math.sqrt(m)),hp:Math.round(hp),atk:Math.round(atk),def:Math.round(def),int:Math.round(int),spd:R.spd+(P.fly?10:0)};}
 function ensurePetH(sp,lv){const k='pet_'+sp+'_'+lv;if(H[k])return k;const P=PETS[sp],s=petStats(sp,lv);
- H[k]={th:P.n,cls:'Pet',row:petRow(sp),dt:P.grp==='sup'?'phys':(P.dt||'phys'),hp:s.hp,atk:s.atk,def:s.def,int:s.int,spd:s.spd,pet:sp,lv,acts:P.acts.map(a=>({...PACTS[a]})),shot:'star'};return k;}
+ H[k]={th:P.n,cls:'Pet',row:petRow(sp),dt:P.grp==='sup'?'phys':(P.dt||'phys'),hp:s.hp,atk:s.atk,def:s.def,int:s.int,mres:s.mres,spd:s.spd,pet:sp,lv,acts:P.acts.map(a=>({...PACTS[a]})),shot:'star'};return k;}
 const storyOn=()=>!!(G&&STAGES[G.stage]&&STAGES[G.stage].story);
 function famTag(k){if(!storyOn())return '';const tr=curTrait();return (tr?TRAITS[tr].i:'')+(MFAM[k]?FAMS[MFAM[k]].i:'')+' ';}
 
@@ -2952,7 +2958,7 @@ function petPlan(src){const acts=H[src.kind].acts,out=[];
 {const _us=updStageLbl;updStageLbl=function(){if(G&&STAGES[G.stage]&&STAGES[G.stage].story){const st=STAGES[G.stage];$('turnLbl').innerHTML=`<b>📖 Story Lv ${st.L}</b> <span class="tlim${(G.turnNo||1)>=turnLimit()-2?' warn':''}">Turn ${G.turnNo||1}/${turnLimit()}</span>`;return;}_us();};}
 {const _so=showOver;showOver=function(r){if(G&&STAGES[G.stage]&&STAGES[G.stage].story)return storyOver(r);const b=$('storyOverBtns');if(b)b.remove();return _so(r);};}
 {const _ra=renderAcct;renderAcct=function(){_ra();try{$('logoutBtn').hidden=!ACC;$('acctName').hidden=!ACC;}catch(e){}try{renderPets();renderPetShopBan();}catch(e){console.error(e);}};}
-const storyMonK=()=>STAGES[G.stage]&&STAGES[G.stage].story?STAGES[G.stage].dmgK:TM(G.roster.length,G.diff);
+let DGK=1.9;const storyMonK=()=>STAGES[G.stage]&&STAGES[G.stage].story?STAGES[G.stage].dmgK:TM(G.roster.length,G.diff)*DGK;
 const storyHeroDown=()=>false;
 
 // ---------- Story levels
@@ -3074,9 +3080,9 @@ function auraShort(k){const a=PAURA_UI[k];if(!a)return '';const T={crit:'Crit',d
 function teamTags(hero,pets,gs){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const ABT={petAtk:'🐾 Beastmaster',refl:'↩️ Reflect',reflM:'↩️ Reflect',ls:'🩸 Lifesteal',stunAll:'💫 Stun',stunB:'💫 Stun',pen:'🗡️ Pierce',healB:'💚 Heal',guardT:'🛡️ Guard',guardS:'🛡️ Guard',regen:'♻️ Regen',combo:'⚔️ Combo'};const ac={};(gs||[]).forEach(g=>{const sl=g[0],cc=g[3],ww=g[4];const D=sl==='weapon'?(WPN[cc]||{})[ww]:(GSET[sl]||{})[ww];if(D&&D.ab)for(const k in D.ab)if(ABT[k])ac[ABT[k]]=(ac[ABT[k]]||0)+1;});Object.keys(ac).sort((a,b)=>ac[b]-ac[a]).forEach(t=>{if(tags.length<3&&tags.indexOf(t)<0)tags.push(t);});const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<5&&tags.indexOf(AT[k])<0)tags.push(AT[k]);});return tags;}
 function auraDesc(k){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};const val=a[0]==='mres'?('+'+a[1]):(a[0]==='dmgRed'?('\u2212'+Math.round(a[1]*100)+'%'):('+'+Math.round(a[1]*100)+'%'));return '<b>'+T[a[0]]+' '+val+'</b>';}
 function pactDesc(a){const A=PACTS[a];const t=[];if(A.revive)t.push('Revive a fallen ally');if(A.heal)t.push('Heal'+(A.group?' all allies':' an ally'));if(A.status==='atkUp')t.push('give ATK Up'+(A.group?' (team)':''));if(A.status==='defUp')t.push('give DEF Up'+(A.group?' (team)':''));if(A.cleanse)t.push('clear bad effects');if(A.mult&&!A.heal&&!A.status&&!A.revive){t.push('Damage'+(A.group?' \u00b7 ALL enemies':''));}if(A.hits)t.push(A.hits+' hits');if(A.pierce)t.push('ignores armor');if(A.dive)t.push('hits any row');if(A.stun)t.push(Math.round(A.stun*100)+'% stun');return t.join(' \u00b7 ')||'Basic hit';}
-function petStatBars(s,lv,magic){const mx={hp:1,atk:1,def:1,spd:1};for(const k in PETS){const q=petStats(k,lv);if(q.hp>mx.hp)mx.hp=q.hp;if(q.atk>mx.atk)mx.atk=q.atk;if(q.def>mx.def)mx.def=q.def;if(q.spd>mx.spd)mx.spd=q.spd;}
+function petStatBars(s,lv,magic){const mx={hp:1,atk:1,def:1,mres:1,spd:1};for(const k in PETS){const q=petStats(k,lv);if(q.hp>mx.hp)mx.hp=q.hp;if(q.atk>mx.atk)mx.atk=q.atk;if(q.def>mx.def)mx.def=q.def;if(q.mres>mx.mres)mx.mres=q.mres;if(q.spd>mx.spd)mx.spd=q.spd;}
  const bar=(ic,lab,v,m,col)=>'<div class="pbar"><span class="pbl">'+ic+' '+lab+'</span><span class="pbt"><span class="pbf" style="width:'+Math.max(6,Math.round(v/m*100))+'%;background:'+col+'"></span></span><span class="pbv">'+v+'</span></div>';
- return bar('\u2764\ufe0f','HP',s.hp,mx.hp,'#5BD16A')+bar(magic?'🔮':'\u2694\ufe0f',magic?'MAG':'ATK',s.atk,mx.atk,'#F0833F')+bar('🛡️','DEF',s.def,mx.def,'#5aa9ff')+bar('💨','SPD',s.spd,mx.spd,'#c08bff');}
+ return bar('\u2764\ufe0f','HP',s.hp,mx.hp,'#5BD16A')+bar(magic?'🔮':'\u2694\ufe0f',magic?'MAG':'ATK',s.atk,mx.atk,'#F0833F')+bar('🛡️','DEF',s.def,mx.def,'#5aa9ff')+bar('🔰','M.DEF',s.mres,mx.mres,'#8F7BFF')+bar('💨','SPD',s.spd,mx.spd,'#c08bff');}
 function petInfo(ids){const d=ACC;if(!d)return;const id=ids[ids.length-1];const p=petById(d,id);if(!p)return;const P=PETS[p.k],R=PET_R[P.r],s=petStats(p.k,p.lv);
  const partner=mergePartner(d,id),fm=inFarm(d,id),tm=inTeam(d,id),ts=(d.pteam||[]).includes(id),n=farmSlots(d),free=(d.farm.slots||[]).slice(0,n).findIndex(x=>!x||!petById(d,x));
  const ov=$('petOv');ov.hidden=false;
@@ -3102,12 +3108,12 @@ function openPicker(mode,slot){{const o=$('petOv');o.classList.remove('pshopov')
  cards.forEach(b=>b.onclick=()=>show(b));
  if(cards.length&&window.matchMedia('(min-width:760px)').matches)show(cards[0]);}
 const pkAura=k=>{const a=PAURA_UI[k];if(!a)return '–';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'Guard',acc:'Acc'};return T[a[0]]+' '+(a[0]==='mres'?'+'+a[1]:'+'+Math.round(a[1]*100)+'%');};
-function pkDetailHtml(p,farmM){const P=PETS[p.k],R=PET_R[P.r],st=petStats(p.k,p.lv),g=PGRP[P.grp],mg=P.dt==='magic',mx={hp:1,atk:1,def:1,spd:1};
+function pkDetailHtml(p,farmM){const P=PETS[p.k],R=PET_R[P.r],st=petStats(p.k,p.lv),g=PGRP[P.grp],mg=P.dt==='magic',mx={hp:1,atk:1,def:1,mres:1,spd:1};
  for(const k in PETS){const q=petStats(k,p.lv);for(const x in mx)if(q[x]>mx[x])mx[x]=q[x];}
  const bar=(n,k,c)=>`<div class="pks"><span>${n}</span><b>${st[k]}</b><i><u style="width:${Math.max(6,Math.round(st[k]/mx[k]*100))}%;background:${c}"></u></i></div>`;
  return `<div class="pkdh">${petChip(p)}<div><b>${P.n}</b><span><em class="rtag r${P.r}">${R.n}</em> ${g.i} ${g.n} · ${petRow(p.k)==='f'?'Front row':'Back row'}</span></div></div>
  <div class="pkdb">${farmM?`<p class="pkl"><span>Farm</span><b>${petRate(p).toFixed(1)} Tokens/hour</b></p>`:`<p class="pkrole">${g.d}</p>`}
- <div class="pkst">${bar('HP','hp','#5BD16A')}${bar(mg?'Magic':'ATK','atk','#F0833F')}${bar('DEF','def','#5AA9FF')}${bar('Speed','spd','#B98CFF')}</div>
+ <div class="pkst">${bar('HP','hp','#5BD16A')}${bar(mg?'Magic':'ATK','atk','#F0833F')}${bar('DEF','def','#5AA9FF')}${bar('M.DEF','mres','#8F7BFF')}${bar('Speed','spd','#B98CFF')}</div>
  <p class="pkl"><span>Team bonus</span>${auraDesc(p.k)}</p>
  ${P.acts.map(a=>`<p class="pkl"><span>${PACTS[a].n}</span><b>${pactDesc(a)}</b></p>`).join('')}</div>
  <button type="button" class="sob go" id="pkGo">${farmM?'Put in farm':'Add to team'}</button>`;}
@@ -3187,9 +3193,9 @@ const WPN={Knight:{
     thunder:{ix:49,n:'Thunder Bow',i:'⚡',st:{pow:12},ab:{zap:[.25,.32,.40,.55]},d:'Magic bow – arrows may call down lightning for extra magic damage.'},
   beast:{ix:54,n:'Beast Bow',i:'🐾',st:{pow:12,hp:40},ab:{petAtk:[.15,.20,.27,.38]},d:'Pet buff – all pets on your team hit harder.'}},
  Mage:{
-  fire:{ix:10,n:'Fire Staff',i:'🔥',st:{mag:18},ab:{dmgB:[.12,.17,.22,.32]},d:'Blazing spells – more magic damage.'},
-  ice:{ix:11,n:'Ice Staff',i:'❄️',st:{mag:14},ab:{stunB:[.10,.14,.18,.25]},d:'Freezing spells can stun enemies.'},
-  dark:{ix:12,n:'Dark Orb',i:'🔮',st:{mag:15},ab:{ls:[.08,.11,.14,.20]},d:'Drains life from enemies with every spell.'}},
+  fire:{ix:10,n:'Fire Staff',i:'🔥',st:{mag:9},ab:{dmgB:[.12,.17,.22,.32]},d:'Blazing spells – more magic damage.'},
+  ice:{ix:11,n:'Ice Staff',i:'❄️',st:{mag:7},ab:{stunB:[.10,.14,.18,.25]},d:'Freezing spells can stun enemies.'},
+  dark:{ix:12,n:'Dark Orb',i:'🔮',st:{mag:8},ab:{ls:[.08,.11,.14,.20]},d:'Drains life from enemies with every spell.'}},
  Support:{
   wand:{ix:13,n:'Healing Wand',i:'🌸',st:{mag:12,hp:40},ab:{healB:[.15,.22,.30,.45]},d:'Makes every heal on your team stronger.'},
   holy:{ix:14,n:'Holy Staff',i:'✨',st:{mag:10,hp:60},ab:{guardT:[1,1,2,2]},d:'Shields the whole team at the start of battle.'},
@@ -3197,25 +3203,25 @@ const WPN={Knight:{
 // other gear: 4–5 types per slot for every class – pick the ones that counter your opponent
 const GSET={
  helm:{iron:{ix:16,n:'Iron Helm',th:'guard',fit:['Knight'],st:{hp:80,def:9},ab:{dmgRed:[.03,.04,.06,.08]},d:'Tank helm – solid all-round protection.'},
-  wizard:{ix:17,n:'Wizard Hat',th:'mystic',fit:['Mage'],st:{hp:50,mag:9},ab:{dmgB:[.05,.07,.09,.12],mRed:[.03,.04,.06,.08]},d:'More Magic ATK for stronger spells.'},
-  sage:{ix:52,n:'Sage Circlet',th:'mystic',fit:['Support','Mage'],st:{hp:60,mag:10,int:8},ab:{healB:[.06,.09,.12,.16],mRed:[.03,.04,.06,.08]},d:'More Magic ATK and bigger heals.'},
+  wizard:{ix:17,n:'Wizard Hat',th:'mystic',fit:['Mage'],st:{hp:50,mag:5},ab:{dmgB:[.05,.07,.09,.12],mRed:[.03,.04,.06,.08]},d:'More Magic ATK for stronger spells.'},
+  sage:{ix:52,n:'Sage Circlet',th:'mystic',fit:['Support','Mage'],st:{hp:60,mag:5,int:8},ab:{healB:[.06,.09,.12,.16],mRed:[.03,.04,.06,.08]},d:'More Magic ATK and bigger heals.'},
   focus:{ix:18,n:'Focus Headband',th:'swift',fit:['Assassin'],st:{hp:50,spd:3},ab:{dodgeB:[.03,.04,.06,.08],critB:[.02,.03,.04,.06]},d:'Dodge more and crit more.'},
   ranger:{ix:50,n:'Ranger Hood',th:'swift',fit:['Archer','Assassin'],st:{hp:50,pow:4,spd:2},ab:{critD:[.08,.11,.15,.20],critRes:[.05,.07,.10,.14]},d:'Harder crits, and enemies crit you less.'},
   berserk:{ix:56,n:'Berserker Helm',th:'fury',fit:['Knight','Assassin'],st:{hp:50,pow:5},ab:{critB:[.02,.03,.04,.06],dmgB:[.03,.04,.06,.08]},d:'Attack helm – more crits and more damage.'},
   steady:{ix:19,n:'Steady Helm',th:'guard',fit:['Knight','Support'],st:{hp:80,def:6},ab:{stunRes:[.20,.28,.38,.50]},d:'Resists stun from hammers, ice and stars.'}},
  armor:{plate:{ix:20,n:'Knight Plate',th:'guard',fit:['Knight'],st:{hp:160,def:18},ab:{pRed:[.05,.07,.10,.14]},d:'Heaviest DEF – much less physical damage.'},
   spike:{ix:21,n:'Spike Armor',th:'fury',fit:['Knight'],st:{hp:140,def:12},ab:{refl:[.08,.11,.15,.20]},d:'Reflect build – attackers hurt themselves.'},
-  robe:{ix:22,n:'Mystic Robe',th:'mystic',fit:['Knight','Mage','Support'],st:{hp:140,mag:18,int:16},ab:{mRed:[.06,.08,.11,.15]},d:'Lots of Magic ATK, and much less magic damage taken.'},
+  robe:{ix:22,n:'Mystic Robe',th:'mystic',fit:['Knight','Mage','Support'],st:{hp:140,mag:9,int:14},ab:{mRed:[.06,.08,.11,.15]},d:'Lots of Magic ATK, and much less magic damage taken.'},
   battle:{ix:51,n:'Battle Mail',th:'fury',fit:['Knight','Assassin'],st:{hp:120,def:8,pow:6},ab:{dmgB:[.04,.06,.08,.11]},d:'Offense armor – more damage with some DEF.'},
   cloak:{ix:23,n:'Shadow Cloak',th:'swift',fit:['Assassin','Archer'],st:{hp:110,def:6,spd:3},ab:{dodgeB:[.04,.05,.07,.10]},d:'Agile armor – dodge more attacks.'},
   vest:{ix:53,n:'Swift Vest',th:'swift',fit:['Archer','Assassin'],st:{hp:110,def:5,spd:5},ab:{combo:[.04,.06,.08,.11]},d:'Light and fast – may hit one extra time.'},
-  life:{ix:24,n:'Life Vest',th:'mystic',fit:['Support','Knight'],st:{hp:170,mag:8,def:8},ab:{regen:[.02,.03,.04,.05]},d:'Heals you a little every turn, with some Magic ATK.'}},
+  life:{ix:24,n:'Life Vest',th:'mystic',fit:['Support','Knight'],st:{hp:170,mag:5,def:8},ab:{regen:[.02,.03,.04,.05]},d:'Heals you a little every turn, with some Magic ATK.'}},
  boots:{swift:{ix:25,n:'Swift Boots',th:'swift',fit:['Assassin','Archer'],st:{spd:9},ab:{dodgeB:[.02,.03,.04,.06]},d:'The fastest boots – act first and dodge.'},
   iron:{ix:26,n:'Iron Boots',th:'guard',fit:['Knight'],st:{spd:5,def:7},ab:{pRed:[.03,.04,.06,.08]},d:'Speed plus armor.'},
-  magic:{ix:27,n:'Magic Boots',th:'mystic',fit:['Mage','Support'],st:{spd:6,pow:3,mag:3},ab:{dmgB:[.03,.04,.05,.07]},d:'Speed plus stronger spells.'},
+  magic:{ix:27,n:'Magic Boots',th:'mystic',fit:['Mage','Support'],st:{spd:6,pow:3,mag:2},ab:{dmgB:[.03,.04,.05,.07]},d:'Speed plus stronger spells.'},
   anchor:{ix:28,n:'Charge Boots',th:'fury',fit:['Knight','Assassin'],st:{spd:7,pow:3},ab:{combo:[.05,.07,.09,.12]},d:'Rush in – may hit one extra time.'}},
- neck:{ward:{ix:29,n:'Ward Amulet',th:'mystic',fit:['Knight','Mage','Support'],st:{hp:80,int:20},ab:{mRed:[.06,.08,.11,.15]},d:'Pure defense – the best charm against magic damage.'},
-  healer:{ix:30,n:'Healer Pendant',th:'mystic',fit:['Support','Mage'],st:{hp:60,mag:10,int:6},ab:{healB:[.06,.09,.12,.18],dmgB:[.02,.03,.04,.06]},d:'More Magic ATK – stronger spells and bigger heals.'},
+ neck:{ward:{ix:29,n:'Ward Amulet',th:'mystic',fit:['Knight','Mage','Support'],st:{hp:80,int:18},ab:{mRed:[.06,.08,.11,.15]},d:'Pure defense – the best charm against magic damage.'},
+  healer:{ix:30,n:'Healer Pendant',th:'mystic',fit:['Support','Mage'],st:{hp:60,mag:5,int:6},ab:{healB:[.06,.09,.12,.18],dmgB:[.02,.03,.04,.06]},d:'More Magic ATK – stronger spells and bigger heals.'},
   fang:{ix:31,n:'War Totem',th:'fury',fit:['Knight','Assassin','Archer','Mage'],st:{hp:50,pow:4},ab:{atkUpT:[1,1,1,2]},d:'Aura: the whole team starts with ATK UP.'},
   wind:{ix:57,n:'Wind Charm',th:'swift',fit:['Assassin','Archer'],st:{hp:40,spd:4},ab:{dodgeB:[.03,.04,.06,.08]},d:'Light as wind – faster and harder to hit.'},
   locket:{ix:32,n:'Guardian Locket',th:'guard',fit:['Knight','Support'],st:{hp:70},ab:{guardT:[1,1,1,2]},d:'Aura: the whole team starts with a shield.'}},
@@ -3232,7 +3238,8 @@ const GBOX_PRICE=40,GBOX_ODDS=[80,17,3];// Lv0 / Lv1 / Lv2
 const STAT_N={hp:'HP',mag:'Magic ATK',pow:'Power',def:'DEF',int:'M.DEF',spd:'SPD'};
 STI.noHeal='skl14';SLBL.noHeal='HEAL DOWN';NEG.noHeal=1;
 const gDef=it=>it.s==='weapon'?WPN[it.c][it.w]:GSET[it.s][it.w];
-const G_WLV5=5.5;function gearStats(it){const D=gDef(it),L=Math.min(7,it.lv||0),m=G_LVM[L],o={};for(const k in D.st)o[k]=Math.round(D.st[k]*m);return o;}
+let G_LVD=[1,1.25,1.5,1.85,2.25,2.75,3.4,4];// M.DEF grows slower than the other stats
+const G_WLV5=5.5;function gearStats(it){const D=gDef(it),L=Math.min(7,it.lv||0),m=G_LVM[L],o={};for(const k in D.st)o[k]=Math.round(D.st[k]*(k==='int'?G_LVD[L]:m));return o;}
 const abLv=(a,lv)=>[a[0],a[1],(a[1]+a[2])/2,a[2],(a[2]+a[3])/2,a[3],a[3]+(a[3]-a[2])/2,a[3]+(a[3]-a[2])][Math.min(7,lv||0)];
 function gearAb(it){const D=gDef(it),o={};for(const k in D.ab||{}){const v=abLv(D.ab[k],it.lv);o[k]=/T$|S$/.test(k)?Math.round(v):+v.toFixed(3);}return o;}
 const abTxt=ab=>Object.entries(ab).filter(([k,v])=>v&&AB_N[k]).map(([k,v])=>AB_N[k][1]==='turns'?`✦ ${AB_N[k][0]}: ${v} ${AB_N[k][1]}`:AB_N[k][1]==='-%'?`✦ ${AB_N[k][0]} −${Math.round(v*100)}%`:AB_N[k][1]==='% HP'?`✦ ${AB_N[k][0]} +${Math.round(v*100)}% HP`:`✦ ${AB_N[k][0]} +${Math.round(v*100)}%`).join(' · ');
@@ -3256,6 +3263,7 @@ function gearOf(d,hero){if(!d||!hero||!H[hero])return null;gearInit(d);const cls
  for(const s of GKEYS){const it=gearById(d,e[s]);if(!it||!gFits(it,cls))continue;n++;const st=gearStats(it),ab=gearAb(it);for(const k in st)t[k]+=st[k];for(const k in ab)t[k]=+((t[k]||0)+ab[k]).toFixed(3);}
 const th=gearThemes(d,cls);for(const k in th){if(th[k]<3)continue;for(const T of th[k]>=5?[GTHEME[k],GTHEME[k].t5]:[GTHEME[k]]){for(const s in T.st||{})t[s]=(t[s]||0)+T.st[s];for(const s in T.ab||{})t[s]=+((t[s]||0)+T.ab[s]).toFixed(3);}}
  if(H[hero].dt!=='magic')t.mag=0; // only spells and heals use it
+ t.hp=Math.round(t.hp*HPK[cls]);
  return n?t:null;}
 function gearThemes(d,cls){const e=(d.ceq||{})[cls]||{},o={};for(const s of GKEYS){if(s==='weapon')continue;const it=gearById(d,e[s]);if(!it)continue;const T=gDef(it).th;if(T)o[T]=(o[T]||0)+1;}return o;}
 function gearSum(d,hero){gearInit(d);const e=d.ceq[H[hero].cls]||{};return GKEYS.map(s=>{const it=gearById(d,e[s]);return it?[s,'',it.lv||0,it.c||'',it.w||'']:null;}).filter(Boolean);}
@@ -3270,7 +3278,7 @@ const statTxt=st=>{const a=Object.entries(st).filter(([k,v])=>v&&STAT_N[k]).map(
 // ---- engine hooks: equipped gear boosts the hero (Story + Arena)
 {const _bu=buildUnits;buildUnits=function(roster,stage,diff,pvp){const u=_bu(roster,stage,diff,pvp);
  roster.forEach(r=>{if(!r.eq)return;const x=Object.values(u).find(v=>v.peer===r.peer);if(!x)return;x.eq=r.eq;x.max+=r.eq.hp||0;x.hp=x.max;if(r.eq.guardS){x.st=x.st||{};x.st.guard=Math.max(x.st.guard||0,r.eq.guardS+1);}if(r.eq.petAtk)Object.values(u).filter(v=>v.side===x.side&&H[v.kind]&&H[v.kind].pet).forEach(v=>{v.petAtkB=Math.max(v.petAtkB||0,r.eq.petAtk);});[['guardT','guard'],['atkUpT','atkUp']].forEach(([k,sn])=>{if(r.eq[k])Object.values(u).filter(v=>v.side===x.side).forEach(v=>{v.st=v.st||{};v.st[sn]=Math.max(v.st[sn]||0,r.eq[k]+1);});});});return u;};}
-{const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;const old=e.mag==null,b=s.int+(s.dt==='magic'?e.pow||0:0);if(s.dt==='magic')s.int=b+(old?e.int||0:e.mag);else{s.atk+=e.pow||0;s.int+=e.int||0;}s.def+=e.def||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];s.mres=b+(e.int||0)+(s.dt==='magic'&&!old?e.mag/2:0)+(e.mres||0);}if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
+{const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;if(s.dt==='magic')s.int+=(e.pow||0)+(e.mag==null?e.int||0:e.mag);else s.atk+=e.pow||0;s.def+=e.def||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];s.mres+=(e.int||0)+(e.mres||0);}if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
 {const _st2=statsOf;const PAURA={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};const CLB={Support:1.3,Archer:1.15};
 function teamAura(side){if(typeof G==='undefined'||!G||!G.units)return {};if(!G._aura||G._aura.t!==G.turn)G._aura={t:G.turn};if(G._aura[side])return G._aura[side];const A={atk:0,crit:0,mres:0,dodge:0,dmgRed:0,acc:0};Object.values(G.units).forEach(u=>{if(u.side!==side||u.hp<=0)return;const p=(u.kind||'').split('_');if(p[0]!=='pet')return;const pa=PAURA[p[1]];if(!pa)return;const lv=+p[2]||0;A[pa[0]]+=pa[1]*(.5+.1*Math.min(7,lv));});G._aura[side]=A;return A;}
 window.teamAura=teamAura;window.PAURA=PAURA;
@@ -3289,7 +3297,7 @@ statsOf=function(u){const s=_st2(u);if(u.side!=='m'&&H[u.kind]){
 
 
 {const _c=calc;calc=function(a,mult,t,info){let tt=t;if(a.pen&&a.dt==='phys')tt={...t,def:t.def*(1-Math.min(.8,a.pen))};else if(a.pen)tt={...t,mres:(t.mres!=null?t.mres:t.int)*(1-Math.min(.8,a.pen))};let d=_c(a,mult,tt,info);if(d===null)return d;
- const red=(t.dmgRed||0)+(a.dt==='magic'?(t.mRed||0):(t.pRed||0));if(red)d*=1-Math.min(.6,red);return Math.round(d);};}
+ const red=(t.dmgRed||0)+(a.dt==='magic'?Math.min(MRED_CAP,t.mRed||0):(t.pRed||0));if(red)d*=1-Math.min(.6,red);return Math.round(d);};}
 {const _ht=hostTurnStart;hostTurnStart=function(gid){try{if(G&&G.gid===gid&&(G.turn||0)>0)Object.values(G.units).forEach(u=>{if(u.hp>0&&u.eq&&u.eq.regen&&u.hp<u.max)u.hp=Math.min(u.max,u.hp+Math.round(u.max*u.eq.regen));});}catch(e){}return _ht(gid);};}
 // ---- Equipment overlay: role tabs · hero in the middle · drag to equip / merge · tap for info
 let GUI={cls:null,slot:'all',hi:0};
@@ -3301,7 +3309,7 @@ function renderGear(){if($('gearOv').hidden)return;gTipX();const d=ACC;gearInit(
  $('gTabs').innerHTML=GCLS.map(c=>`<button type="button" class="gtab" role="tab" data-c="${c}" aria-selected="${c===cls}" aria-pressed="${c===cls}"><img class="gtabi" alt="" src="pets/ui_eq_${c.toLowerCase()}.webp?v=2"><small>${c}</small></button>`).join('');
  $('gTabs').querySelectorAll('.gtab').forEach(b=>b.onclick=()=>{GUI.cls=b.dataset.c;GUI.hi=0;renderGear();});
  const sl=s=>{const it=gearById(d,e[s]);return `<button type="button" class="gslot" data-s="${s}"${it?` data-id="${it.id}"`:''} aria-label="${it?gearName(it):GSLOT[s].n}">${it?gearIcon(it):`<span class="gchip gempty">${slotSil(s)}</span>`}</button>`;};
- const tot=gearOf(d,hero);if(tot&&H[hero].dt==='magic'){tot.mag+=tot.pow;tot.pow=0;}
+ const tot=gearOf(d,hero);if(tot&&tot.mRed)tot.mRed=Math.min(MRED_CAP,tot.mRed);if(tot&&H[hero].dt==='magic'){tot.mag+=tot.pow;tot.pow=0;}
  $('gSlots').innerHTML=`<div class="gcol">${GL.map(sl).join('')}</div><div class="ghero${mine.length?'':' none'}"><canvas width="360" height="360"></canvas><small>${mine.length?H[hero].th.split(' ')[0]+(mine.length>1?` <em>${GUI.hi%mine.length+1}/${mine.length}</em>`:''):`No ${cls} yet`}</small></div><div class="gcol">${GR.map(sl).join('')}</div>`;
  if(hero)portrait($('gSlots').querySelector('canvas'),hero,1.05);
  const hc=$('gSlots').querySelector('.ghero');if(mine.length>1){hc.style.cursor='pointer';hc.onclick=()=>{GUI.hi++;renderGear();};}
@@ -3326,7 +3334,7 @@ function gPop(sel){const el=[...document.querySelectorAll(sel+' .gchip')].find(e
 // ---- tap: short info bubble
 function gTipX(){const t=$('gTip');if(t)t.remove();}
 function gTip(id,el){gTipX();const d=ACC,it=gearById(d,id);if(!it)return;const cls=GUI.cls,on=((d.ceq||{})[cls]||{})[it.s]===id,own=on?null:gearOwner(d,id),fits=gFits(it,cls),pt=gearPartner(d,it),D=gDef(it);
- const st=gearStats(it),ab=abTxt(gearAb(it));
+ const st=gearStats(it),ab=abTxt(gearAb(it));if(st.hp)st.hp=Math.round(st.hp*HPK[cls]);
  const t=document.createElement('div');t.id='gTip';t.className='gtip';t.setAttribute('role','dialog');
  t.innerHTML=`<div class="gtt"><b>${D.n}</b><span class="gtlv L${Math.min(7,it.lv||0)}">Lv.${it.lv||0}</span></div>${D.th?`<p class="gth" style="color:${GTHEME[D.th].c}">● ${GTHEME[D.th].n} set</p>`:''}${D.fit?`<p class="gfit">Best for ${D.fit.map(c=>`<img alt="${c}" title="${c}" src="pets/ui_eq_${c.toLowerCase()}.webp?v=2">`).join('')}</p>`:''}
   <p class="gts">${Object.entries(st).filter(([k,v])=>v).map(([k,v])=>`<span>+${v} ${STAT_N[k]}</span>`).join('')}</p>${ab?`<p class="gta">${ab}</p>`:''}<p class="gtd">${D.d}</p>
@@ -3597,13 +3605,13 @@ async function trWrite(mut){const db=await getDb();if(!db)return null;try{const 
 const trAt=(h,m)=>{const d=new Date();d.setHours(h,m||0,0,0);return d.getTime();};
 function trHash(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return ()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296;};}
 const gearOff=(B,q)=>q.mag==null?Math.max((B.atk||0)+(q.pow||0),(B.int||0)+(q.int||0)):B.dt==='magic'?(B.int||0)+(q.pow||0)+q.mag:(B.atk||0)+(q.pow||0);// no 'mag': locked before Magic ATK, keep the old result
-function trPow(x){const B=H[x.h]||{},q=x.eq||{};const off=gearOff(B,q);let ab=0;for(const k in q)if(!['hp','pow','mag','def','int','spd'].includes(k)&&typeof q[k]==='number'&&q[k]<1)ab+=q[k];
+function trPow(x){const n=x.v>=2,B0=H[x.h]||{},B=n?B0:{...B0,hp:B0.hp0||B0.hp,int:B0.int0||B0.int},q=x.eq||{};const off=gearOff(B,q);let ab=0;for(const k in q)if(!['hp','pow','mag','def','int','spd'].includes(k)&&typeof q[k]==='number'&&q[k]<1)ab+=q[k];
  let P=(((B.hp||0)+(q.hp||0))/8+off*3+((B.def||0)+(q.def||0))*1.5+((B.spd||0)+(q.spd||0))*1.2)*(1+Math.min(1,ab)*.5);
- (x.pets||[]).forEach(([pk,lv])=>{if(!PETS[pk])return;const s=petStats(pk,lv);P+=s.hp/8+s.atk*3+s.def*1.5+(s.spd||0)*1.2;});return P;}
+ (x.pets||[]).forEach(([pk,lv])=>{if(!PETS[pk])return;const s=petStats(pk,lv,!n);P+=s.hp/8+s.atk*3+s.def*1.5+(s.spd||0)*1.2;});return P;}
 function trBots(day,n,used){const hs=Object.keys(H).filter(k=>!H[k].pet&&!H[k].bot&&!/^pet_/.test(k)),r=trHash('bot'+day),out=[];
  for(let i=0;i<n;i++){const h=hs[Math.floor(r()*hs.length)];out.push({k:'bot'+i,n:'Bot '+String.fromCharCode(65+i),h,eq:{},gs:[],pets:[],e:900,bot:1});}return out;}
 function trPick(b,tr,day){const joined=Object.keys((tr&&tr.day===day&&tr.j)||{});const P=b.p,wk=Date.now()-7*864e5;
- const snap=k=>{const p=P[k];return {k,n:p.n,h:p.h,eq:p.eq||{},gs:p.gs||[],pets:p.pets||[],e:p.e};};
+ const snap=k=>{const p=P[k];return {k,n:p.n,h:p.h,eq:p.eq||{},gs:p.gs||[],pets:p.pets||[],e:p.e,v:2};};
  const byE=(x,y)=>P[y].e-P[x].e;let ks=joined.filter(k=>P[k]).sort(byE);
  if(ks.length<8)ks=ks.concat(Object.keys(P).filter(k=>!ks.includes(k)&&(P[k].t||0)>wk&&H[P[k].h]).sort(byE)).slice(0,8);else ks=ks.slice(0,8);
  const L=ks.map(snap);if(L.length<8)L.push(...trBots(day,8-L.length));L.sort((x,y)=>y.e-x.e);
@@ -3649,21 +3657,21 @@ let trTimer=null;function trTick(){clearInterval(trTimer);trTimer=setInterval(()
 {const _so2=showOver;showOver=function(r){if(G){if(G.ovShown)return;G.ovShown=1;}return _so2.apply(this,arguments);};}
 
 // stat comparison (you vs opponent)
-function arStats(x){const B=H[x.h]||{},q=x.eq||{};return {HP:(B.hp||0)+(q.hp||0),ATK:gearOff(B,q),DEF:(B.def||0)+(q.def||0),SPD:(B.spd||0)+(q.spd||0),Team:Math.round(trPow(x))};}
+function arStats(x){const B=H[x.h]||{},q=x.eq||{};return {HP:(B.hp||0)+(q.hp||0),ATK:gearOff(B,q),DEF:(B.def||0)+(q.def||0),SPD:(B.spd||0)+(q.spd||0),Team:Math.round(trPow({...x,v:2}))};}
 function arCmp(a,b){const A=arStats(a),B=arStats(b);const x=Math.round(A.Team),y=Math.round(B.Team),m=x+y||1,pct=Math.round(x/m*100),diff=Math.round((x-y)/Math.max(y,1)*100),lead=x>y?'You lead':x<y?'They lead':'Even';return `<div class="vspow"><div class="vspow-t"><span class="${x>=y?'hi':''}">${x}</span><em>Power</em><span class="${y>x?'hi':''}">${y}</span></div><div class="vspow-bar"><i style="width:${pct}%"></i></div><div class="vspow-r ${x>y?'win':x<y?'lose':''}">${lead}${diff?` · ${Math.abs(diff)}%`:''}</div></div>`;}
 // ===== Tournament leagues: groups of 8 per tier, bots with full gear scaled by tier, daily promotion =====
 const TR_LG=['Bronze','Silver','Gold','Platinum','Diamond','Master'],TR_LGC=['#C98A4B','#AFC3D6','#F2C230','#5FD3C8','#6CA8FF','#C07CFF'];
-function trEqFromGs(gs){const q={mag:0};(gs||[]).forEach(([s,r,lv,c,w])=>{const st=gearStats({s,w,c,lv});for(const k in st)q[k]=(q[k]||0)+st[k];const D=s==='weapon'?(WPN[c]||{})[w]:(GSET[s]||{})[w];if(D&&D.ab)for(const a in D.ab)q[a]=+((q[a]||0)+abLv(D.ab[a],lv)).toFixed(3);});return q;}
+function trEqFromGs(gs,h){const q={mag:0};(gs||[]).forEach(([s,r,lv,c,w])=>{const st=gearStats({s,w,c,lv});for(const k in st)q[k]=(q[k]||0)+st[k];const D=s==='weapon'?(WPN[c]||{})[w]:(GSET[s]||{})[w];if(D&&D.ab)for(const a in D.ab)q[a]=+((q[a]||0)+abLv(D.ab[a],lv)).toFixed(3);});if(h&&H[h])q.hp=Math.round((q.hp||0)*(HPK[H[h].cls]||1));return q;}
 function trBots(day,n,tier,seed){tier=tier||0;const hs=Object.keys(H).filter(k=>!H[k].pet&&!H[k].bot&&!/^pet_/.test(k)&&H[k].cls),R=trHash('bot'+day+':'+tier+':'+(seed||0)),pick=a=>a[Math.floor(R()*a.length)],out=[];
  const pk=Object.keys(PETS),lv=Math.min(5,tier);
  for(let i=0;i<n;i++){const h=pick(hs),cls=H[h].cls,gs=[];
   const wk=Object.keys(WPN[cls]||{});if(wk.length)gs.push(['weapon','',lv,cls,pick(wk)]);
   ['helm','armor','boots','neck','ring'].forEach(s=>{const all=Object.keys(GSET[s]),fit=all.filter(w=>(GSET[s][w].fit||[]).includes(cls));gs.push([s,'',lv,'',pick(fit.length?fit:all)]);});
   const pets=[0,1,2].map(()=>[pick(pk),lv]);
-  out.push({k:'bot'+tier+'_'+(seed||0)+'_'+i,n:'Bot '+String.fromCharCode(65+i),h,gs,eq:trEqFromGs(gs),pets,e:900+tier*60,bot:1});}return out;}
+  out.push({k:'bot'+tier+'_'+(seed||0)+'_'+i,n:'Bot '+String.fromCharCode(65+i),h,gs,eq:trEqFromGs(gs,h),v:2,pets,e:900+tier*60,bot:1});}return out;}
 const trTierOf=(tr,k)=>Math.max(0,Math.min(5,((tr&&tr.tier)||{})[k]||0));
 function trPick(b,tr,day){const joined=(tr&&tr.day===day&&tr.j)||{};const P=b.p,wk=Date.now()-7*864e5;
- const snap=k=>{const p=P[k];return {k,n:p.n,h:p.h,eq:p.eq||{},gs:p.gs||[],pets:p.pets||[],e:p.e};};
+ const snap=k=>{const p=P[k];return {k,n:p.n,h:p.h,eq:p.eq||{},gs:p.gs||[],pets:p.pets||[],e:p.e,v:2};};
  const ks=Object.keys(P).filter(k=>H[P[k].h]&&(joined[k]||(P[k].t||0)>wk));const by={};ks.forEach(k=>{const t=trTierOf(tr,k);(by[t]=by[t]||[]).push(k);});
  const groups=[];Object.keys(by).map(Number).sort((a,b)=>b-a).forEach(t=>{const L=by[t].sort((x,y)=>(joined[y]?1:0)-(joined[x]?1:0)||P[y].e-P[x].e);
   for(let i=0;i<L.length;i+=8){const g=L.slice(i,i+8).map(snap);if(g.length<8)g.push(...trBots(day,8-g.length,t,i));g.sort((x,y)=>y.e-x.e);groups.push({t,L:[0,7,3,4,1,6,2,5].map(j=>g[j])});}});
@@ -4074,7 +4082,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612251235';
+const MH_BUILD='202612251358';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -4191,6 +4199,7 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 /* pictures keep their own shape */
 .ba img{object-fit:contain}
 .trow .t2 .vspet .pimg{width:auto!important;height:16px!important}
+.gauges .g{grid-template-columns:36px minmax(0,1fr)}.gauges em{white-space:nowrap;letter-spacing:0}
 </style>
 <script>
 // ================= My Team: one team for each mode, favourites and recent teams =================
