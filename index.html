@@ -3086,8 +3086,23 @@ function closePetOv(){const o=$('petOv');o.hidden=true;if(o.classList.contains('
 function openPicker(mode,slot){{const o=$('petOv');o.classList.remove('pshopov');o.querySelector('.qzh>b').innerHTML='🐾 Pets';}const d=ACC;if(!d)return;const pool=(d.pets||[]).filter(p=>!inFarm(d,p.id)&&!inTeam(d,p.id));
  pool.sort((a,b)=>mode==='farm'?petRate(b)-petRate(a):petPow(b)-petPow(a));
  const ov=$('petOv');ov.hidden=false;
- $('petOvBody').innerHTML=`<h3>${mode==='farm'?'🌾 Choose a pet for the farm':'Choose a pet'}</h3>`+(pool.length?`<div class="pickl">${pool.slice(0,60).map(p=>`<button type="button" class="pickp" data-id="${p.id}">${petChip(p)}<span><b>${PETS[p.k].n}</b><small>${mode==='farm'?petRate(p).toFixed(1)+' Tokens/h':PGRP[PETS[p.k].grp].i+' HP '+petStats(p.k,p.lv).hp}</small></span></button>`).join('')}</div>`:'<p class="pempty">No pets available. Win Story Mode levels to get more!</p>');
- $('petOvBody').querySelectorAll('.pickp').forEach(b=>b.onclick=async()=>{if(mode==='farm')await setFarm(slot,b.dataset.id);else{await setTeam(b.dataset.id,true);SUI.team=(ACC.pteam||[]).slice(0,3);renderStorySetup();if(!$('arenaOv').hidden){renderArena();arenaSync();}}closePetOv();});}
+ const farmM=mode==='farm',list=pool.slice(0,60);
+ $('petOvBody').innerHTML=`<h3>${farmM?'🌾 Choose a pet for the farm':'Choose a pet'}</h3>`+(list.length?`<div class="pkwrap"><div class="pickl">${list.map(p=>`<button type="button" class="pickp" data-id="${p.id}" aria-pressed="false">${petChip(p)}<span><b>${PETS[p.k].n}</b><small>${farmM?petRate(p).toFixed(1)+' Tokens/h':PGRP[PETS[p.k].grp].i+' HP '+petStats(p.k,p.lv).hp}</small>${farmM?'':`<small class="pkau">★ ${pkAura(p.k)}</small>`}</span></button>`).join('')}</div><div class="pkd" id="pkD"><p class="pkhint">Tap a pet to see what it can do</p></div></div>`:'<p class="pempty">No pets available. Win Story Mode levels to get more!</p>');
+ const cards=[...$('petOvBody').querySelectorAll('.pickp')];
+ const choose=async id=>{if(farmM)await setFarm(slot,id);else{await setTeam(id,true);SUI.team=(ACC.pteam||[]).slice(0,3);renderStorySetup();if(!$('arenaOv').hidden){renderArena();arenaSync();}}closePetOv();};
+ const show=b=>{const p=petById(ACC,b.dataset.id);if(!p)return;cards.forEach(x=>x.setAttribute('aria-pressed',x===b));$('pkD').innerHTML=pkDetailHtml(p,farmM);$('pkGo').onclick=async()=>{$('pkGo').disabled=true;await choose(p.id);};b.scrollIntoView({block:'nearest'});};
+ cards.forEach(b=>b.onclick=()=>show(b));
+ if(cards.length&&window.matchMedia('(min-width:760px)').matches)show(cards[0]);}
+const pkAura=k=>{const a=PAURA_UI[k];if(!a)return '–';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'Guard',acc:'Acc'};return T[a[0]]+' '+(a[0]==='mres'?'+'+a[1]:'+'+Math.round(a[1]*100)+'%');};
+function pkDetailHtml(p,farmM){const P=PETS[p.k],R=PET_R[P.r],st=petStats(p.k,p.lv),g=PGRP[P.grp],mg=P.dt==='magic',mx={hp:1,atk:1,def:1,spd:1};
+ for(const k in PETS){const q=petStats(k,p.lv);for(const x in mx)if(q[x]>mx[x])mx[x]=q[x];}
+ const bar=(n,k,c)=>`<div class="pks"><span>${n}</span><b>${st[k]}</b><i><u style="width:${Math.max(6,Math.round(st[k]/mx[k]*100))}%;background:${c}"></u></i></div>`;
+ return `<div class="pkdh">${petChip(p)}<div><b>${P.n}</b><span><em class="rtag r${P.r}">${R.n}</em> ${g.i} ${g.n} · ${petRow(p.k)==='f'?'Front row':'Back row'}</span></div></div>
+ <div class="pkdb">${farmM?`<p class="pkl"><span>Farm</span><b>${petRate(p).toFixed(1)} Tokens/hour</b></p>`:`<p class="pkrole">${g.d}</p>`}
+ <div class="pkst">${bar('HP','hp','#5BD16A')}${bar(mg?'Magic':'ATK','atk','#F0833F')}${bar('DEF','def','#5AA9FF')}${bar('Speed','spd','#B98CFF')}</div>
+ <p class="pkl"><span>Team bonus</span>${auraDesc(p.k)}</p>
+ ${P.acts.map(a=>`<p class="pkl"><span>${PACTS[a].n}</span><b>${pactDesc(a)}</b></p>`).join('')}</div>
+ <button type="button" class="sob go" id="pkGo">${farmM?'Put in farm':'Add to team'}</button>`;}
 
 // ---------- eggs & Pet Shop
 function renderPetShopBan(){const b=$('petShop');if(!b)return;b.hidden=!ACC;const r=b.querySelector('.psR');if(r&&!r.dataset.ok){r.innerHTML=['C','R','U'].map(t=>eggHtml(t,'lg')).join('');r.dataset.ok=1;}}
@@ -3275,7 +3290,7 @@ function openGear(cls){if(!ACC){acctMsg('Log in first to use Equipment!',1);retu
 function renderGear(){if($('gearOv').hidden)return;gTipX();const d=ACC;gearInit(d);const cls=GUI.cls,e=d.ceq[cls]||{};
  const mine=ownedList().filter(k=>H[k].cls===cls),hero=mine.length?mine[GUI.hi%mine.length]:Object.keys(H).find(k=>H[k].cls===cls&&!H[k].pet);
  $('gTabs').innerHTML=GCLS.map(c=>`<button type="button" class="gtab" role="tab" data-c="${c}" aria-selected="${c===cls}" aria-pressed="${c===cls}"><img class="gtabi" alt="" src="pets/ui_eq_${c.toLowerCase()}.webp?v=2"><small>${c}</small></button>`).join('');
- $('gTabs').querySelectorAll('.gtab').forEach(b=>b.onclick=()=>{GUI.cls=b.dataset.c;GUI.slot='all';GUI.hi=0;renderGear();});
+ $('gTabs').querySelectorAll('.gtab').forEach(b=>b.onclick=()=>{GUI.cls=b.dataset.c;GUI.hi=0;renderGear();});
  const sl=s=>{const it=gearById(d,e[s]);return `<button type="button" class="gslot" data-s="${s}"${it?` data-id="${it.id}"`:''} aria-label="${it?gearName(it):GSLOT[s].n}">${it?gearIcon(it):`<span class="gchip gempty">${slotSil(s)}</span>`}</button>`;};
  const tot=gearOf(d,hero);
  $('gSlots').innerHTML=`<div class="gcol">${GL.map(sl).join('')}</div><div class="ghero${mine.length?'':' none'}"><canvas width="360" height="360"></canvas><small>${mine.length?H[hero].th.split(' ')[0]+(mine.length>1?` <em>${GUI.hi%mine.length+1}/${mine.length}</em>`:''):`No ${cls} yet`}</small></div><div class="gcol">${GR.map(sl).join('')}</div>`;
@@ -4232,7 +4247,38 @@ document.addEventListener('click',function(e){if(!e.target.closest)return;if(e.t
 .affb{position:absolute;top:-5px;right:-5px;font-size:10px;background:#1d1838;border:1px solid #ffffff2a;border-radius:50%;width:18px;height:18px;display:flex;align-items:center;justify-content:center;line-height:1;box-shadow:0 1px 3px #0008;z-index:2}
 .vspet{position:relative}
 .vspet .affb{top:-5px;left:-5px;right:auto}
-#petOv .qzc{max-height:94vh}
+#petOv .qzc{max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px)}
+#petOv .qzc:has(.pkwrap){overflow:hidden}
+#petOv #petOvBody:has(.pkwrap){display:flex;flex-direction:column;gap:8px;overflow:hidden}
+.pkwrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+.pkwrap .pickl{flex:1;min-height:120px;overflow-y:auto;align-content:start;padding:2px}
+.pkwrap .pickp[aria-pressed=true]{border-color:#ffd54a;background:rgba(255,213,74,.16)}
+.pkwrap .pickp>span b{line-height:1.15;font-size:.95rem}
+.pickp .pkau{color:#ffe08a!important}
+.pkd{flex:none;background:rgba(10,14,44,.55);border:2px solid rgba(255,226,122,.35);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;font-family:Fredoka,Nunito,sans-serif;color:#fff}
+.pkhint{margin:0;text-align:center;color:#c9d6ff;font-size:.9rem}
+.pkdh{display:flex;align-items:center;gap:10px}.pkdh .pkchip{width:52px;height:56px;flex:none;animation:none}.pkdh .pkchip .pimg{width:42px}
+.pkdh>div{min-width:0;display:flex;flex-direction:column;gap:3px}.pkdh>div>b{font-size:1.15rem;font-weight:600;line-height:1.1}
+.pkdh>div>span{font-size:.82rem;color:#dfe6ff}.pkdh .rtag{font-style:normal}
+.pkdb{display:flex;flex-direction:column;gap:6px;min-height:0;overflow-y:auto}
+.pkrole{margin:0;font-size:.85rem;color:#c9d6ff;line-height:1.3}
+.pkst{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px}
+.pks{display:grid;grid-template-columns:1fr auto;font-size:.82rem;color:#dfe6ff}.pks b{color:#fff;font-weight:600}
+.pks i{grid-column:1/3;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.pks u{display:block;height:100%;border-radius:3px}
+.pkl{margin:0;display:flex;justify-content:space-between;gap:12px;font-size:.85rem;border-top:1px solid rgba(255,255,255,.12);padding-top:5px}
+.pkl span{color:#c9d6ff;flex:none}.pkl b{font-weight:600;text-align:right;color:#fff}
+.pkd .sob{width:100%}
+@media(min-width:760px){#petOv .qzc:has(.pkwrap){width:min(880px,100%);height:min(620px,calc(100dvh - 32px))}
+ .pkwrap{flex-direction:row;gap:14px}.pkwrap .pickl{flex:1.35;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ .pkd{flex:1;padding:14px 16px;gap:12px;min-height:0}.pkdb{flex:1;gap:9px}.pkst{gap:9px 18px}
+ .pkdh .pkchip{width:84px;height:88px}.pkdh .pkchip .pimg{width:68px}.pkdh>div>b{font-size:1.4rem}}
+/* hero pack: always fits the visible screen */
+.pstage{flex:none;width:min(80vw,460px,calc((100vh - 150px)/1.5));width:min(80vw,460px,calc((100dvh - 150px)/1.5))}
+.packov>.pcls,.packov>.phint,.packov>.pbtns{position:relative;z-index:2}
+@media(min-width:640px){.pburst{width:min(190%,92vmin)}.pflash{width:min(170%,86vmin)}.pflash.go{animation:pflashT .7s ease-out forwards}}
+@keyframes pflashT{0%{opacity:1;transform:translate(-50%,-50%) scale(.2)}35%{opacity:.95}100%{opacity:0;transform:translate(-50%,-50%) scale(1)}}
+@media(orientation:landscape) and (max-height:520px){.packov{display:grid;grid-template-columns:auto minmax(0,260px);grid-template-rows:1fr auto auto auto 1fr;justify-content:center;column-gap:28px;row-gap:8px}
+ .pstage{grid-row:1/6;align-self:center;width:calc((100vh - 28px)/1.5);width:calc((100dvh - 28px)/1.5)}.packov>.pcls{grid-area:2/2;text-align:center}.packov>.phint{grid-area:3/2}.packov>.pbtns{grid-area:4/2;justify-content:center}}
 #petOv #petOvBody{flex:1;min-height:0;overflow-y:auto}
 </style><style id="lvcol">.gchip.L0{--cf:#E4E6EE;--cd:#8A90A8}.gchip.L1{--cf:#BFE89A;--cd:#58A932}.gchip.L2{--cf:#8FD0FF;--cd:#2E86D8}.gchip.L3{--cf:#D7A3FF;--cd:#8F49E0}.gchip.L4{--cf:#FFD56B;--cd:#E28B00}.gchip.L5{--cf:#FF8E7E;--cd:#D8392B}.gchip.L6{--cf:#FF7BD5;--cd:#C72E9E}.gchip.L7{--cf:#6FEFE0;--cd:#10998A}.gmini.L0{background:#E4E6EE;border-color:#8A90A8}.gmini.L1{background:#BFE89A;border-color:#58A932}.gmini.L2{background:#8FD0FF;border-color:#2E86D8}.gmini.L3{background:#D7A3FF;border-color:#8F49E0}.gmini.L4{background:#FFD56B;border-color:#E28B00}.gmini.L5{background:#FF8E7E;border-color:#D8392B}.gmini.L6{background:#FF7BD5;border-color:#C72E9E}.gmini.L7{background:#6FEFE0;border-color:#10998A}.pL0{--cf:#E4E6EE;--cd:#8A90A8}.pL1{--cf:#BFE89A;--cd:#58A932}.pL2{--cf:#8FD0FF;--cd:#2E86D8}.pL3{--cf:#D7A3FF;--cd:#8F49E0}.pL4{--cf:#FFD56B;--cd:#E28B00}.pL5{--cf:#FF8E7E;--cd:#D8392B}.pL6{--cf:#FF7BD5;--cd:#C72E9E}.pL7{--cf:#6FEFE0;--cd:#10998A}.gtlv.L0{--cf:#E4E6EE;--cd:#8A90A8}.gtlv.L1{--cf:#BFE89A;--cd:#58A932}.gtlv.L2{--cf:#8FD0FF;--cd:#2E86D8}.gtlv.L3{--cf:#D7A3FF;--cd:#8F49E0}.gtlv.L4{--cf:#FFD56B;--cd:#E28B00}.gtlv.L5{--cf:#FF8E7E;--cd:#D8392B}.gtlv.L6{--cf:#FF7BD5;--cd:#C72E9E}.gtlv.L7{--cf:#6FEFE0;--cd:#10998A}</style>
 </body>
