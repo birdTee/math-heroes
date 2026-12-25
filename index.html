@@ -2287,7 +2287,7 @@ async function hostResolve(gid){
   if(hasSt(src,'stun')){net.emit('ev',{gid,t:'stunned',src:src.key,w:G.wave});await wait(550);continue;}
   if(x.side==='h'){
    const act=H[src.kind].acts.find(a=>a.k===x.p.k);let tgt=G.units[x.p.tgt];
-   if(!validTarget(src,act,tgt)){const alt=Object.values(G.units).filter(t=>validTarget(src,act,t));if(!alt.length){await wait(250);continue;}tgt=act.ally?alt.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]:alt[Math.floor(Math.random()*alt.length)];}
+   if(!validTarget(src,act,tgt)){const alt=Object.values(G.units).filter(t=>validTarget(src,act,t));if(!alt.length){await wait(250);continue;}const ak=(G.roster.find(r=>r.peer===src.peer)||{}).bot?null:autoTarget(src,act,[]);tgt=(ak&&G.units[ak])||(act.ally?alt.sort((a,b)=>a.hp/a.max-b.hp/b.max)[0]:alt[Math.floor(Math.random()*alt.length)]);}
    resolve(src,act,tgt);await wait(act.big||act.group?1150:650);
   }else{
    const it=x.it;
@@ -2346,6 +2346,7 @@ net.on('ev',m=>{
  if(e.t==='stunned'){SFX.stun();const v=V[e.src];if(v)float(v,'STUNNED','#FFD43B');return;}
  if(e.t==='phase'){if(e.hp)for(const k in e.hp)if(G.units[k])G.units[k].st=e.hp[k][2]||{};
   G.turnNo=e.turn;updStageLbl();setPhaseUI(e.ph,e.ms);
+  if(e.ph==='math'&&!isHostMe()){G.intents=e.intents||[];G.waveTurn=e.wt||1;}
   if(e.ph==='math'){{const TL_=turnLimit();banner('Turn '+e.turn+'/'+TL_+(G&&G.stage==='arena'?'':' · Solve!'));if((e.wt||1)>1||e.turn>=TL_-2)log(((e.wt||1)>1?'😡 These monsters grow stronger: +'+((e.wt-1)*5)+'% damage':'')+(e.turn>=TL_-2?' ⏳ '+(TL_-e.turn+1)+' turn(s) left!':''));}for(const k in V)V[k].warn=null;(e.intents||[]).forEach(it=>{const v=V[it.src];if(!v)return;if(!v.warn)v.warn={tgt:it.tgt,tgts:[],heal:it.heal,n:0};v.warn.n++;if(!it.heal)v.warn.tgts.push(it.tgt);});
    const mine=(e.intents||[]).filter(it=>G.me&&it.tgt===G.me.key&&!it.heal);if(G.pvp)log('Defeat the other team! Solve math to power up your moves.');else log(mine.length?`⚠️ ${mine.length} attack(s) are aimed at you this turn!`:'Monsters with ! attack this turn. Red rings show who they target.');}
   if(e.ph==='math')SFX.turn();if(e.ph==='act'&&!contAct){SFX.plan();banner(mana>0?'Plan your moves!':'Time is up!');}
@@ -2651,7 +2652,7 @@ function refreshMe(){
  document.querySelectorAll('.act').forEach(b=>{const why=actBlock(b);b.classList.toggle('poor',!!why);b.dataset.why=why||'';});
  let hint='';
  if(!G||!G.me)hint='Spectating';else if(dead)hint='Your hero is down. Cheer on your team!';
- else if(phase==='act')hint=myReady?'Ready ✓ Waiting for others':(myQueue.length?'Add more moves if you have mana, then press “Ready”':(mana<1?'Not enough mana this turn':'Tap or drag moves onto targets. You can queue several.'));
+ else if(phase==='act')hint=myReady?'Ready ✓ Waiting for others':(myQueue.length?'Add more moves if you have mana, then press “Ready”':(mana<1?'Not enough mana this turn':'Tap a move: it finds the best target. Or drag it onto the one you want.'));
  else if(phase==='resolve')hint='';
  $('actHint').textContent=hint;
  renderQueue();
@@ -2660,49 +2661,55 @@ let newSlot=-1;
 function renderQueue(){setTimeout(()=>{newSlot=-1;},0);
  const box=$('queue');box.innerHTML='';const show=(phase==='act'||planEarly)&&G&&G.me&&G.units[G.me.key].hp>0;$('qwrap').hidden=!show;if(!show)return;
  for(let i=0;i<MAXQ;i++){const p=myQueue[i];const s=document.createElement('button');s.className='qslot'+(p?' on':'')+(p&&i===newSlot?' new':'');
-  if(p){const a=H[G.me.kind].acts.find(x=>x.k===p.k);const t=G.units[p.tgt];const nm=a.group?(a.ally?'All allies':'All enemies'):a.self?'Self':(t.side!=='m'?t.nick:M[t.kind].th);
+  if(p){const a=H[G.me.kind].acts.find(x=>x.k===p.k);s.classList.add('k-'+tgKind(a));const t=G.units[p.tgt];const nm=a.group&&!a.pierce?(a.ally?'Whole team':'All enemies'):a.self?'Myself':(t.side!=='m'?t.nick:M[t.kind].th);
    s.innerHTML=`<b>${i+1}</b><img alt="" src="${IC(a.icon)}"><small>${nm}</small>${myReady?'':'<i>×</i>'}`;s.setAttribute('aria-label',`Step ${i+1}: ${a.n} on ${nm}, tap to remove`);
    s.onclick=()=>{if(myReady)return;mana+=p.cost;myQueue.splice(i,1);sendQueue();};}
   else{s.innerHTML=`<b>${i+1}</b>`;s.disabled=true;}
   box.appendChild(s);}
- const rb=$('readyBtn');rb.innerHTML=myReady?'Cancel Ready':`<img alt="" src="${IC('ui11')}">Ready`;rb.classList.toggle('on',myReady);
+ const rb=$('readyBtn'),rh=`<img alt="" src="${IC('ui11')}"><span>${myReady?(solo?'Ready!':'Ready! <small>Tap to change</small>'):'Ready'}</span>`;if(rb._h!==rh){rb._h=rh;rb.innerHTML=rh;}rb.classList.toggle('on',myReady);
 }
 function sendQueue(){refreshMe();pushPresence();if(G&&G.me)net.emit('act',{gid:G.gid,src:G.me.key,queue:myQueue.map(p=>({k:p.k,tgt:p.tgt})),ready:myReady});}
 $('earlyBtn').onclick=()=>setEarly(true);
-$('readyBtn').onclick=()=>{if(phase!=='act'&&!planEarly)return;if(!myReady)SFX.ready();myReady=!myReady;sendQueue();};
+// Ready: reacts when the finger is lifted, even if it slid a little or another finger rests on the screen
+{const rb=$('readyBtn');let dn=null,last=-1e9;
+ const press=()=>{const now=performance.now();if(now-last<(myReady?700:350))return;last=now;if(phase!=='act'&&!planEarly)return;if(myReady&&solo)return;if(!myReady)SFX.ready();myReady=!myReady;sendQueue();};
+ rb.addEventListener('pointerdown',e=>{if(e.button>0)return;dn=e.pointerId;rb.classList.add('dn');try{rb.setPointerCapture(e.pointerId);}catch(x){}});
+ rb.addEventListener('pointerup',e=>{if(dn!==e.pointerId)return;dn=null;rb.classList.remove('dn');const r=rb.getBoundingClientRect();if(e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-34&&e.clientY<r.bottom+34)press();});
+ rb.addEventListener('pointercancel',()=>{dn=null;rb.classList.remove('dn');});
+ rb.addEventListener('click',press);}
 function actInfo(a,h){const P=Math.round,ph=h.dt==='phys',pw=ph?h.atk*(a.mult||0):h.int*(a.mult||0)*.85,ty=ph?'Physical':'Magic';
  switch(a.k){
-  case 'guard':return['Self · Defense up','DEF +60% · 2 turns'];
-  case 'recover':return['Self · Recovery','+'+Math.round(a.healPct*100)+'% HP'];
-  case 'bash':return[ty+' · Single','Power '+P(pw)+' · 50% stun'];
-  case 'crit':return[ty+' · Single','Power '+P(pw)+' · 60% crit'];
-  case 'double':return[ty+' · 2–3 hits','Power '+P(pw)+' per hit'];
+  case 'guard':return['Myself · Defense up','DEF +60% · 2 turns'];
+  case 'recover':return['Myself · Recovery','+'+Math.round(a.healPct*100)+'% HP'];
+  case 'bash':return[ty+' · 1 enemy','Power '+P(pw)+' · 50% stun'];
+  case 'crit':return[ty+' · 1 enemy','Power '+P(pw)+' · 60% crit'];
+  case 'double':return[ty+' · 1 enemy · 2–3 hits','Power '+P(pw)+' per hit'];
   case 'rain':return[ty+' · ALL enemies','Power '+P(pw)+' each'];
-  case 'boost':return['Magic allies','M.ATK +30% · 2 turns'];
+  case 'boost':return['WHOLE team · Magic','M.ATK +30% · 2 turns'];
   case 'weaken':return['1 magic enemy','M.ATK −40% · 2 turns'];
-  case 'barrier':return['ALL allies','Magic dmg −40% · 2 turns'];
-  case 'bless':return['ALL allies','Dmg taken −30% · 2 turns'];
-  case 'guardup':return['1 ally','Dmg taken −30% · 2 turns'];
+  case 'barrier':return['WHOLE team','Magic dmg −40% · 2 turns'];
+  case 'bless':return['WHOLE team','Dmg taken −30% · 2 turns'];
+  case 'guardup':return['1 friend','Dmg taken −30% · 2 turns'];
   case 'expose':return['1 enemy','Dmg taken +35% · 2 turns'];
-  case 'step':return[ty+' · Any row','Power '+P(pw)+' · reaches back row'];
-  case 'revive':return['1 fallen ally','Revive with 20% HP'];
-  case 'heal':return['Heal · 1 ally','+'+P(h.int*a.heal)+' HP'];
-  case 'theal':return['Heal · ALL allies','+'+P(h.int*a.heal)+' HP each'];
-  case 'cleanse':return['1 ally · Clear bad effects','+'+P(h.int*a.heal)+' HP'];}
- if(a.dive)return[ty+' · Any row','Power '+P(pw*1.7)+' crit'];
- if(a.pierce)return[ty+' · Pierce 2','Power '+P(pw)+' each'];
+  case 'step':return[ty+' · 1 enemy, any row','Power '+P(pw)+' · reaches back row'];
+  case 'revive':return['1 fallen friend','Revive with 20% HP'];
+  case 'heal':return['Heal · 1 friend','+'+P(h.int*a.heal)+' HP'];
+  case 'theal':return['Heal · WHOLE team','+'+P(h.int*a.heal)+' HP each'];
+  case 'cleanse':return['1 friend · Clear bad effects','+'+P(h.int*a.heal)+' HP'];}
+ if(a.dive)return[ty+' · 1 enemy, any row','Power '+P(pw*1.7)+' crit'];
+ if(a.pierce)return[ty+' · 1 enemy + the one behind','Power '+P(pw)+' each'];
  if(a.group)return[ty+' · ALL enemies','Power '+P(pw)+' each'];
- if(a.front)return[ty+' · Front row','Power '+P(pw)];
- return[ty+' · Single','Power '+P(pw)];}
+ if(a.front)return[ty+' · 1 enemy in front','Power '+P(pw)];
+ return[ty+' · 1 enemy','Power '+P(pw)];}
 function actBlock(b){if(!G||!G.me)return 'Spectating';const me=G.units[G.me.key];if(!me||me.hp<=0)return 'Your hero is down';
- if(myReady)return 'Press “Cancel Ready” to add more moves';if(myQueue.length>=MAXQ)return 'Your queue is full ('+MAXQ+' moves)';
+ if(myReady)return 'You are ready. Tap Ready again to change your moves';if(myQueue.length>=MAXQ)return 'Your queue is full ('+MAXQ+' moves)';
  const a=H[G.me.kind].acts.find(x=>x.k===b.dataset.k);if(!a)return '';
  if(!Object.values(G.units).some(t=>validTarget(me,a,t)))return a.dead?'No fallen teammate to revive':'No valid target right now';
  if(mana<a.cost)return 'Not enough mana – need '+a.cost;return '';}
 function buildActs(){
  const box=$('acts');box.innerHTML='';if(!G||!G.me||!(phase==='act'||planEarly)||G.units[G.me.key].hp<=0)return;
  H[G.me.kind].acts.forEach(a=>{const b=document.createElement('button');b.className='act'+(a.k==='ult'||a.k==='theal'?' u':'');b.dataset.k=a.k;b.dataset.cost=a.cost;
-  const inf=actInfo(a,H[G.me.kind]);if(a.group||a.self)b.classList.add('grp');b.innerHTML=`<span class="cost">${a.cost}</span><img alt="" src="${IC(a.icon)}"><small>${a.n}</small><em class="tg">${inf[0]}</em><em class="pw">${inf[1]}</em>`;b.setAttribute('aria-label',`${a.n}: ${inf[0]}, ${inf[1]}, costs ${a.cost} mana${a.group||a.self?', tap to use':''}`);
+  const inf=actInfo(a,H[G.me.kind]);const tk=tgKind(a);b.classList.add('k-'+tk);b.innerHTML=`<span class="cost">${a.cost}</span><span class="tgi">${tgIcon(a.pierce?'two':tk)}</span><img alt="" src="${IC(a.icon)}"><small>${a.n}</small><em class="tg">${inf[0]}</em><em class="pw">${inf[1]}</em>`;b.setAttribute('aria-label',`${a.n}: ${inf[0]}, ${inf[1]}, costs ${a.cost} mana, tap to use or drag onto a target`);
   attachActDrag(b,a);box.appendChild(b);});
 }
 function validSet(a){const src=G.units[G.me.key];return new Set(Object.values(G.units).filter(t=>validTarget(src,a,t)).map(t=>t.key));}
@@ -2710,27 +2717,63 @@ function canvasPt(cx,cy){const r=cv.getBoundingClientRect();return [(cx-r.left)/
 function unitAt(x,y){let best=null,by=-1;for(const k in V){const v=V[k];if(v.side==='m'&&v.dead)continue;const hw=v.side==='h'?58*US:Math.min(mw(v)*.42,140),hh=v.side==='h'?UH(v,150)*US:mh(v)*.95;if(Math.abs(x-(v.x+v.ox))<hw&&y<v.y+16&&y>v.y-hh){if(v.y>by){by=v.y;best=k;}}}return best;}
 function tryAct(a,key){
  if(!G||G.over||!G.me)return;if(phase!=='act'&&!planEarly){log('Wait for the planning phase');return;}
- const me=G.units[G.me.key];if(me.hp<=0)return;if(myReady){log('Press “Cancel Ready” to add more moves');return;}
+ const me=G.units[G.me.key];if(me.hp<=0)return;if(myReady){log('You are ready. Tap Ready again to change your moves');return;}
  const t=G.units[key];if(!validTarget(me,a,t)){log(a.ally?'This move targets teammates only':(t&&t.row==='b'?'Melee heroes can only hit the front row – defeat it first':'Invalid target'));return;}
  if(myQueue.length>=MAXQ){log(`Max ${MAXQ} moves per turn`);return;}
  if(mana<a.cost){log(`Not enough mana – this move costs ${a.cost}`);return;}
  mana-=a.cost;myQueue.push({k:a.k,cost:a.cost,tgt:key});newSlot=myQueue.length-1;sendQueue();SFX.queue();
- const nm=a.group?(a.ally?'All allies':'All enemies'):a.self?'Self':(t.side!=='m'?G.units[key].nick:M[t.kind].th);log(`Queued #${myQueue.length}: ${a.n} → ${nm}`);
+ const nm=a.group&&!a.pierce?(a.ally?'Whole team':'All enemies'):a.self?'Myself':(t.side!=='m'?G.units[key].nick:M[t.kind].th);log(`Queued #${myQueue.length}: ${a.n} → ${nm}`);
 }
 let armed=null;
+// ================= Tap to use: the game picks the best target =================
+// average damage of one move on one target (real battle formula, without luck)
+function tgDmg(src,a,t){if(!a.mult)return 0;const R=Math.random;let d=0;try{Math.random=()=>.5;d=calc(statsOf(src),a.mult,statsOf(t),{})||0;}catch(e){}finally{Math.random=R;}
+ const s=statsOf(src),cc=Math.max(0,Math.min(1,(a.sureCrit?1:a.crit!=null?a.crit:.12+(s.spd||0)*.0015)+(s.critB||0)-(statsOf(t).critRes||0))),cm=(a.critMul||1.7)+(s.critD||0);
+ return Math.max(1,d*((a.hits||1)+(a.extra||0))*(1+cc*(cm-1))*(1+(s.dmgB||0))*(typeof vsMagK==='function'?vsMagK(s,t):1)*(G.pvp?PVP_DMG:1)*(1-dodgeChance(s,statsOf(t))));}
+// how much a unit hurts the other team in one turn
+function tgThreat(u){const s=statsOf(u);
+ if(u.side==='m'){const n=(G.intents||[]).filter(i=>i.src===u.key&&!i.heal).length,h=(G.intents||[]).filter(i=>i.src===u.key&&i.heal).length,p=s.dt==='magic'?s.int*.85:s.atk;return p*Math.max(.5,n)+s.int*.5*h+1;}
+ const h=H[u.kind]||{},p=(s.dt==='magic'?s.int*.85:s.atk)*(s.matk&&s.dt==='magic'?s.matk:1),foes=Object.values(G.units).filter(x=>x.side!==u.side&&x.hp>0).length||1;let v=0;
+ (h.acts||[]).forEach(a=>{const k=(a.mult?p*a.mult*((a.hits||1)+(a.extra||0))*(a.group?foes:1):a.heal?s.int*a.heal*(a.group?2:1):0);v=Math.max(v,h.pet?k*2:k/(a.cost||2)*Math.min(10,(a.cost||2)*5));});return v+1;}
+// health after the moves that are already in the queue
+function tgAhead(src,queue){const hp={};for(const k in G.units)hp[k]=G.units[k].hp;
+ (queue||[]).forEach(p=>{const a=H[src.kind].acts.find(x=>x.k===p.k),t=G.units[p.tgt];if(!a||!t)return;
+  groupTargets(src,a,t).forEach(x=>{if(a.mult)hp[x.key]-=tgDmg(src,a,x);if(a.revive)hp[x.key]=x.max*a.revive;if(a.heal||a.healPct)hp[x.key]=Math.min(x.max,hp[x.key]+(a.healPct?x.max*a.healPct:statsOf(src).int*a.heal*(1+(statsOf(src).healB||0))));});});return hp;}
+// damage each friend is about to take this turn (monsters show their target)
+function tgIncoming(){const inc={};(G.intents||[]).forEach(i=>{const s=G.units[i.src],t=G.units[i.tgt];if(i.heal||!s||!t||s.hp<=0||hasSt(s,'stun'))return;const R=Math.random;let d=0;try{Math.random=()=>.5;d=calc(statsOf(s),(M[s.kind].boss?2.1:1.8)*DIFF[G.diff].dmg*.36*1.25*storyMonK()*(1+.05*((G.waveTurn||1)-1)),statsOf(t),{})||0;}catch(e){}finally{Math.random=R;}inc[t.key]=(inc[t.key]||0)+d;});return inc;}
+function autoTarget(src,a,queue){const tg=Object.values(G.units).filter(t=>validTarget(src,a,t));if(!tg.length)return null;if(a.self)return src.key;
+ const hp=tgAhead(src,queue),best=(L,f)=>L.reduce((b,x)=>{const v=f(x);return !b||v>b[1]?[x,v]:b;},null)[0];
+ const isHero=u=>!(H[u.kind]&&H[u.kind].pet);
+ if(a.ally){
+  if(a.dead){const L=tg.filter(t=>hp[t.key]<=0);return best(L.length?L:tg,t=>(isHero(t)?1e6:0)+t.max).key;}
+  if(a.group)return tg[0].key;
+  const inc=tgIncoming(),neg=t=>['stun','defDown','matkDown','noHeal'].filter(k=>hasSt(t,k)).length,did=t=>(queue||[]).some(p=>p.k===a.k&&p.tgt===t.key);
+  if(a.cleanse&&tg.some(t=>neg(t)&&!did(t)))return best(tg.filter(t=>neg(t)&&!did(t)),t=>neg(t)*10+(isHero(t)?5:0)+(1-hp[t.key]/t.max)).key;
+  if(a.heal||a.healPct){const amt=t=>a.healPct?t.max*a.healPct:statsOf(src).int*a.heal*(1+(statsOf(src).healB||0));
+   return best(tg,t=>{const h=hp[t.key],i=inc[t.key]||0,miss=t.max-h,g=Math.min(amt(t),miss);if(h<=0)return -1;const save=h-i<=0&&h+g-i>0?1:0;return save*10+(1-Math.max(0,h-i)/t.max)*2+g/amt(t)+(isHero(t)?.35:0);}).key;}
+  return best(tg,t=>(hasSt(t,a.status)||did(t)?-10:0)+(inc[t.key]||0)/t.max+(isHero(t)?.05:0)+(1-hp[t.key]/t.max)*.1).key;}
+ const L=tg.filter(t=>hp[t.key]>0),U=L.length?L:tg;
+ if(a.status&&!a.mult){const did=t=>(queue||[]).some(p=>p.k===a.k&&p.tgt===t.key),fresh=U.filter(t=>!hasSt(t,a.status)&&!did(t)),P=fresh.length?fresh:U;return best(P,t=>a.status==='defDown'?hp[t.key]:tgThreat(t)).key;}
+ if(a.group&&!a.pierce)return U[0].key;
+ // attack: most danger removed per hit; a kill with this very hit goes first
+ return best(U,t=>groupTargets(src,a,t).reduce((v,x)=>{const h=Math.max(1,hp[x.key]),d=tgDmg(src,a,x);return hp[x.key]<=0?v:v+tgThreat(x)/Math.max(1,Math.ceil(h/d-.05));},0)).key;}
+// what a move does, in one symbol: red = enemies, green = friends, blue = yourself; one figure or three
+const tgKind=a=>a.self?'me':a.ally?(a.group?'team':'friend'):(a.group&&!a.pierce?'foes':'foe');
+const tgMan=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><circle cx="0" cy="-5.2" r="3.7"/><path d="M-6.6 7.2C-6.6 1.6-3.8-.4 0-.4S6.6 1.6 6.6 7.2Z"/></g>`;
+const tgIcon=k=>k==='foes'||k==='team'?`<svg viewBox="0 0 34 20" aria-hidden="true">${tgMan(7,11.5,.86)}${tgMan(27,11.5,.86)}<g class="mid">${tgMan(17,11,1.06)}</g></svg>`:k==='two'?`<svg viewBox="0 0 30 20" aria-hidden="true">${tgMan(9,10.8,1.05)}${tgMan(22,11.6,.86)}</svg>`:`<svg viewBox="0 0 20 20" aria-hidden="true">${tgMan(10,10.8,1.12)}</svg>`;
+let tapMark=null;
+function showTarget(a,key,ms){if(!key)return;const u=G.units[G.me.key],m={valid:new Set(groupTargets(u,a,G.units[key]).map(x=>x.key)),hover:key,group:true};targeting=tapMark=m;if(ms)setTimeout(()=>{if(targeting===m)targeting=null;},ms);}
+function tapAct(a){const key=autoTarget(G.units[G.me.key],a,myQueue);if(!key)return;const n=myQueue.length;tryAct(a,key);if(myQueue.length>n)showTarget(a,key,650);else targeting=null;}
 function attachActDrag(b,a){
  let ghost=null,start=null,dragging=false;
- b.addEventListener('pointerdown',e=>{if(!G||!G.me)return;if(b.classList.contains('poor')){if(b.dataset.why)log(b.dataset.why);SFX.wrong&&SFX.wrong();return;}start=[e.clientX,e.clientY];dragging=false;b.setPointerCapture(e.pointerId);});
- b.addEventListener('pointermove',e=>{if(!start)return;if(!dragging&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>8){dragging=true;ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=`<img alt="" src="${IC(a.icon)}">`;document.body.appendChild(ghost);targeting={valid:validSet(a),hover:null,group:!!a.group};}
-  if(dragging){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const [x,y]=canvasPt(e.clientX,e.clientY);const k=unitAt(x,y);targeting.hover=k&&targeting.valid.has(k)?k:null;}});
- const end=e=>{if(!start)return;start=null;if(dragging){ghost.remove();const [x,y]=canvasPt(e.clientX,e.clientY);const k=unitAt(x,y);targeting=null;if(k)tryAct(a,k);}
-  else if(a.group||a.self){const vs=[...validSet(a)];if(vs.length)tryAct(a,a.self?G.me.key:vs[0]);}
-  else{document.querySelectorAll('.act').forEach(x=>x.classList.remove('armed'));if(armed===a){armed=null;targeting=null;}else{armed=a;b.classList.add('armed');targeting={valid:validSet(a),hover:null,group:false};log('Tap a target to use '+a.n);}}
-  dragging=false;};
+ const why=()=>{if(b.dataset.why)log(b.dataset.why);SFX.wrong&&SFX.wrong();};
+ b.addEventListener('pointerdown',e=>{if(!G||!G.me)return;if(b.classList.contains('poor')){why();return;}start=[e.clientX,e.clientY];dragging=false;b.setPointerCapture(e.pointerId);showTarget(a,autoTarget(G.units[G.me.key],a,myQueue));});
+ b.addEventListener('pointermove',e=>{if(!start)return;if(!dragging&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>14){dragging=true;ghost=document.createElement('div');ghost.className='ghost';ghost.innerHTML=`<img alt="" src="${IC(a.icon)}">`;document.body.appendChild(ghost);targeting={valid:validSet(a),hover:null,group:!!a.group&&!a.pierce};}
+  if(dragging){ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';const [x,y]=canvasPt(e.clientX,e.clientY);const k=unitAt(x,y);if(targeting)targeting.hover=k&&targeting.valid.has(k)?k:null;}});
+ const end=e=>{if(!start)return;start=null;if(!G||!G.me)return;if(dragging){ghost.remove();const [x,y]=canvasPt(e.clientX,e.clientY);const k=unitAt(x,y);targeting=null;if(k)tryAct(a,k);}else tapAct(a);dragging=false;};
  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{start=null;if(ghost)ghost.remove();targeting=null;dragging=false;});
+ b.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat){e.preventDefault();b.classList.contains('poor')?why():tapAct(a);}});
 }
-cv.addEventListener('pointermove',e=>{if(!armed||!targeting)return;const [x,y]=canvasPt(e.clientX,e.clientY);const k=unitAt(x,y);targeting.hover=k&&targeting.valid.has(k)?k:null;});
-cv.addEventListener('pointerdown',e=>{if(!armed)return;const [x,y]=canvasPt(e.clientX,e.clientY);const k=unitAt(x,y);if(k){tryAct(armed,k);}armed=null;targeting=null;document.querySelectorAll('.act').forEach(x=>x.classList.remove('armed'));});
 
 // ---------------- math
 let mode='mix',level='1',Q=null;
@@ -4088,7 +4131,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612252010';
+const MH_BUILD='202612252130';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -4466,6 +4509,50 @@ renderAcct();
  .pstage{grid-row:1/6;align-self:center;width:calc((100vh - 28px)/1.5);width:calc((100dvh - 28px)/1.5)}.packov>.pcls{grid-area:2/2;text-align:center}.packov>.phint{grid-area:3/2}.packov>.pbtns{grid-area:4/2;justify-content:center}}
 #petOv #petOvBody{flex:1;min-height:0;overflow-y:auto}
 </style><style id="lvcol">.gchip.L0{--cf:#E4E6EE;--cd:#8A90A8}.gchip.L1{--cf:#BFE89A;--cd:#58A932}.gchip.L2{--cf:#8FD0FF;--cd:#2E86D8}.gchip.L3{--cf:#D7A3FF;--cd:#8F49E0}.gchip.L4{--cf:#FFD56B;--cd:#E28B00}.gchip.L5{--cf:#FF8E7E;--cd:#D8392B}.gchip.L6{--cf:#FF7BD5;--cd:#C72E9E}.gchip.L7{--cf:#6FEFE0;--cd:#10998A}.gmini.L0{background:#E4E6EE;border-color:#8A90A8}.gmini.L1{background:#BFE89A;border-color:#58A932}.gmini.L2{background:#8FD0FF;border-color:#2E86D8}.gmini.L3{background:#D7A3FF;border-color:#8F49E0}.gmini.L4{background:#FFD56B;border-color:#E28B00}.gmini.L5{background:#FF8E7E;border-color:#D8392B}.gmini.L6{background:#FF7BD5;border-color:#C72E9E}.gmini.L7{background:#6FEFE0;border-color:#10998A}.pL0{--cf:#E4E6EE;--cd:#8A90A8}.pL1{--cf:#BFE89A;--cd:#58A932}.pL2{--cf:#8FD0FF;--cd:#2E86D8}.pL3{--cf:#D7A3FF;--cd:#8F49E0}.pL4{--cf:#FFD56B;--cd:#E28B00}.pL5{--cf:#FF8E7E;--cd:#D8392B}.pL6{--cf:#FF7BD5;--cd:#C72E9E}.pL7{--cf:#6FEFE0;--cd:#10998A}.gtlv.L0{--cf:#E4E6EE;--cd:#8A90A8}.gtlv.L1{--cf:#BFE89A;--cd:#58A932}.gtlv.L2{--cf:#8FD0FF;--cd:#2E86D8}.gtlv.L3{--cf:#D7A3FF;--cd:#8F49E0}.gtlv.L4{--cf:#FFD56B;--cd:#E28B00}.gtlv.L5{--cf:#FF8E7E;--cd:#D8392B}.gtlv.L6{--cf:#FF7BD5;--cd:#C72E9E}.gtlv.L7{--cf:#6FEFE0;--cd:#10998A}</style>
+<style id="tapCss">
+/* Ready keeps its full size when pressed (a global ".on" rule used to shrink it to a small grey square) */
+.ready{width:100%;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .08s,background .15s;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+.ready.on{width:100%;height:auto;border-radius:14px;flex:none;display:flex;background:#6E6787;color:#fff;font-weight:600}
+.ready.dn{transform:translateY(3px);box-shadow:none}
+.ready small{font-size:.78em;opacity:.85;font-weight:500;margin-left:4px}
+.qslot.on{color:var(--ink)}
+/* who a move is for: red = enemies, green = friends, blue = yourself; outline = one, solid = everyone */
+.act,.qslot{--kc:#D63B2F;--kb:#FFF1EF}
+.k-friend,.k-team{--kc:#1F9A55;--kb:#EAF9F0}.k-me{--kc:#2F6FE0;--kb:#EAF1FF}
+.act{border-color:var(--kc);background:var(--kb);touch-action:none}
+.act.u:not(.poor){background:linear-gradient(160deg,#FFF1C9,var(--kb));border-color:var(--kc)}
+.act.k-foes,.act.k-team{border-width:3px;box-shadow:inset 0 0 0 2px var(--kb),inset 0 0 0 4px color-mix(in srgb,var(--kc) 45%,transparent)}
+.act .tgi{position:absolute;top:-11px;left:-6px;height:22px;display:flex;align-items:center;padding:0 5px;border-radius:999px;background:#fff;border:2px solid var(--kc);color:var(--kc)}
+.act .tgi svg{height:15px;width:auto;display:block;fill:currentColor}
+.act.k-foes .tgi,.act.k-team .tgi{background:var(--kc);color:#fff;padding:0 7px}
+.act.k-foes .tgi .mid,.act.k-team .tgi .mid{stroke:var(--kc);stroke-width:1.6;paint-order:stroke}
+.act em.tg{color:var(--kc);font-weight:700}
+.act.poor{border-color:var(--line)!important}
+.act.poor .tgi{background:#9A93AE;border-color:#9A93AE;color:#fff}
+.act:active:not(.poor){transform:scale(.97)}
+.qslot.on{border-color:var(--kc);background:var(--kb)}
+.qslot.k-foes,.qslot.k-team{border-width:3px}
+@media(max-width:640px){.act .tgi{height:18px;top:-9px;left:-4px;padding:0 4px;border-width:1.5px}.act .tgi svg{height:12px}.act.k-foes .tgi,.act.k-team .tgi{padding:0 5px}}
+/* tablets: there is room for bigger cards */
+@media(min-width:900px) and (min-height:680px){
+ .acts:not(:has(.act:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-top:6px}
+ .acts:not(:has(.act:nth-child(4))) .act{padding:16px 6px 10px}
+ .acts:not(:has(.act:nth-child(4))) .act img{width:74px;height:74px}
+ .acts:not(:has(.act:nth-child(4))) .act small{font-size:.92rem}.acts:not(:has(.act:nth-child(4))) .act em{font-size:.76rem}
+ .acts{padding-top:6px}.act .tgi{height:29px;top:-15px;left:-8px;padding:0 7px}.act .tgi svg{height:20px}.acts{padding-top:10px}
+}
+@media(min-width:900px) and (min-height:760px){
+ .acts:has(.act:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}.acts:has(.act:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .acts:has(.act:nth-child(4)) .act{padding:12px 6px 8px}.acts:has(.act:nth-child(4)) .act img{width:62px;height:62px}.acts:has(.act:nth-child(4)) .act small{font-size:.88rem}.acts:has(.act:nth-child(4)) .act em{font-size:.74rem}
+}
+@media(min-width:900px) and (max-height:759px){.acts:has(.act:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.acts:has(.act:nth-child(5)) .act{padding:10px 2px 6px}.acts:has(.act:nth-child(5)) .act img{width:46px;height:46px}.acts:has(.act:nth-child(5)) .act small{font-size:.7rem}.acts:has(.act:nth-child(5)) .act em{font-size:.6rem}}
+/* small phones: everything up to Ready stays on one page */
+@media(max-width:640px) and (max-height:720px){.pact{padding:6px 8px;gap:4px}.act{padding:4px 2px 3px}.act img{width:30px;height:30px}.act small{font-size:.62rem;margin-top:0}.act em{font-size:.5rem;line-height:1.12}.qwrap{padding-top:2px;gap:4px}.queue{padding-top:8px}.qslot{height:40px}.qslot img{width:20px;height:20px}.ready{min-height:42px;padding:4px 8px}.acts:has(.act:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.acts:has(.act:nth-child(5)) .act small{font-size:.56rem}.acts:has(.act:nth-child(5)) .act em.tg{font-size:.46rem}.acts:has(.act:nth-child(5)) .act img{width:26px;height:26px}.pact .manabox{padding-block:2px}}
+/* phone held sideways */
+@media(orientation:landscape) and (max-height:520px){.pact{padding:6px 8px;gap:5px;overflow:hidden}.pact .me,.pact .acthint,.pact .qlabel{display:none}.pact .manabox{padding:3px 8px;min-height:0}.pact .manabox img{width:20px;height:20px}
+ .acts,.acts:has(.act:nth-child(5)){grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px;padding-top:7px}.act{padding:6px 2px 3px;border-radius:12px}.act img{width:30px;height:30px}.act small{font-size:.6rem;margin-top:0}.act em{font-size:.5rem;line-height:1.12}.act .cost{font-size:.62rem;top:-7px;padding:0 5px}.act .tgi{height:17px;top:-8px;left:-3px;padding:0 4px}.act .tgi svg{height:11px}
+ .qwrap{gap:4px;padding-top:3px}.queue{padding-top:7px;gap:6px}.qslot{height:38px;border-radius:9px}.qslot img{width:19px;height:19px}.qslot small{font-size:.5rem}.qslot i{width:17px;height:17px;font-size:.6rem;top:-7px;right:-6px}.ready{min-height:38px;padding:3px 8px;font-size:.98rem}.ready img{width:20px;height:20px}}
+</style>
 <!-- IQ TEST start -->
 <style id="iqCss">
 /* IQ Test: one page, no scrolling. Phone = stacked, wide screen = picture left, answers right */
