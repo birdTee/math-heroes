@@ -1046,9 +1046,12 @@ i.w.easy.on{background:#2E9A57;color:#fff}i.w.normal.on{background:#3A6FE0;color
 .enpill{display:inline-flex;align-items:center;gap:3px;background:rgba(0,0,0,.28);border-radius:999px;padding:3px 10px 3px 5px;color:#fff;font:700 .95rem Fredoka,sans-serif;white-space:nowrap}
 .enpill .enb{width:24px;height:24px;flex:none}
 .enpill small{opacity:.65;font-size:.72rem}
-.enpill em{font-style:normal;font-size:.68rem;font-weight:600;opacity:.8;margin-left:4px;font-variant-numeric:tabular-nums}
+.enpill em{font-style:normal;font-size:.68rem;font-weight:600;margin-left:4px;font-variant-numeric:tabular-nums}
 .enpill.chg .enb{animation:enblink 1.2s ease-in-out infinite}
 .enpill.low b{color:#ff8a7a}
+.enpill em{display:inline-flex;align-items:center;gap:4px}
+.enpill em .enup{font-style:normal;font:800 1.45em/1 Fredoka,sans-serif;color:#FFD43B;-webkit-text-stroke:.2em #1d1838;paint-order:stroke fill;letter-spacing:.02em;margin-right:.3em}
+.enpill em time{opacity:.85}
 @keyframes enblink{0%,100%{opacity:1;filter:drop-shadow(0 0 0 rgba(255,212,59,0))}50%{opacity:.35;filter:drop-shadow(0 0 6px rgba(255,212,59,.9))}}
 @media (prefers-reduced-motion:reduce){.enpill.chg .enb{animation:none}}
 .pbar .enpill{margin-left:auto}.pbar b+.enpill+.pbx,.pbar .enpill+.pbx{margin-left:6px}
@@ -1411,7 +1414,7 @@ body.arauto #gameScreen .timer,body.arauto #gameScreen.ph-math #phaseLbl,body.ar
 .msqpad button[data-v="0"]{background:#FFD45A}
 .mdg{display:flex;flex-direction:column;align-items:center;gap:2px}.msum.d0::before{content:"↘"}.msum.d1::before{content:"↙"}.msum.d0::before,.msum.d1::before{font-size:.7rem;margin-right:1px;opacity:.7}
 .msqs{width:34px;height:34px;border-radius:10px;background:#A55CFF;border:3px solid #1d1838;display:inline-flex;align-items:center;justify-content:center;font:800 1.2rem Fredoka,sans-serif;color:#fff}
-.pbars{margin:6px 0 4px}.pbar{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:12px}.pbl{width:60px;flex:none;color:#e6dccb;font-weight:600}.pbt{flex:1;height:11px;background:rgba(0,0,0,.09);border-radius:6px;overflow:hidden}.pbf{display:block;height:100%;border-radius:6px;transition:width .4s}.pbv{width:48px;text-align:right;font-weight:800;flex:none;font-variant-numeric:tabular-nums;color:#ffe3b0}.psec{margin:7px 0;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 11px}.psec-h{font-weight:800;font-size:13px;margin-bottom:4px;color:#4a3f36}.psec-s{font-weight:500;font-size:10.5px;color:#a89a8c}.psec-b{font-size:12.5px;color:#5a4f45;overflow-wrap:anywhere;line-height:1.35}.pskill{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-top:1px dashed rgba(0,0,0,.07)}.pskill:first-of-type{border-top:0}.pskill b{color:#4a3f36;flex:none}.pskill span{color:#8a7d70;text-align:right}
+.pbars{margin:6px 0 4px}.pbar{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:12px}.pbl{width:60px;flex:none;color:#e6dccb;font-weight:600}.pbt{flex:1;height:11px;background:rgba(0,0,0,.09);border-radius:6px;overflow:hidden}.pbf{display:block;height:100%;border-radius:6px;transition:width .4s}.pbv{width:48px;text-align:right;font-weight:800;flex:none;font-variant-numeric:tabular-nums;color:#ffe3b0}.psec{margin:7px 0;background:rgba(255,255,255,.94);border:1px solid rgba(0,0,0,.08);border-radius:12px;padding:8px 11px}.psec-h{font-weight:800;font-size:13px;margin-bottom:4px;color:#4a3f36}.psec-s{font-weight:500;font-size:10.5px;color:#a89a8c}.psec-b{font-size:12.5px;color:#5a4f45;overflow-wrap:anywhere;line-height:1.35}.pskill{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:3px 0;border-top:1px dashed rgba(0,0,0,.07)}.pskill:first-of-type{border-top:0}.pskill b{color:#4a3f36;flex:none}.pskill span{color:#8a7d70;text-align:right}
 .vspa{display:block;font-size:8px;line-height:1.1;color:rgba(255,255,255,.72);margin-top:1px;white-space:nowrap;font-weight:700}.vstags{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px}.vstag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.13);color:#fff;white-space:nowrap}
 .vsn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .vsc{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -1617,7 +1620,7 @@ for(const k in MONS){const im=new Image();im.onload=()=>{const c=document.create
 // ---------------- heroes
 const KNIGHT=w=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},
  {k:'guard',n:'Iron Guard',cost:2,self:1,status:'guard',turns:2,icon:'skl2'},
- {k:'bash',n:'Shield Bash',cost:2,mult:1.2,stun:.5,icon:'skl15'},
+ {k:'bash',n:'Shield Bash',cost:3,mult:1.3,stun:.25,icon:'skl15'},
  {k:'recover',n:'Recovery',cost:2,self:1,healPct:.15,icon:'skl8'}];
 const ASSASSIN=(w,u)=>[{k:'atk',n:'Attack',cost:1,mult:1.5,icon:w},
  {k:'crit',n:'Critical Strike',cost:2,mult:2,crit:.55,critMul:1.75,icon:'skl11'},
@@ -1654,6 +1657,9 @@ const H={
 };
 const STI={guard:'skl2',mshield:'skl3',defUp:'skl2',matkUp:'skl10',matkDown:'skl14',defDown:'skl12',stun:'ui13'};
 const NEG={matkDown:1,defDown:1,stun:1};
+// Stun lasts two turns: the rest of this turn and all of the next one. A new stun starts the count again.
+// Only your own team against monsters keeps a short protection, so monsters can't lock a player for the whole fight.
+function stunHit(x){x.st=x.st||{};if(x.hp<=0)return 0;const own=!G.pvp&&x.side!=='m';if(own&&(x.st.stun>0||x.st.simm>0))return 0;x.st.stun=2;if(own)x.st.simm=3;return 1;}
 const SLBL={guard:'GUARD UP',mshield:'MAGIC BARRIER',defUp:'DEF UP',matkUp:'M.ATK UP',matkDown:'M.ATK DOWN',defDown:'DEF DOWN',stun:'STUN!'};
 const hasSt=(u,k)=>!!(u&&u.st&&u.st[k]>0);
 H.leopard.acts[3].icon='xleopardu';
@@ -2294,8 +2300,8 @@ async function hostResolve(gid){
    if(it.heal){const tg=G.units[it.tgt].hp>0?G.units[it.tgt]:alive('m').sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(!tg)continue;const v=Math.round(statsOf(src).int*1.6*storyMonK());tg.hp=Math.min(tg.max,tg.hp+v);finish({gid,t:'mheal',src:src.key,tgt:tg.key,heal:v});await wait(850);continue;}
    let t2=G.units[it.tgt];if(!t2||t2.hp<=0){let pool=alive('h');if(!M[src.kind].shot){const fr=alive('h','f');if(fr.length)pool=fr;}if(!pool.length)break;t2=pool[Math.floor(Math.random()*pool.length)];}
    const ev={gid,t:'matk',src:src.key,tgt:t2.key};const inf={};const d=calc(statsOf(src),(M[src.kind].boss?2.1:1.8)*DIFF[G.diff].dmg*.36*1.25*storyMonK()*(1+.05*((G.waveTurn||1)-1)),statsOf(t2),inf);
-   if(d===null)ev.miss=1;else{ev.tag=inf.tag;let dd=d;if(Math.random()<DIFF[G.diff].crit-(statsOf(t2).critRes||0)){dd=Math.round(d*1.6);ev.crit=1;}t2.hp=Math.max(0,t2.hp-dd);ev.dmg=dd;{const ts=statsOf(t2),rf=(ts.refl||0)+(!M[src.kind].shot?(ts.reflM||0):0);if(rf&&src.hp>0)src.hp=Math.max(1,src.hp-Math.round(dd*rf));}if(t2.hp<=0)ev.ko=1;
-    else{const mm=M[src.kind],r=Math.random();t2.st=t2.st||{};if(mm.dt==='magic'&&r<.25){t2.st.defDown=3;ev.inflict='defDown';}else if(mm.dt!=='magic'&&!(t2.st.stun>0)&&!(t2.st.simm>0)&&r<((src.mini||mm.boss)?.12:.05)&&Math.random()>=(statsOf(t2).stunRes||0)){t2.st.stun=2;t2.st.simm=3;ev.inflict='stun';}}}
+   if(d===null)ev.miss=1;else{ev.tag=inf.tag;let dd=d;if(Math.random()<DIFF[G.diff].crit-(statsOf(t2).critRes||0)){dd=Math.round(d*1.6);ev.crit=1;}t2.hp=Math.max(0,t2.hp-dd);ev.dmg=dd;{const ts=statsOf(t2),rf=(ts.refl||0)+(!M[src.kind].shot?(ts.reflM||0):0);if(rf&&src.hp>0){const b0=src.hp;src.hp=Math.max(1,src.hp-Math.round(dd*rf));ev.refl=b0-src.hp;}}if(t2.hp<=0)ev.ko=1;
+    else{const mm=M[src.kind],r=Math.random();t2.st=t2.st||{};if(mm.dt==='magic'&&r<.25){t2.st.defDown=3;ev.inflict='defDown';}else if(mm.dt!=='magic'&&r<((src.mini||mm.boss)?.12:.05)&&Math.random()>=(statsOf(t2).stunRes||0)&&stunHit(t2))ev.inflict='stun';}}
    finish(ev);await wait(560);
   }
  }
@@ -2322,8 +2328,8 @@ function resolve(src,act,tgt){
   if(act.mult){const n=(act.hits?act.hits+(Math.random()<(act.extra||0)?1:0):1)+(!act.group&&Math.random()<(st.combo||0)?1:0);let tot=0,cr=0;
    for(let i=0;i<n&&x.hp>0;i++){const inf={};const d=calc(st,act.mult,statsOf(x),inf);if(d===null)continue;
     G.combo=(G.combo||0)+1;let dd=d*(G.pvp?PVP_DMG:(1+Math.min(.5,.08*(G.combo-1))));const cc=(act.sureCrit?1:(act.crit!=null?act.crit:.12+st.spd*.0015))+(st.critB||0)-(statsOf(x).critRes||0);
-    if(Math.random()<cc){const cm=(act.critMul||1.7)+(st.critD||0);dd*=statsOf(x).cls==='Knight'?1+(cm-1)*KNIGHT_CRIT:cm;cr=1;}dd=Math.round(dd*(1+(st.dmgB||0))*vk);x.hp=Math.max(0,x.hp-dd);tot+=dd;{const xs=statsOf(x),rf=(xs.refl||0)+(src.row==='f'?(xs.reflM||0):0);if(rf&&src.hp>0){src.hp=Math.max(1,src.hp-Math.round(dd*rf));h.refl=1;}}h.tag=h.tag||inf.tag;}
-   if(tot>0){if(st.ls&&src.hp>0){src.hp=Math.min(src.max,src.hp+Math.round(tot*st.ls));h.ls=1;}if(st.brk&&x.hp>0&&Math.random()<st.brk){x.st=x.st||{};x.st.defDown=3;}if(st.hcut&&x.hp>0&&Math.random()<st.hcut){x.st=x.st||{};x.st.noHeal=3;}if(st.zap&&x.hp>0&&Math.random()<st.zap){const zd=Math.max(1,Math.round(tot*.5*(1-Math.min(MRED_CAP,(statsOf(x).mRed||0)))));x.hp=Math.max(0,x.hp-zd);tot+=zd;h.zap=zd;}if(st.stunAll&&!ev._sa&&x.hp>0&&Math.random()<st.stunAll){ev._sa=1;Object.values(G.units).filter(u=>u.side===x.side&&u.hp>0&&u!==x&&Math.random()>=(statsOf(u).stunRes||0)).forEach(u=>{u.st=u.st||{};u.st.stun=2;ev._ex=(ev._ex||[]);ev._ex.push({tgt:u.key,stun:1});});if(Math.random()>=(statsOf(x).stunRes||0)){x.st=x.st||{};x.st.stun=2;h.stun=1;}}h.dmg=tot;h.crit=cr;h.n=n;if(x.hp<=0)h.ko=1;if(((act.stun||0)+(st.stunB||0))>0&&x.hp>0&&Math.random()<(act.stun||0)+(st.stunB||0)&&Math.random()>=(statsOf(x).stunRes||0)){x.st=x.st||{};x.st.stun=2;h.stun=1;}}else h.miss=1;}
+    if(Math.random()<cc){const cm=(act.critMul||1.7)+(st.critD||0);dd*=statsOf(x).cls==='Knight'?1+(cm-1)*KNIGHT_CRIT:cm;cr=1;}dd=Math.round(dd*(1+(st.dmgB||0))*vk);x.hp=Math.max(0,x.hp-dd);tot+=dd;{const xs=statsOf(x),rf=(xs.refl||0)+(src.row==='f'?(xs.reflM||0):0);if(rf&&src.hp>0){const b0=src.hp;src.hp=Math.max(1,src.hp-Math.round(dd*rf));h.refl=(h.refl||0)+b0-src.hp;}}h.tag=h.tag||inf.tag;}
+   if(tot>0){if(st.ls&&src.hp>0){src.hp=Math.min(src.max,src.hp+Math.round(tot*st.ls));h.ls=1;}if(st.brk&&x.hp>0&&Math.random()<st.brk){x.st=x.st||{};x.st.defDown=3;}if(st.hcut&&x.hp>0&&Math.random()<st.hcut){x.st=x.st||{};x.st.noHeal=3;}if(st.zap&&x.hp>0&&Math.random()<st.zap){const zd=Math.max(1,Math.round(tot*.5*(1-Math.min(MRED_CAP,(statsOf(x).mRed||0)))));x.hp=Math.max(0,x.hp-zd);tot+=zd;h.zap=zd;}if(st.stunAll&&!ev._sa&&x.hp>0&&Math.random()<st.stunAll){ev._sa=1;Object.values(G.units).filter(u=>u.side===x.side&&u.hp>0&&u!==x&&Math.random()>=(statsOf(u).stunRes||0)).forEach(u=>{if(!stunHit(u))return;ev._ex=(ev._ex||[]);ev._ex.push({tgt:u.key,stun:1});});if(Math.random()>=(statsOf(x).stunRes||0)&&stunHit(x))h.stun=1;}h.dmg=tot;h.crit=cr;h.n=n;if(x.hp<=0)h.ko=1;if(((act.stun||0)+(st.stunB||0))>0&&x.hp>0&&Math.random()<(act.stun||0)+(st.stunB||0)&&Math.random()>=(statsOf(x).stunRes||0)&&stunHit(x))h.stun=1;}else h.miss=1;}
   if(act.revive){x.hp=Math.round(x.max*act.revive);x.st={};h.heal=x.hp;h.revive=1;}
   if(act.heal||act.healPct){const v=Math.round((act.healPct?x.max*act.healPct:st.int*act.heal)*(1+(st.healB||0))*(hasSt(x,'noHeal')?.5:1));x.hp=Math.min(x.max,x.hp+v);h.heal=v;}
   if(act.cleanse){x.st=x.st||{};for(const k in NEG)delete x.st[k];h.cleanse=1;}
@@ -2381,6 +2387,7 @@ net.on('ev',m=>{
      if(h.st){setTimeout(()=>lbl(v,SLBL[h.st],NEG[h.st]?'#FF8A7A':'#9BE5FF'),h.dmg?260:60);if(sup&&sk&&!NEG[h.st])spawnFx(sk,[3],v.x,v.y-20,.4,1,.8);}
      if(h.stun)setTimeout(()=>lbl(v,'STUN!','#FFD43B'),300);if(h.zap)setTimeout(()=>lbl(v,'⚡ ZAP','#8FE3FF'),450);});
     if(big&&e.hits.length>1&&!RM){hitstop=.12;shake=Math.max(shake,12);}}
+   {const rf=(e.refl||0)+(e.hits||[]).reduce((a,h)=>a+(h.refl||0),0);if(rf>0)setTimeout(()=>{if(V[e.src]===src){float(src,'↩ -'+rf,'#FFB020');}},200);}
    if(e.inflict)setTimeout(()=>texts.push({x:tgt.x+tgt.ox,y:tgt.y-UH(tgt,192)*US,txt:SLBL[e.inflict],col:'#FF8A7A',big:false,t:0}),250);
    if(e.buffs){e.buffs.forEach(k=>{const v=V[k];if(v){float(v,'ATK/INT ↑','#FFE27A');if(sk)spawnFx(sk,[3],v.x,v.y-20,.4,1,.8);}});}
    if(e.dmg&&e.tag){const wk=e.tag==='weak';texts.push({x:tgt.x+tgt.ox,y:tgt.y-(tgt.side==='h'?150:mh(tgt)*.8+24),txt:wk?'WEAK POINT!':'RESIST',col:wk?'#FF9F1C':'#B9C3D6',big:false,t:0});}
@@ -2607,7 +2614,7 @@ function showOver(r){try{if(G&&G.units&&typeof V!=='undefined'){var _ms=(G.me&&G
  r==='win'?SFX.win():SFX.lose();if(r==='win'&&G&&G.me&&ACC&&!G.recorded){G.recorded=1;const st=G.stage,df=G.diff;recordWin(st,df).then(m=>{if(m){const p=$('overP');p.textContent=p.textContent+'  '+m;}});}$('over').hidden=false;$('loot').innerHTML=(r==='win'?['rew6','rew8','rew9']:['ui12']).map(k=>`<img alt="" src="${IC(k)}">`).join('');$('overT').textContent=r==='win'?'Victory!':'Defeated…';$('overP').textContent=r==='win'?`Your team cleared ${STAGES[G.stage].th} in ${G.turnNo||1} turns!`:(G.timeup?'Out of turns! Defeat all monsters within '+turnLimit()+' turns.':'The monsters were too strong. Try again!');}
 $('backBtn').onclick=()=>{if(G)clearTimeout(G.timer);resetBattleUI();G=null;solo=false;isHost=false;if(ACC&&ACC.rmHero&&!isLocked(ACC.rmHero))myHero=ACC.rmHero;$('gameScreen').hidden=true;$('lobbyScreen').hidden=false;pushPresence();renderLobby();};
 const PH={wait:'Get Ready',math:'🧮 Solve!',act:'⚔️ Plan Moves!',resolve:'🎬 Battle!'};
-function setEarly(on){planEarly=on;const gs=$('gameScreen');gs.classList.toggle('ph-math',!on&&phase==='math');gs.classList.toggle('ph-act',on||phase==='act');armed=null;targeting=null;buildActs();refreshMe();requestAnimationFrame(fit);}
+function setEarly(on){planEarly=on;const gs=$('gameScreen');gs.classList.toggle('ph-math',!on&&phase==='math');gs.classList.toggle('ph-act',on||phase==='act');$('phaseLbl').textContent=PH[on?'act':phase]||'';armed=null;targeting=null;buildActs();refreshMe();requestAnimationFrame(fit);}
 let contAct=false;
 function clearDrag(){document.querySelectorAll('.ghost').forEach(g=>g.remove());targeting=null;}
 addEventListener('pointerup',()=>setTimeout(()=>{if(!document.querySelector('.act:active'))document.querySelectorAll('.ghost').forEach(g=>g.remove());},50));addEventListener('pointercancel',()=>setTimeout(clearDrag,0));addEventListener('blur',clearDrag);
@@ -2681,7 +2688,7 @@ function actInfo(a,h){const P=Math.round,ph=h.dt==='phys',pw=ph?h.atk*(a.mult||0
  switch(a.k){
   case 'guard':return['Myself · Defense up','DEF +60% · 2 turns'];
   case 'recover':return['Myself · Recovery','+'+Math.round(a.healPct*100)+'% HP'];
-  case 'bash':return[ty+' · 1 enemy','Power '+P(pw)+' · 50% stun'];
+  case 'bash':return[ty+' · 1 enemy','Power '+P(pw)+' · '+Math.round((a.stun||0)*100)+'% stun'];
   case 'crit':return[ty+' · 1 enemy','Power '+P(pw)+' · 60% crit'];
   case 'double':return[ty+' · 1 enemy · 2–3 hits','Power '+P(pw)+' per hit'];
   case 'rain':return[ty+' · ALL enemies','Power '+P(pw)+' each'];
@@ -2777,7 +2784,7 @@ function attachActDrag(b,a){
 
 // ---------------- math
 let mode='mix',level='1',Q=null;
-const MODES=[],LV=[['1','⭐'],['2','⭐⭐'],['3','⭐⭐⭐'],['mix','Random']];
+const MODES=[],LV=[['1','⭐'],['2','⭐⭐'],['3','⭐⭐⭐']];
 function buildModes(){const box=$('modes');
  MODES.forEach(([k,n])=>{const b=document.createElement('button');b.className='chip';b.textContent=n;b.setAttribute('aria-pressed',k===mode);b.onclick=()=>{mode=k;box.querySelectorAll('.chip.m').forEach(x=>x.setAttribute('aria-pressed',x===b));newQ();};b.classList.add('m');box.appendChild(b);});
  box.insertAdjacentHTML('beforeend','<span class="lvlbl">Level</span>');
@@ -2840,8 +2847,8 @@ const PET_R={
 const RORD=['C','R','U','S'];
 const PET_LV=[1,1.45,2.0,2.7,3.6,4.8,6.3,8.2],PET_FARM_LV=[1,2,3.5,5.5,8,12,17,24],PET_MAXLV=7;
 const PACTS={
- bump:{k:'pbump',n:'Body Bump',mult:.85,stun:.15,icon:'skl15'},
- spike:{k:'pspike',n:'Spike Roll',mult:.9,stun:.2,icon:'skl15'},
+ bump:{k:'pbump',n:'Body Bump',mult:.85,stun:.05,icon:'skl15'},
+ spike:{k:'pspike',n:'Spike Roll',mult:.9,icon:'skl15'},
  shell:{k:'pshell',n:'Shell Slam',mult:.95,icon:'skl15'},
  shot:{k:'pshot',n:'Pet Shot',mult:1.25,icon:'ui1'},
  tongue:{k:'ptongue',n:'Tongue Zap',mult:1.25,icon:'ui1'},
@@ -3120,9 +3127,12 @@ async function dropPet(ids,t){const d=ACC;if(!d)return;const src=ids[ids.length-
  await mergePets(src,partner);}
 
 // pet info sheet
+// Hedgehog: part of the damage from close-range (front row) attackers bounces back
+const PTHORN={hedgehog:.35};
+const thornDesc=k=>PTHORN[k]?`<b>Spiky: reflects ${Math.round(PTHORN[k]*100)}% of close-range damage</b>`:'';
 const PAURA_UI={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};
 function auraShort(k){const a=PAURA_UI[k];if(!a)return '';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'DmgCut',acc:'Acc'};const v=a[0]==='mres'?('+'+a[1]):('+'+Math.round(a[1]*100));return T[a[0]]+v;}
-function teamTags(hero,pets,gs){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const ABT={petAtk:'🐾 Beastmaster',refl:'↩️ Reflect',reflM:'↩️ Reflect',ls:'🩸 Lifesteal',stunAll:'💫 Stun',stunB:'💫 Stun',pen:'🗡️ Pierce',healB:'💚 Heal',guardT:'🛡️ Guard',guardS:'🛡️ Guard',regen:'♻️ Regen',combo:'⚔️ Combo'};const ac={};(gs||[]).forEach(g=>{const sl=g[0],cc=g[3],ww=g[4];const D=sl==='weapon'?(WPN[cc]||{})[ww]:(GSET[sl]||{})[ww];if(D&&D.ab)for(const k in D.ab)if(ABT[k])ac[ABT[k]]=(ac[ABT[k]]||0)+1;});Object.keys(ac).sort((a,b)=>ac[b]-ac[a]).forEach(t=>{if(tags.length<3&&tags.indexOf(t)<0)tags.push(t);});const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<5&&tags.indexOf(AT[k])<0)tags.push(AT[k]);});return tags;}
+function teamTags(hero,pets,gs){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const ABT={petAtk:'🐾 Beastmaster',refl:'↩️ Reflect',reflM:'↩️ Reflect',ls:'🩸 Lifesteal',stunAll:'💫 Stun',stunB:'💫 Stun',pen:'🗡️ Pierce',healB:'💚 Heal',guardT:'🛡️ Guard',guardS:'🛡️ Guard',regen:'♻️ Regen',combo:'⚔️ Combo'};const ac={};(gs||[]).forEach(g=>{const sl=g[0],cc=g[3],ww=g[4];const D=sl==='weapon'?(WPN[cc]||{})[ww]:(GSET[sl]||{})[ww];if(D&&D.ab)for(const k in D.ab)if(ABT[k])ac[ABT[k]]=(ac[ABT[k]]||0)+1;});Object.keys(ac).sort((a,b)=>ac[b]-ac[a]).forEach(t=>{if(tags.length<3&&tags.indexOf(t)<0)tags.push(t);});if((pets||[]).some(p=>p&&PTHORN[p[0]])&&tags.length<4&&!tags.includes('↩️ Reflect'))tags.push('↩️ Reflect');const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<5&&tags.indexOf(AT[k])<0)tags.push(AT[k]);});return tags;}
 function auraDesc(k){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};const val=a[0]==='mres'?('+'+a[1]):(a[0]==='dmgRed'?('\u2212'+Math.round(a[1]*100)+'%'):('+'+Math.round(a[1]*100)+'%'));return '<b>'+T[a[0]]+' '+val+'</b>';}
 function pactDesc(a){const A=PACTS[a];const t=[];if(A.revive)t.push('Revive a fallen ally');if(A.heal)t.push('Heal'+(A.group?' all allies':' an ally'));if(A.status==='atkUp')t.push('give ATK Up'+(A.group?' (team)':''));if(A.status==='defUp')t.push('give DEF Up'+(A.group?' (team)':''));if(A.cleanse)t.push('clear bad effects');if(A.mult&&!A.heal&&!A.status&&!A.revive){t.push('Damage'+(A.group?' \u00b7 ALL enemies':''));}if(A.hits)t.push(A.hits+' hits');if(A.pierce)t.push('ignores armor');if(A.dive)t.push('hits any row');if(A.stun)t.push(Math.round(A.stun*100)+'% stun');return t.join(' \u00b7 ')||'Basic hit';}
 function petStatBars(s,lv,magic){const mx={hp:1,atk:1,def:1,mres:1,spd:1};for(const k in PETS){const q=petStats(k,lv);if(q.hp>mx.hp)mx.hp=q.hp;if(q.atk>mx.atk)mx.atk=q.atk;if(q.def>mx.def)mx.def=q.def;if(q.mres>mx.mres)mx.mres=q.mres;if(q.spd>mx.spd)mx.spd=q.spd;}
@@ -3132,7 +3142,7 @@ function petInfo(ids){const d=ACC;if(!d)return;const id=ids[ids.length-1];const 
  const partner=mergePartner(d,id),fm=inFarm(d,id),tm=inTeam(d,id),ts=(d.pteam||[]).includes(id),n=farmSlots(d),free=(d.farm.slots||[]).slice(0,n).findIndex(x=>!x||!petById(d,x));
  const ov=$('petOv');ov.hidden=false;
  $('petOvBody').innerHTML=`<div class="pinfo r${P.r}">${petImg(p.k,"pem big")}<div><h3>${P.n}</h3><p><span class="rtag r${P.r}">${R.n}</span> Lv${p.lv} <span class="stars">${lvStars(p.lv)}</span>${ids.length>1?` · you have ×${ids.length}`:''}</p>
-  <div class="pbars">${petStatBars(s,p.lv,P.dt==='magic')}</div><p class="pst">${PGRP[P.grp].i} <b>${PGRP[P.grp].n}</b> · ${petRow(p.k)==='f'?'Front row':'Back row'}${P.fly?' · 🩽 Flying':''}</p><div class="psec"><div class="psec-h">🌟 Passive</div><div class="psec-b">${auraDesc(p.k)}</div></div><div class="psec"><div class="psec-h">⚔️ Active</div>${P.acts.map(a=>`<div class="pskill"><b>${PACTS[a].n}</b><span>${pactDesc(a)}</span></div>`).join('')}</div><p class="pst">${UIMG('ui_barn')} Farm: <b>${petRate(p).toFixed(1)}</b> Tokens/hour${p.lv<PET_MAXLV?` (Lv${p.lv+1}: ${petRate({...p,lv:p.lv+1}).toFixed(1)}/h)`:''}</p></div></div>
+  <div class="pbars">${petStatBars(s,p.lv,P.dt==='magic')}</div><p class="pst">${PGRP[P.grp].i} <b>${PGRP[P.grp].n}</b> · ${petRow(p.k)==='f'?'Front row':'Back row'}${P.fly?' · 🩽 Flying':''}</p><div class="psec"><div class="psec-h">🌟 Passive</div><div class="psec-b">${thornDesc(p.k)?thornDesc(p.k)+'<br>':''}${auraDesc(p.k)}</div></div><div class="psec"><div class="psec-h">⚔️ Active</div>${P.acts.map(a=>`<div class="pskill"><b>${PACTS[a].n}</b><span>${pactDesc(a)}</span></div>`).join('')}</div><p class="pst">${UIMG('ui_barn')} Farm: <b>${petRate(p).toFixed(1)}</b> Tokens/hour${p.lv<PET_MAXLV?` (Lv${p.lv+1}: ${petRate({...p,lv:p.lv+1}).toFixed(1)}/h)`:''}</p></div></div>
   <div class="pkbtns">
    ${p.lv<PET_MAXLV?`<button type="button" class="sob${partner?' go':''}" id="piMerge"${partner?'':' disabled'}>✨ Merge → Lv${p.lv+1}${partner?'':` (need 2× Lv${p.lv})`}</button>`:'<span class="hint">Max level!</span>'}
    ${fm?`<button type="button" class="sob" id="piFarm">Remove from farm</button>`:(tm?`<button type="button" class="sob" id="piFarm" disabled>${UIMG('ui_barn')} In your team – can't farm</button>`:`<button type="button" class="sob" id="piFarm"${n&&free>=0?'':' disabled'}>${UIMG('ui_barn')} ${free>=0?'Put in farm':'Farm is full'}</button>`)}
@@ -3159,7 +3169,7 @@ function pkDetailHtml(p,farmM){const P=PETS[p.k],R=PET_R[P.r],st=petStats(p.k,p.
  return `<div class="pkdh">${petChip(p)}<div><b>${P.n}</b><span><em class="rtag r${P.r}">${R.n}</em> ${g.i} ${g.n} · ${petRow(p.k)==='f'?'Front row':'Back row'}</span></div></div>
  <div class="pkdb">${farmM?`<p class="pkl"><span>Farm</span><b>${petRate(p).toFixed(1)} Tokens/hour</b></p>`:`<p class="pkrole">${g.d}</p>`}
  <div class="pkst">${bar('HP','hp','#5BD16A')}${bar(mg?'Magic':'ATK','atk','#F0833F')}${bar('DEF','def','#5AA9FF')}${bar('M.DEF','mres','#8F7BFF')}${bar('Speed','spd','#B98CFF')}</div>
- <p class="pkl"><span>Team bonus</span>${auraDesc(p.k)}</p>
+ ${thornDesc(p.k)?`<p class="pkl"><span>Passive</span>${thornDesc(p.k)}</p>`:''}<p class="pkl"><span>Team bonus</span>${auraDesc(p.k)}</p>
  ${P.acts.map(a=>`<p class="pkl"><span>${PACTS[a].n}</span><b>${pactDesc(a)}</b></p>`).join('')}</div>
  <button type="button" class="sob go" id="pkGo">${farmM?'Put in farm':'Add to team'}</button>`;}
 
@@ -3224,13 +3234,13 @@ const AB_N={mres:['Magic armor',''],dmgB:['Damage','%'],stunB:['Stun chance','%'
 // weapons: power for the hero who holds it (Support weapons also help the team)
 const WPN={Knight:{
   sword:{ix:0,n:'Knight Sword',i:'🗡️',st:{pow:18},ab:{dmgB:[.10,.15,.20,.30]},d:'Heavy slashes – more physical damage.'},
-  hammer:{ix:1,n:'War Hammer',i:'🔨',st:{pow:15},ab:{stunAll:[.06,.08,.10,.14]},d:'A huge ground slam – may stun the WHOLE enemy team.'},
+  hammer:{ix:1,n:'War Hammer',i:'🔨',st:{pow:12},ab:{stunAll:[.01,.02,.04,.06]},d:'A huge ground slam – may stun the WHOLE enemy team.'},
   axe:{ix:2,n:'Battle Axe',i:'🪓',st:{pow:16},ab:{brk:[.15,.20,.25,.35]},d:'Chops through armor – may lower the enemy’s DEF.'},
   shield:{ix:48,n:'Thorn Shield',i:'🛡️',st:{pow:8,hp:60,def:14},ab:{reflM:[.15,.20,.26,.35]},d:'A spiky shield – more DEF, and enemies who hit you up close get hurt back.'}},
  Assassin:{
   dagger:{ix:3,n:'Shadow Dagger',i:'🔪',st:{pow:15,spd:3},ab:{critB:[.10,.14,.18,.25],critD:[.20,.30,.40,.55]},d:'Sneaky stabs that crit often.'},
   scythe:{ix:4,n:'Twin Scythes',i:'🌙',st:{pow:15},ab:{ls:[.10,.14,.18,.25]},d:'Each hit heals you a little.'},
-  claws:{ix:5,n:'Ninja Shuriken',i:'✴️',st:{pow:13,spd:4},ab:{stunB:[.12,.16,.20,.28]},d:'A spinning star – may stun the enemy.'},
+  claws:{ix:5,n:'Ninja Shuriken',i:'✴️',st:{pow:10,spd:4},ab:{stunB:[.06,.08,.12,.16]},d:'A spinning star – may stun the enemy.'},
   stinger:{ix:6,n:'Scorpion Stinger',i:'🦂',st:{pow:15},ab:{pen:[.18,.24,.32,.45]},d:'Stabs through thick armor – great against tanky Knights.'}},
  Archer:{
   longbow:{ix:7,n:'Longbow',i:'🏹',st:{pow:19},ab:{dmgB:[.06,.08,.11,.15],critD:[.20,.28,.36,.48]},d:'Power shots – the hardest-hitting bow.'},
@@ -3239,7 +3249,7 @@ const WPN={Knight:{
   beast:{ix:54,n:'Beast Bow',i:'🐾',st:{pow:12,hp:40},ab:{petAtk:[.15,.20,.27,.38]},d:'Pet buff – all pets on your team hit harder.'}},
  Mage:{
   fire:{ix:10,n:'Fire Staff',i:'🔥',st:{mag:9},ab:{dmgB:[.12,.17,.22,.32]},d:'Blazing spells – more magic damage.'},
-  ice:{ix:11,n:'Ice Staff',i:'❄️',st:{mag:7},ab:{stunB:[.10,.14,.18,.25]},d:'Freezing spells can stun enemies.'},
+  ice:{ix:11,n:'Ice Staff',i:'❄️',st:{mag:5},ab:{stunB:[.06,.08,.12,.16]},d:'Freezing spells can stun enemies.'},
   dark:{ix:12,n:'Dark Orb',i:'🔮',st:{mag:8},ab:{ls:[.08,.11,.14,.20]},d:'Drains life from enemies with every spell.'}},
  Support:{
   wand:{ix:13,n:'Healing Wand',i:'🌸',st:{mag:12,hp:40},ab:{healB:[.15,.22,.30,.45]},d:'Makes every heal on your team stronger.'},
@@ -3332,7 +3342,7 @@ const statTxt=st=>{const a=Object.entries(st).filter(([k,v])=>v&&STAT_N[k]).map(
 function teamAura(side){if(typeof G==='undefined'||!G||!G.units)return {};if(!G._aura||G._aura.t!==G.turn)G._aura={t:G.turn};if(G._aura[side])return G._aura[side];const A={atk:0,crit:0,mres:0,dodge:0,dmgRed:0,acc:0};Object.values(G.units).forEach(u=>{if(u.side!==side||u.hp<=0)return;const p=(u.kind||'').split('_');if(p[0]!=='pet')return;const pa=PAURA[p[1]];if(!pa)return;const lv=+p[2]||0;A[pa[0]]+=pa[1]*(.5+.1*Math.min(7,lv));});G._aura[side]=A;return A;}
 window.teamAura=teamAura;window.PAURA=PAURA;
 statsOf=function(u){const s=_st2(u);if(u.side!=='m'&&H[u.kind]){
- if(H[u.kind].pet){if(s.dt==='magic')s.int=Math.round(s.int*1.5);else s.atk=Math.round(s.atk*1.5);}
+ if(H[u.kind].pet){if(s.dt==='magic')s.int=Math.round(s.int*1.5);else s.atk=Math.round(s.atk*1.5);const th=PTHORN[H[u.kind].pet];if(th)s.reflM=(s.reflM||0)+th;}
  else if(CLB[s.cls]){const m=CLB[s.cls];if(s.dt==='magic')s.int=Math.round(s.int*m);else s.atk=Math.round(s.atk*m);}
  if(G&&G.units&&Object.values(G.units).indexOf(u)>=0){const A=teamAura(u.side);
   if(A.atk){s.atk=Math.round(s.atk*(1+A.atk));s.int=Math.round(s.int*(1+A.atk));}
@@ -3810,7 +3820,7 @@ async function enUse(n){if(!ACC)return false;const ok=await saveAcc(d=>{const e=
  if(!ok)toast(`Not enough energy – you need ${n} ⚡. Full in ${enClock(enNext(n))}. Take a short break!`);else{try{SFX.tap&&SFX.tap();}catch(e){}}enPaint();return !!ok;}
 const enPill=()=>`<span class="enpill" role="status" aria-label="Energy">${EN_BOLT}<b>0</b><small>/${EN_MAX}</small><em></em></span>`;
 const enTag=n=>`<span class="entag">${EN_BOLT}${n}</span>`;
-function enPaint(){const n=enNow();document.querySelectorAll('.enpill').forEach(p=>{p.querySelector('b').textContent=n.v;p.querySelector('em').textContent=n.v>=EN_MAX?'Full':'+1 '+enClock(n.ms);p.classList.toggle('chg',n.v<EN_MAX);p.classList.toggle('low',n.v<5);});}
+function enPaint(){const n=enNow();document.querySelectorAll('.enpill').forEach(p=>{p.querySelector('b').textContent=n.v;{const em=p.querySelector('em');if(n.v>=EN_MAX)em.textContent='Full';else{let t=em.querySelector('time');if(!t){em.innerHTML='<i class="enup">+1</i> <time></time>';t=em.querySelector('time');}t.textContent=enClock(n.ms);}}p.classList.toggle('chg',n.v<EN_MAX);p.classList.toggle('low',n.v<5);});}
 setInterval(()=>{if(ACC)enPaint();},1000);
 // pills: home header + panel bars
 {const _ra=renderAcct;renderAcct=function(){const r=_ra.apply(this,arguments);try{const s=document.querySelector('#acctStats .stchips');if(s&&ACC&&!s.querySelector('.enpill')){s.insertAdjacentHTML('beforeend',`<span class="stc enstc enpill">${EN_BOLT}<span><b>0</b><small>/${EN_MAX}</small><em></em></span></span>`);}enPaint();}catch(e){}return r;};}
@@ -3977,7 +3987,8 @@ const gDefP=()=>PRG_DEF[PR.game];
 const prTierOf=(D,L)=>D.tiers.findIndex(([a,b])=>L>=a&&L<=b);
 const prTC=(D,i)=>TC[D.tiers.length<5?i*2:i];
 const prMaxOf=D=>(ACC&&ACC[D.key])||0;
-const prCost=(D,L)=>L<=prMaxOf(D)?1:D.cost[prTierOf(D,L)];
+// energy to start a level: every Practice game costs 1 more than its base (rewards still use the base cost)
+const PR_EN_UP=1,prCost=(D,L)=>(L<=prMaxOf(D)?1:D.cost[prTierOf(D,L)])+PR_EN_UP;
 function prReward(D,L){const R=D.rw[prTierOf(D,L)],b=L%10===0?1:0;return {n:[R.n[0]+b,R.n[1]+b],lv:R.lv};}
 function prEl(){let o=$('pracOv');if(o)return o;o=document.createElement('div');o.className='mhpanel';o.id='pracOv';o.hidden=true;
  o.innerHTML=`<div class="pnl"><div class="pbar"><button class="pback" id="prX" type="button" aria-label="Back">‹</button><b id="prT">Practice Area</b>${enPill()}<span class="pbx" id="prBx"></span></div><div class="prbody" id="prBody"></div></div>`;
@@ -4131,7 +4142,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612252130';
+const MH_BUILD='202612261000';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -4552,6 +4563,89 @@ renderAcct();
 @media(orientation:landscape) and (max-height:520px){.pact{padding:6px 8px;gap:5px;overflow:hidden}.pact .me,.pact .acthint,.pact .qlabel{display:none}.pact .manabox{padding:3px 8px;min-height:0}.pact .manabox img{width:20px;height:20px}
  .acts,.acts:has(.act:nth-child(5)){grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px;padding-top:7px}.act{padding:6px 2px 3px;border-radius:12px}.act img{width:30px;height:30px}.act small{font-size:.6rem;margin-top:0}.act em{font-size:.5rem;line-height:1.12}.act .cost{font-size:.62rem;top:-7px;padding:0 5px}.act .tgi{height:17px;top:-8px;left:-3px;padding:0 4px}.act .tgi svg{height:11px}
  .qwrap{gap:4px;padding-top:3px}.queue{padding-top:7px;gap:6px}.qslot{height:38px;border-radius:9px}.qslot img{width:19px;height:19px}.qslot small{font-size:.5rem}.qslot i{width:17px;height:17px;font-size:.6rem;top:-7px;right:-6px}.ready{min-height:38px;padding:3px 8px;font-size:.98rem}.ready img{width:20px;height:20px}}
+</style>
+<style id="battleCss">
+/* ===== Battle screen spacing ===== */
+/* the answer line under the numbers is only for screen readers now (the card, the mana bar and the sound show the result) */
+#fb{position:absolute;width:1px;height:1px;min-height:0;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.manabox.pulse{animation:mglow .6s}
+@keyframes mglow{30%{box-shadow:0 0 0 4px rgba(58,111,224,.35);background:#E3ECFF}}
+/* the time sits in the part of the bar that is running */
+.timer #timerTxt{color:#fff;text-shadow:none;-webkit-text-stroke:3px #2B2340;paint-order:stroke fill;font-size:.86rem;white-space:nowrap;letter-spacing:.03em;word-spacing:.12em}
+.tseg.m.live~#timerTxt{right:calc(84px + (100% - 84px)*.43)}
+.tseg.a.live~#timerTxt{left:calc((100% - 84px)*.57)}
+/* three level buttons share the row */
+.modes{flex-wrap:nowrap;gap:10px}
+.modes .chip.l{flex:1 1 0;justify-content:center;text-align:center;min-height:40px}
+.qcard{justify-content:space-evenly}.qlv{margin:0 0 2px}.tile{min-width:0}
+/* plan: move cards, five slots and Ready fill the panel, Ready stays at the bottom */
+.pact{gap:16px;padding:14px;overflow:hidden}
+.pact .acts{flex:0 0 auto;padding-top:6px}
+.pact .qwrap{flex:1 1 0;min-height:0;margin-top:0;padding-top:12px;gap:14px}
+.pact .queue{flex:1 1 0;min-height:0;max-height:132px;margin:auto 0;grid-auto-rows:minmax(0,1fr);gap:10px;padding:8px 0 0}
+.pact .qslot{height:auto;min-height:0;gap:3px;border-radius:14px;padding:11px 2px 4px}
+.pact .qslot img{width:auto;height:min(46px,64%);aspect-ratio:1}
+.pact .qslot i{right:-6px}
+.game.ph-resolve #timerTxt{display:none}
+.pact .qslot small{font-size:.74rem;font-weight:700;line-height:1.15}
+.pact .qslot b{font-size:.84rem;top:3px;left:7px}
+.pact .ready{flex:0 0 auto}
+@media(max-width:700px){
+ /* row 1: title + sound. Row 2, full width: "Get Ready" / "Battle!" or the time bar, always the same height so nothing jumps */
+ .hud{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:7px 12px 9px}
+ .hud .turn{order:1;gap:7px;min-width:0}.hud .hudSnd{order:2;margin:0}.hud .phase,.hud .timer{order:3;grid-column:1/-1;margin:0;height:28px;min-height:0;box-sizing:border-box}
+ #phaseLbl{width:100%;min-height:0;font-size:1rem;line-height:1;padding:0 14px}
+ .game.ph-wait .timer,.game.ph-resolve .timer{display:none}
+ body #gameScreen.ph-math #phaseLbl,body #gameScreen.ph-act #phaseLbl{display:none!important}
+ body.arauto #gameScreen.ph-math #phaseLbl,body.arauto #gameScreen.ph-act #phaseLbl{display:flex!important;visibility:hidden!important}
+ .modes{padding:0 2px}
+ .qcard{padding:12px;gap:8px}.qlv{font-size:.92rem}
+ .pact{gap:12px;padding:10px 12px 12px}
+ .pact .manabox{padding:2px 10px}
+ .pact .acts{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:4px}
+ .pact .acts:not(:has(.act:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pact .acts:has(.act:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+ .pact .act{padding:9px 3px 5px}
+ .pact .acts:not(:has(.act:nth-child(4))) .act img{width:36px;height:36px}
+ .pact .acts:not(:has(.act:nth-child(4))) .act small{font-size:.78rem}
+ .pact .acts:not(:has(.act:nth-child(4))) .act em{font-size:.6rem;line-height:1.15}
+ .pact .qwrap{gap:12px;padding-top:0;border-top:0}
+ .pact .queue{gap:8px;max-height:112px}
+ .pact .qslot small{font-size:.62rem}
+ .pact .ready{min-height:54px;font-size:1.15rem}.pact .ready img{width:26px;height:26px}
+}
+/* taller phones: five moves get two roomy rows */
+@media(max-width:700px) and (min-height:800px){
+ .pact{gap:16px;padding:14px}.pact .act{padding:12px 4px 8px}.pact .acts:not(:has(.act:nth-child(4))) .act img{width:54px;height:54px}
+ .pact .queue{max-height:124px}.tile{max-height:76px}
+ .pact .acts:has(.act:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 12px}
+ .pact .acts:has(.act:nth-child(5)) .act{padding:8px 4px 6px}
+}
+/* five moves in one row: the symbol on the card already says who it hits, so the first line can go */
+@media(max-width:700px) and (max-height:799px){.pact .acts:has(.act:nth-child(5)) .act em.tg{display:none}.pact .acts:has(.act:nth-child(5)) .act em{font-size:.58rem;line-height:1.15}.pact .acts:has(.act:nth-child(5)) .act small{font-size:.64rem;line-height:1.1}.pact .acts:has(.act:nth-child(5)) .act img{width:32px;height:32px}}
+/* tablet held upright */
+@media(min-width:701px) and (max-width:899px){.pact .acts{grid-template-columns:repeat(4,minmax(0,1fr))}.pact .acts:not(:has(.act:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}.pact .acts:has(.act:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* tablets: the hero name row gives its room to the five slots */
+@media(min-width:701px) and (max-height:860px){.pact .me{display:none}}
+/* pet page: the stat rows picked up the padding of the page header (same class name); fits one phone screen now */
+.pbars .pbar{position:static;padding:0;margin:5px 0;background:none;gap:7px}
+@media(max-width:700px) and (max-height:799px){.pinfo{gap:8px}.pinfo .pimg.pem.big{width:84px}.pinfo .psec{margin:5px 0;padding:6px 9px}.pinfo p{margin:3px 0}#petOvBody .pkbtns{gap:6px}#petOvBody .pkbtns .sob{min-height:0;padding-block:8px;font-size:.92rem}}
+@media(max-width:700px) and (max-height:660px){.pbars .pbar{margin:2px 0}.pinfo .psec-b,.pinfo .pskill{font-size:11.5px;line-height:1.25}.pinfo .psec-h{margin-bottom:1px}.pinfo .pst{font-size:.76rem}}
+/* small phones */
+@media(max-width:700px) and (max-height:660px){
+ .hud{padding:4px 10px 7px;row-gap:5px}.hud .phase,.hud .timer{height:24px}#phaseLbl{font-size:.92rem}
+ .modes .chip.l{min-height:32px}.qcard{padding:8px;gap:5px}
+ .pact{padding:9px;gap:9px}.pact .act{padding:9px 2px 4px}.pact .acts:not(:has(.act:nth-child(4))) .act img{width:32px;height:32px}
+ .pact .acts:not(:has(.act:nth-child(4))) .act small{font-size:.7rem}.pact .acts:not(:has(.act:nth-child(4))) .act em{font-size:.56rem}
+ .pact .qwrap{gap:8px;padding-top:4px}.pact .qslot{gap:1px}.pact .qslot small{font-size:.54rem}.pact .ready{min-height:44px;font-size:1.05rem}
+}
+@media(max-width:700px) and (max-height:600px){.qcard{padding:6px 8px 8px;gap:3px}.q{font-size:1.8rem}.tile{max-height:42px;font-size:1.25rem;border-radius:12px}.qcard .manabox{padding:1px 8px}.modes .chip.l{min-height:28px}.pact{gap:7px}.pact .manabox{padding:0 8px}.pact .ready{min-height:40px}.pact .act img,.pact .acts:has(.act:nth-child(5)) .act img{width:24px;height:24px}.pact .acts:has(.act:nth-child(5)) .act small{font-size:.58rem}.pact .acts:has(.act:nth-child(5)) .act em,.pact .act em.tg{display:none}}
+/* phone held sideways */
+@media(orientation:landscape) and (max-height:520px){
+ .tile{aspect-ratio:auto;height:36px;max-height:36px;font-size:1.2rem;border-radius:12px}.tiles{gap:6px}.q{font-size:1.8rem}.qcard .manabox{padding:2px 8px}.pact .acts:has(.act:nth-child(5)) .act em.tg{display:none}
+ .modes .chip.l{min-height:28px;padding:1px 6px}.qcard{padding:6px 10px;gap:4px}
+ .pact{padding:7px 10px;gap:8px}.pact .qwrap{gap:7px;padding-top:4px}.pact .queue{gap:8px}.pact .qslot{gap:1px;border-radius:10px}.pact .qslot small{font-size:.54rem}.pact .qslot b{font-size:.62rem;top:1px;left:4px}
+}
 </style>
 <!-- IQ TEST start -->
 <style id="iqCss">
