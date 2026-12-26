@@ -1716,6 +1716,8 @@ const SFX=(()=>{let ctx=null,master=null,on=(()=>{try{return localStorage.getIte
   wave:()=>seq([523,659,784,1047,1319],'triangle',.16,.07),
   win:()=>seq([523,659,784,1047,784,1047,1319],'triangle',.2,.12),
   lose:()=>seq([392,370,349,262],'triangle',.18,.22)};})();
+// a sound problem on the device must never stop a button from working
+for(const k in SFX){const d=Object.getOwnPropertyDescriptor(SFX,k);if(d&&typeof d.value==='function'){const f=d.value;SFX[k]=(...x)=>{try{return f(...x);}catch(e){}};}}
 function sfxFor(e,src){
  if(e.t==='matk'){if(e.miss)SFX.miss();else if(e.crit)SFX.crit();else if(src&&src.side==='m'&&M[src.kind].dt==='magic')SFX.magic();else SFX.mhit();
   if(e.inflict)setTimeout(()=>e.inflict==='stun'?SFX.stun():SFX.debuff(),220);if(e.ko)setTimeout(SFX.ko,200);return;}
@@ -2242,7 +2244,7 @@ function hostTurnStart(gid){
  net.emit('ev',{gid,t:'phase',ph:'math',turn:G.turn,wt:G.pvp?1:G.waveTurn,ms:mathMs(),intents:G.intents,hp:hpMap()});
  clearTimeout(G.timer);G.timer=setTimeout(()=>hostActPhase(gid),mathMs()+250);
 }
-function planBots(gid){G.roster.filter(r=>r.bot).forEach(r=>{const src=Object.values(G.units).find(u=>u.peer===r.peer);if(!src||src.hp<=0||G.ready[src.key])return;const q=botPlan(src);G.plans[src.key]=q;G.ready[src.key]=1;planEv(gid,src,q,1);});}
+function planBots(gid){G.roster.filter(r=>r.bot).forEach(r=>{const src=Object.values(G.units).find(u=>u.peer===r.peer);if(!src||src.hp<=0||G.ready[src.key])return;let q=[];try{q=botPlan(src)||[];}catch(e){}G.plans[src.key]=q;G.ready[src.key]=1;planEv(gid,src,q,1);});}
 function hostActPhase(gid){
  if(!hostOk(gid)||G.phase!=='math')return;G.phase='act';G.plans=G.plans||{};G.ready=G.ready||{};
  net.emit('ev',{gid,t:'phase',ph:'act',turn:G.turn,ms:ACT_MS});
@@ -2266,7 +2268,7 @@ function botPlan(src){
 function checkAllPlanned(gid){
  if(!hostOk(gid)||(G.phase!=='act'&&G.phase!=='math'))return;
  const hum=Object.values(G.units).filter(u=>u.side!=='m'&&u.hp>0&&!(G.roster.find(r=>r.peer===u.peer)||{}).bot);
- if(hum.length&&hum.every(u=>G.ready[u.key])){if(G.phase==='math'){planBots(gid);G.phase='act';}const need=Object.values(G.units).filter(u=>u.side!=='m'&&u.hp>0);if(need.every(u=>G.ready[u.key])){clearTimeout(G.timer);G.timer=setTimeout(()=>hostResolve(gid),800);}}
+ if(hum.length&&hum.every(u=>G.ready[u.key])){planBots(gid);G.phase='act';clearTimeout(G.timer);G.timer=setTimeout(()=>hostResolve(gid),800);}
 }
 net.on('act',m=>{
  if(!isHost||!G||G.over||(G.phase!=='act'&&G.phase!=='math'))return;const a=m.data;if(!a||a.gid!==G.gid||!Array.isArray(a.queue))return;
@@ -2614,13 +2616,13 @@ function showOver(r){try{if(G&&G.units&&typeof V!=='undefined'){var _ms=(G.me&&G
  r==='win'?SFX.win():SFX.lose();if(r==='win'&&G&&G.me&&ACC&&!G.recorded){G.recorded=1;const st=G.stage,df=G.diff;recordWin(st,df).then(m=>{if(m){const p=$('overP');p.textContent=p.textContent+'  '+m;}});}$('over').hidden=false;$('loot').innerHTML=(r==='win'?['rew6','rew8','rew9']:['ui12']).map(k=>`<img alt="" src="${IC(k)}">`).join('');$('overT').textContent=r==='win'?'Victory!':'Defeated…';$('overP').textContent=r==='win'?`Your team cleared ${STAGES[G.stage].th} in ${G.turnNo||1} turns!`:(G.timeup?'Out of turns! Defeat all monsters within '+turnLimit()+' turns.':'The monsters were too strong. Try again!');}
 $('backBtn').onclick=()=>{if(G)clearTimeout(G.timer);resetBattleUI();G=null;solo=false;isHost=false;if(ACC&&ACC.rmHero&&!isLocked(ACC.rmHero))myHero=ACC.rmHero;$('gameScreen').hidden=true;$('lobbyScreen').hidden=false;pushPresence();renderLobby();};
 const PH={wait:'Get Ready',math:'🧮 Solve!',act:'⚔️ Plan Moves!',resolve:'🎬 Battle!'};
-function setEarly(on){planEarly=on;const gs=$('gameScreen');gs.classList.toggle('ph-math',!on&&phase==='math');gs.classList.toggle('ph-act',on||phase==='act');$('phaseLbl').textContent=PH[on?'act':phase]||'';armed=null;targeting=null;buildActs();refreshMe();requestAnimationFrame(fit);}
-let contAct=false;
+function setEarly(on){if(on&&!planEarly)planAt=performance.now();planEarly=on;const gs=$('gameScreen');gs.classList.toggle('ph-math',!on&&phase==='math');gs.classList.toggle('ph-act',on||phase==='act');$('phaseLbl').textContent=PH[on?'act':phase]||'';armed=null;targeting=null;buildActs();refreshMe();requestAnimationFrame(fit);}
+let contAct=false,planAt=-1e9; // planAt: when the plan panel opened, so a fast answer tap does not press Ready
 function clearDrag(){document.querySelectorAll('.ghost').forEach(g=>g.remove());targeting=null;}
 addEventListener('pointerup',()=>setTimeout(()=>{if(!document.querySelector('.act:active'))document.querySelectorAll('.ghost').forEach(g=>g.remove());},50));addEventListener('pointercancel',()=>setTimeout(clearDrag,0));addEventListener('blur',clearDrag);
 function setPhaseUI(ph,ms){
  clearDrag();
- contAct=(ph==='act'&&planEarly);planEarly=false;phase=ph;phaseMs=ms||1;phaseEnd=performance.now()+(ms||0);
+ contAct=(ph==='act'&&planEarly);if(ph==='act'&&!contAct)planAt=performance.now();planEarly=false;phase=ph;phaseMs=ms||1;phaseEnd=performance.now()+(ms||0);
  const gs=$('gameScreen');gs.classList.remove('ph-wait','ph-math','ph-act','ph-resolve');gs.classList.add('ph-'+ph);$('phaseLbl').textContent=PH[ph];
  armed=null;targeting=null;
  if(ph==='math'){myQueue=[];myReady=false;TL=null;tlIdx=-1;renderTL();newQ();streak=0;$('fb').className='feedback';$('fb').innerHTML=`More stars = more mana ⚡`;for(const k in V){V[k].plan=null;V[k].ready=0;}}
@@ -2675,15 +2677,17 @@ function renderQueue(){setTimeout(()=>{newSlot=-1;},0);
   box.appendChild(s);}
  const rb=$('readyBtn'),rh=`<img alt="" src="${IC('ui11')}"><span>${myReady?(solo?'Ready!':'Ready! <small>Tap to change</small>'):'Ready'}</span>`;if(rb._h!==rh){rb._h=rh;rb.innerHTML=rh;}rb.classList.toggle('on',myReady);
 }
-function sendQueue(){refreshMe();pushPresence();if(G&&G.me)net.emit('act',{gid:G.gid,src:G.me.key,queue:myQueue.map(p=>({k:p.k,tgt:p.tgt})),ready:myReady});}
+function sendQueue(){refreshMe();try{pushPresence();}catch(e){}if(G&&G.me)net.emit('act',{gid:G.gid,src:G.me.key,queue:myQueue.map(p=>({k:p.k,tgt:p.tgt})),ready:myReady});}
 $('earlyBtn').onclick=()=>setEarly(true);
-// Ready: reacts when the finger is lifted, even if it slid a little or another finger rests on the screen
-{const rb=$('readyBtn');let dn=null,last=-1e9;
- const press=()=>{const now=performance.now();if(now-last<(myReady?700:350))return;last=now;if(phase!=='act'&&!planEarly)return;if(myReady&&solo)return;if(!myReady)SFX.ready();myReady=!myReady;sendQueue();};
- rb.addEventListener('pointerdown',e=>{if(e.button>0)return;dn=e.pointerId;rb.classList.add('dn');try{rb.setPointerCapture(e.pointerId);}catch(x){}});
- rb.addEventListener('pointerup',e=>{if(dn!==e.pointerId)return;dn=null;rb.classList.remove('dn');const r=rb.getBoundingClientRect();if(e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-34&&e.clientY<r.bottom+34)press();});
- rb.addEventListener('pointercancel',()=>{dn=null;rb.classList.remove('dn');});
- rb.addEventListener('click',press);}
+// Ready: counts the moment a finger touches it, so a slide, a second finger or a touch the phone cancels cannot lose it
+{const rb=$('readyBtn');let last=-1e9,down=false;
+ const press=()=>{const now=performance.now();if(now-last<(myReady?700:350)||now-planAt<450)return;if(phase!=='act'&&!planEarly)return;if(myReady&&solo)return;last=now;myReady=!myReady;sendQueue();if(myReady)SFX.ready();};
+ const on=e=>{if(e.button>0)return;down=true;rb.classList.add('dn');press();},off=()=>rb.classList.remove('dn');
+ rb.addEventListener('pointerdown',on);rb.addEventListener('touchstart',on,{passive:true});
+ for(const t of ['pointerup','pointerleave','touchend'])rb.addEventListener(t,off);
+ for(const t of ['pointercancel','touchcancel'])rb.addEventListener(t,()=>{off();down=false;});
+ rb.addEventListener('click',()=>{if(down){down=false;return;}press();});
+ rb.addEventListener('contextmenu',e=>e.preventDefault());}
 function actInfo(a,h){const P=Math.round,ph=h.dt==='phys',pw=ph?h.atk*(a.mult||0):h.int*(a.mult||0)*.85,ty=ph?'Physical':'Magic';
  switch(a.k){
   case 'guard':return['Myself · Defense up','DEF +60% · 2 turns'];
@@ -2846,8 +2850,12 @@ const PET_R={
  S:{n:'Secret',col:'#FFB020',bg:'#FFF3D6',hp:1060,atk:126,def:100,spd:75,farm:5}};
 const RORD=['C','R','U','S'];
 const PET_LV=[1,1.45,2.0,2.7,3.6,4.8,6.3,8.2],PET_FARM_LV=[1,2,3.5,5.5,8,12,17,24],PET_MAXLV=7;
+// Pet abilities grow in four steps: Lv0-1, Lv2-3, Lv4-5, Lv6-7
+const PSTEP=[.6,.8,1,1.2],petTier=lv=>Math.min(3,Math.floor((+lv||0)/2)),PSTUN=[.03,.05,.07,.09];
+const stepsHtml=(v,lv)=>`<span class="pstep">${v.map((x,i)=>`<i${i===petTier(lv)?' class="cur"':''}>${x}</i>`).join('')}</span>`;
 const PACTS={
- bump:{k:'pbump',n:'Body Bump',mult:.85,stun:.05,icon:'skl15'},
+ bump:{k:'pbump',n:'Body Bump',mult:.85,stun:1,icon:'skl15'},
+ hug:{k:'phug',n:'Bear Hug',mult:.85,stun:1,icon:'skl15'},
  spike:{k:'pspike',n:'Spike Roll',mult:.9,icon:'skl15'},
  shell:{k:'pshell',n:'Shell Slam',mult:.95,icon:'skl15'},
  shot:{k:'pshot',n:'Pet Shot',mult:1.25,icon:'ui1'},
@@ -2855,7 +2863,7 @@ const PACTS={
  sting:{k:'psting',n:'Sneaky Sting',mult:1.05,dive:1,icon:'skl13'},
  claw:{k:'pclaw',n:'Tail Whip',mult:1.4,icon:'skl1'},
  zap:{k:'pzap',n:'Thunder Fangs',mult:.75,hits:2,icon:'skl11'},
- dash:{k:'pdash',n:'Frost Dash',mult:1.1,pierce:1,icon:'skl6'},
+ dash:{k:'pdash',n:'Frost Dash',mult:1.1,pierce:1,stun:1,icon:'skl6'},
  burst:{k:'pburst',n:'Fire Feathers',mult:.7,group:1,icon:'skl7'},
  wave:{k:'pwave',n:'Sandstorm',mult:.85,group:1,icon:'skl5'},
  poke:{k:'ppoke',n:'Pet Poke',mult:.6,icon:'ui1'},
@@ -2882,7 +2890,7 @@ const PETS={
  penguin:{n:'Penguin',r:'C',e:'🐧',grp:'tank',acts:['bump'],sz:.58,fv:.9},
  parrot:{n:'Parrot',r:'C',e:'🦜',grp:'sup',acts:['song','poke'],fly:1,sz:.55,fv:1.15},
  otter:{n:'Otter',r:'R',e:'🦦',grp:'sup',acts:['spa','poke'],sz:.58,fv:1.05},
- koala:{n:'Koala',r:'R',e:'🐨',grp:'tank',acts:['shell'],sz:.6,fv:.85},
+ koala:{n:'Koala',r:'R',e:'🐨',grp:'tank',acts:['hug'],sz:.6,fv:.85},
  seal:{n:'Baby Seal',r:'R',e:'🦭',grp:'sup',acts:['splash','poke'],sz:.6,fv:1.2},
  unicorn:{n:'Baby Unicorn',r:'U',e:'🦄',grp:'sup',acts:['rainbow','poke'],sz:.64,fv:1.1},
  phoenix:{n:'Baby Phoenix',r:'U',e:'🐦',grp:'atk',acts:['burst'],fly:1,dt:'magic',sz:.6,fv:.9},
@@ -2938,9 +2946,10 @@ let PHK={tank:1.9,atk:.9,sup:1.1},PMD={tank:20,atk:35,sup:75},PMR={C:1,R:1.1,U:1
 function petStats(sp,lv,old){const P=PETS[sp],R=PET_R[P.r],m=PET_LV[lv];let hp=R.hp*m,atk=R.atk*m,def=R.def*m,int=R.atk*m;
  if(P.grp==='tank'){def*=1.6;atk*=.75;int=atk;}else if(P.grp==='atk'){atk*=1.2;int=atk;}else{atk*=.7;}
  hp*=(old?{tank:1.6,atk:.9,sup:1}:PHK)[P.grp];
+ if(P.melee){hp*=2.1;def*=1.6;} // stands in the front row, so it needs a front-row body
  return {mres:Math.round(PMD[P.grp]*PMR[P.r]*Math.sqrt(m)),hp:Math.round(hp),atk:Math.round(atk),def:Math.round(def),int:Math.round(int),spd:R.spd+(P.fly?10:0)};}
 function ensurePetH(sp,lv){const k='pet_'+sp+'_'+lv;if(H[k])return k;const P=PETS[sp],s=petStats(sp,lv);
- H[k]={th:P.n,cls:'Pet',row:petRow(sp),dt:P.grp==='sup'?'phys':(P.dt||'phys'),hp:s.hp,atk:s.atk,def:s.def,int:s.int,mres:s.mres,spd:s.spd,pet:sp,lv,acts:P.acts.map(a=>({...PACTS[a]})),shot:'star'};return k;}
+ H[k]={th:P.n,cls:'Pet',row:petRow(sp),dt:P.grp==='sup'?'phys':(P.dt||'phys'),hp:s.hp,atk:s.atk,def:s.def,int:s.int,mres:s.mres,spd:s.spd,pet:sp,lv,acts:P.acts.map(a=>{const o={...PACTS[a]};if(o.stun)o.stun=PSTUN[petTier(lv)];return o;}),shot:'star'};return k;}
 const storyOn=()=>!!(G&&STAGES[G.stage]&&STAGES[G.stage].story);
 function famTag(k){if(!storyOn())return '';const tr=curTrait();return (tr?TRAITS[tr].i:'')+(MFAM[k]?FAMS[MFAM[k]].i:'')+' ';}
 
@@ -3128,13 +3137,13 @@ async function dropPet(ids,t){const d=ACC;if(!d)return;const src=ids[ids.length-
 
 // pet info sheet
 // Hedgehog: part of the damage from close-range (front row) attackers bounces back
-const PTHORN={hedgehog:.35};
-const thornDesc=k=>PTHORN[k]?`<b>Spiky: reflects ${Math.round(PTHORN[k]*100)}% of close-range damage</b>`:'';
-const PAURA_UI={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};
-function auraShort(k){const a=PAURA_UI[k];if(!a)return '';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'DmgCut',acc:'Acc'};const v=a[0]==='mres'?('+'+a[1]):('+'+Math.round(a[1]*100));return T[a[0]]+v;}
+const PTHORN={hedgehog:[.25,.30,.35,.40]};
+const thornDesc=(k,lv)=>PTHORN[k]?`<b>Spiky: reflects close-range damage</b> ${stepsHtml(PTHORN[k].map(v=>Math.round(v*100)+'%'),lv)}`:'';
+const PAURA_UI={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.06],parrot:['acc',.12],hamster:['crit',.08],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.07],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.07],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};
+const auraVals=k=>{const a=PAURA_UI[k];return a?PSTEP.map(m=>a[0]==='mres'?Math.round(a[1]*m):Math.round(a[1]*m*100)/100):null;};
 function teamTags(hero,pets,gs){const tags=[];const cls=H[hero]?H[hero].cls:'';const CLT={Knight:'⚔️ Bruiser',Assassin:'🗡️ Burst',Archer:'🏹 Ranged',Mage:'🔮 Magic',Support:'💚 Heal'};if(CLT[cls])tags.push(CLT[cls]);const ABT={petAtk:'🐾 Beastmaster',refl:'↩️ Reflect',reflM:'↩️ Reflect',ls:'🩸 Lifesteal',stunAll:'💫 Stun',stunB:'💫 Stun',pen:'🗡️ Pierce',healB:'💚 Heal',guardT:'🛡️ Guard',guardS:'🛡️ Guard',regen:'♻️ Regen',combo:'⚔️ Combo'};const ac={};(gs||[]).forEach(g=>{const sl=g[0],cc=g[3],ww=g[4];const D=sl==='weapon'?(WPN[cc]||{})[ww]:(GSET[sl]||{})[ww];if(D&&D.ab)for(const k in D.ab)if(ABT[k])ac[ABT[k]]=(ac[ABT[k]]||0)+1;});Object.keys(ac).sort((a,b)=>ac[b]-ac[a]).forEach(t=>{if(tags.length<3&&tags.indexOf(t)<0)tags.push(t);});if((pets||[]).some(p=>p&&PTHORN[p[0]])&&tags.length<4&&!tags.includes('↩️ Reflect'))tags.push('↩️ Reflect');const c={};(pets||[]).forEach(p=>{const a=PAURA_UI[p&&p[0]];if(a)c[a[0]]=(c[a[0]]||0)+1;});const AT={crit:'💥 Crit',dodge:'🌀 Dodge',mres:'🧣 Anti-magic',atk:'⚡ Power',dmgRed:'🛡️ Tanky',acc:'🎯 Accuracy'};Object.keys(c).sort((a,b)=>c[b]-c[a]).forEach(k=>{if(AT[k]&&tags.length<5&&tags.indexOf(AT[k])<0)tags.push(AT[k]);});return tags;}
-function auraDesc(k){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};const val=a[0]==='mres'?('+'+a[1]):(a[0]==='dmgRed'?('\u2212'+Math.round(a[1]*100)+'%'):('+'+Math.round(a[1]*100)+'%'));return '<b>'+T[a[0]]+' '+val+'</b>';}
-function pactDesc(a){const A=PACTS[a];const t=[];if(A.revive)t.push('Revive a fallen ally');if(A.heal)t.push('Heal'+(A.group?' all allies':' an ally'));if(A.status==='atkUp')t.push('give ATK Up'+(A.group?' (team)':''));if(A.status==='defUp')t.push('give DEF Up'+(A.group?' (team)':''));if(A.cleanse)t.push('clear bad effects');if(A.mult&&!A.heal&&!A.status&&!A.revive){t.push('Damage'+(A.group?' \u00b7 ALL enemies':''));}if(A.hits)t.push(A.hits+' hits');if(A.pierce)t.push('ignores armor');if(A.dive)t.push('hits any row');if(A.stun)t.push(Math.round(A.stun*100)+'% stun');return t.join(' \u00b7 ')||'Basic hit';}
+function auraDesc(k,lv){const a=PAURA_UI[k];if(!a)return 'No team aura';const T={crit:'Team Crit Rate',dodge:'Team Dodge',mres:'Team Magic DEF',atk:'Team ATK',dmgRed:'Team takes less dmg',acc:'Team Accuracy'};return '<b>'+T[a[0]]+'</b> '+stepsHtml(auraVals(k).map(v=>a[0]==='mres'?'+'+v:(a[0]==='dmgRed'?'\u2212':'+')+Math.round(v*100)+'%'),lv);}
+function pactDesc(a,lv){const A=PACTS[a];const t=[];if(A.revive)t.push('Revive a fallen ally');if(A.heal)t.push('Heal'+(A.group?' all allies':' an ally'));if(A.status==='atkUp')t.push('give ATK Up'+(A.group?' (team)':''));if(A.status==='defUp')t.push('give DEF Up'+(A.group?' (team)':''));if(A.cleanse)t.push('clear bad effects');if(A.mult&&!A.heal&&!A.status&&!A.revive){t.push('Damage'+(A.group?' \u00b7 ALL enemies':''));}if(A.hits)t.push(A.hits+' hits');if(A.pierce)t.push('ignores armor');if(A.dive)t.push('hits any row');return (t.join(' \u00b7 ')||'Basic hit')+(A.stun?' \u00b7 Stun '+stepsHtml(PSTUN.map(v=>Math.round(v*100)+'%'),lv):'');}
 function petStatBars(s,lv,magic){const mx={hp:1,atk:1,def:1,mres:1,spd:1};for(const k in PETS){const q=petStats(k,lv);if(q.hp>mx.hp)mx.hp=q.hp;if(q.atk>mx.atk)mx.atk=q.atk;if(q.def>mx.def)mx.def=q.def;if(q.mres>mx.mres)mx.mres=q.mres;if(q.spd>mx.spd)mx.spd=q.spd;}
  const bar=(ic,lab,v,m,col)=>'<div class="pbar"><span class="pbl">'+ic+' '+lab+'</span><span class="pbt"><span class="pbf" style="width:'+Math.max(6,Math.round(v/m*100))+'%;background:'+col+'"></span></span><span class="pbv">'+v+'</span></div>';
  return bar('\u2764\ufe0f','HP',s.hp,mx.hp,'#5BD16A')+bar(magic?'🔮':'\u2694\ufe0f',magic?'MAG':'ATK',s.atk,mx.atk,'#F0833F')+bar('🛡️','DEF',s.def,mx.def,'#5aa9ff')+bar('🔰','M.DEF',s.mres,mx.mres,'#8F7BFF')+bar('💨','SPD',s.spd,mx.spd,'#c08bff');}
@@ -3142,7 +3151,7 @@ function petInfo(ids){const d=ACC;if(!d)return;const id=ids[ids.length-1];const 
  const partner=mergePartner(d,id),fm=inFarm(d,id),tm=inTeam(d,id),ts=(d.pteam||[]).includes(id),n=farmSlots(d),free=(d.farm.slots||[]).slice(0,n).findIndex(x=>!x||!petById(d,x));
  const ov=$('petOv');ov.hidden=false;
  $('petOvBody').innerHTML=`<div class="pinfo r${P.r}">${petImg(p.k,"pem big")}<div><h3>${P.n}</h3><p><span class="rtag r${P.r}">${R.n}</span> Lv${p.lv} <span class="stars">${lvStars(p.lv)}</span>${ids.length>1?` · you have ×${ids.length}`:''}</p>
-  <div class="pbars">${petStatBars(s,p.lv,P.dt==='magic')}</div><p class="pst">${PGRP[P.grp].i} <b>${PGRP[P.grp].n}</b> · ${petRow(p.k)==='f'?'Front row':'Back row'}${P.fly?' · 🩽 Flying':''}</p><div class="psec"><div class="psec-h">🌟 Passive</div><div class="psec-b">${thornDesc(p.k)?thornDesc(p.k)+'<br>':''}${auraDesc(p.k)}</div></div><div class="psec"><div class="psec-h">⚔️ Active</div>${P.acts.map(a=>`<div class="pskill"><b>${PACTS[a].n}</b><span>${pactDesc(a)}</span></div>`).join('')}</div><p class="pst">${UIMG('ui_barn')} Farm: <b>${petRate(p).toFixed(1)}</b> Tokens/hour${p.lv<PET_MAXLV?` (Lv${p.lv+1}: ${petRate({...p,lv:p.lv+1}).toFixed(1)}/h)`:''}</p></div></div>
+  <div class="pbars">${petStatBars(s,p.lv,P.dt==='magic')}</div><p class="pst">${PGRP[P.grp].i} <b>${PGRP[P.grp].n}</b> · ${petRow(p.k)==='f'?'Front row':'Back row'}${P.fly?' · 🩽 Flying':''}</p><div class="psec"><div class="psec-h">🌟 Passive <small>grows at Lv2, 4, 6</small></div><div class="psec-b">${thornDesc(p.k)?thornDesc(p.k,p.lv)+'<br>':''}${auraDesc(p.k,p.lv)}</div></div><div class="psec"><div class="psec-h">⚔️ Active</div>${P.acts.map(a=>`<div class="pskill"><b>${PACTS[a].n}</b><span>${pactDesc(a,p.lv)}</span></div>`).join('')}</div><p class="pst">${UIMG('ui_barn')} Farm: <b>${petRate(p).toFixed(1)}</b> Tokens/h${p.lv<PET_MAXLV?` · Lv${p.lv+1}: ${petRate({...p,lv:p.lv+1}).toFixed(1)}`:''}</p></div></div>
   <div class="pkbtns">
    ${p.lv<PET_MAXLV?`<button type="button" class="sob${partner?' go':''}" id="piMerge"${partner?'':' disabled'}>✨ Merge → Lv${p.lv+1}${partner?'':` (need 2× Lv${p.lv})`}</button>`:'<span class="hint">Max level!</span>'}
    ${fm?`<button type="button" class="sob" id="piFarm">Remove from farm</button>`:(tm?`<button type="button" class="sob" id="piFarm" disabled>${UIMG('ui_barn')} In your team – can't farm</button>`:`<button type="button" class="sob" id="piFarm"${n&&free>=0?'':' disabled'}>${UIMG('ui_barn')} ${free>=0?'Put in farm':'Farm is full'}</button>`)}
@@ -3156,21 +3165,21 @@ function openPicker(mode,slot){{const o=$('petOv');o.classList.remove('pshopov')
  pool.sort((a,b)=>mode==='farm'?petRate(b)-petRate(a):petPow(b)-petPow(a));
  const ov=$('petOv');ov.hidden=false;
  const farmM=mode==='farm',list=pool.slice(0,60);
- $('petOvBody').innerHTML=`<h3>${farmM?'🌾 Choose a pet for the farm':'Choose a pet'}</h3>`+(list.length?`<div class="pkwrap"><div class="pickl">${list.map(p=>`<button type="button" class="pickp" data-id="${p.id}" aria-pressed="false">${petChip(p)}<span><b>${PETS[p.k].n}</b><small>${farmM?petRate(p).toFixed(1)+' Tokens/h':PGRP[PETS[p.k].grp].i+' HP '+petStats(p.k,p.lv).hp}</small>${farmM?'':`<small class="pkau">★ ${pkAura(p.k)}</small>`}</span></button>`).join('')}</div><div class="pkd" id="pkD"><p class="pkhint">Tap a pet to see what it can do</p></div></div>`:'<p class="pempty">No pets available. Win Story Mode levels to get more!</p>');
+ $('petOvBody').innerHTML=`<h3>${farmM?'🌾 Choose a pet for the farm':'Choose a pet'}</h3>`+(list.length?`<div class="pkwrap"><div class="pickl">${list.map(p=>`<button type="button" class="pickp" data-id="${p.id}" aria-pressed="false">${petChip(p)}<span><b>${PETS[p.k].n}</b><small>${farmM?petRate(p).toFixed(1)+' Tokens/h':PGRP[PETS[p.k].grp].i+' HP '+petStats(p.k,p.lv).hp}</small>${farmM?'':`<small class="pkau">★ ${pkAura(p.k,p.lv)}</small>`}</span></button>`).join('')}</div><div class="pkd" id="pkD"><p class="pkhint">Tap a pet to see what it can do</p></div></div>`:'<p class="pempty">No pets available. Win Story Mode levels to get more!</p>');
  const cards=[...$('petOvBody').querySelectorAll('.pickp')];
  const choose=async id=>{if(farmM)await setFarm(slot,id);else{await setTeam(id,true,slot);mtRefresh();}closePetOv();};
  const show=b=>{const p=petById(ACC,b.dataset.id);if(!p)return;cards.forEach(x=>x.setAttribute('aria-pressed',x===b));$('pkD').innerHTML=pkDetailHtml(p,farmM);$('pkGo').onclick=async()=>{$('pkGo').disabled=true;await choose(p.id);};b.scrollIntoView({block:'nearest'});};
  cards.forEach(b=>b.onclick=()=>show(b));
  if(cards.length&&window.matchMedia('(min-width:760px)').matches)show(cards[0]);}
-const pkAura=k=>{const a=PAURA_UI[k];if(!a)return '–';const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'Guard',acc:'Acc'};return T[a[0]]+' '+(a[0]==='mres'?'+'+a[1]:'+'+Math.round(a[1]*100)+'%');};
+const pkAura=(k,lv)=>{const a=PAURA_UI[k];if(!a)return '–';const v=auraVals(k)[petTier(lv)];const T={crit:'Crit',dodge:'Dodge',mres:'M.DEF',atk:'ATK',dmgRed:'Guard',acc:'Acc'};return T[a[0]]+' '+(a[0]==='mres'?'+'+v:'+'+Math.round(v*100)+'%');};
 function pkDetailHtml(p,farmM){const P=PETS[p.k],R=PET_R[P.r],st=petStats(p.k,p.lv),g=PGRP[P.grp],mg=P.dt==='magic',mx={hp:1,atk:1,def:1,mres:1,spd:1};
  for(const k in PETS){const q=petStats(k,p.lv);for(const x in mx)if(q[x]>mx[x])mx[x]=q[x];}
  const bar=(n,k,c)=>`<div class="pks"><span>${n}</span><b>${st[k]}</b><i><u style="width:${Math.max(6,Math.round(st[k]/mx[k]*100))}%;background:${c}"></u></i></div>`;
  return `<div class="pkdh">${petChip(p)}<div><b>${P.n}</b><span><em class="rtag r${P.r}">${R.n}</em> ${g.i} ${g.n} · ${petRow(p.k)==='f'?'Front row':'Back row'}</span></div></div>
  <div class="pkdb">${farmM?`<p class="pkl"><span>Farm</span><b>${petRate(p).toFixed(1)} Tokens/hour</b></p>`:`<p class="pkrole">${g.d}</p>`}
  <div class="pkst">${bar('HP','hp','#5BD16A')}${bar(mg?'Magic':'ATK','atk','#F0833F')}${bar('DEF','def','#5AA9FF')}${bar('M.DEF','mres','#8F7BFF')}${bar('Speed','spd','#B98CFF')}</div>
- ${thornDesc(p.k)?`<p class="pkl"><span>Passive</span>${thornDesc(p.k)}</p>`:''}<p class="pkl"><span>Team bonus</span>${auraDesc(p.k)}</p>
- ${P.acts.map(a=>`<p class="pkl"><span>${PACTS[a].n}</span><b>${pactDesc(a)}</b></p>`).join('')}</div>
+ ${thornDesc(p.k)?`<p class="pkl"><span>Passive</span>${thornDesc(p.k,p.lv)}</p>`:''}<p class="pkl"><span>Team bonus</span>${auraDesc(p.k,p.lv)}</p>
+ ${P.acts.map(a=>`<p class="pkl"><span>${PACTS[a].n}</span><b>${pactDesc(a,p.lv)}</b></p>`).join('')}</div>
  <button type="button" class="sob go" id="pkGo">${farmM?'Put in farm':'Add to team'}</button>`;}
 
 // ---------- eggs & Pet Shop
@@ -3233,66 +3242,66 @@ const AB_N={mres:['Magic armor',''],dmgB:['Damage','%'],stunB:['Stun chance','%'
  dmgRed:['All damage taken','-%'],pRed:['Physical damage taken','-%'],mRed:['Magic damage taken','-%'],critRes:['Enemy crit chance','-%'],stunRes:['Stun resist','%'],refl:['Reflect damage','%'],dodgeB:['Dodge','%'],regen:['Regen each turn','% HP'],reflM:['Reflect melee damage','%'],stunAll:['Stun whole enemy team','%'],zap:['Lightning strike chance','%'],petAtk:['Team pets ATK','%'],tWard:['Arena: magic damage your pets take','-%'],vsMag:['Arena: damage to a Mage team','%']};
 // weapons: power for the hero who holds it (Support weapons also help the team)
 const WPN={Knight:{
-  sword:{ix:0,n:'Knight Sword',i:'🗡️',st:{pow:18},ab:{dmgB:[.10,.15,.20,.30]},d:'Heavy slashes – more physical damage.'},
+  sword:{ix:0,n:'Knight Sword',i:'🗡️',st:{pow:13},ab:{dmgB:[.07,.1,.14,.24]},d:'Heavy slashes – more physical damage.'},
   hammer:{ix:1,n:'War Hammer',i:'🔨',st:{pow:12},ab:{stunAll:[.01,.02,.04,.06]},d:'A huge ground slam – may stun the WHOLE enemy team.'},
-  axe:{ix:2,n:'Battle Axe',i:'🪓',st:{pow:16},ab:{brk:[.15,.20,.25,.35]},d:'Chops through armor – may lower the enemy’s DEF.'},
-  shield:{ix:48,n:'Thorn Shield',i:'🛡️',st:{pow:8,hp:60,def:14},ab:{reflM:[.15,.20,.26,.35]},d:'A spiky shield – more DEF, and enemies who hit you up close get hurt back.'}},
+  axe:{ix:2,n:'Battle Axe',i:'🪓',st:{pow:12},ab:{brk:[.11,.14,.18,.26]},d:'Chops through armor – may lower the enemy’s DEF.'},
+  shield:{ix:48,n:'Thorn Shield',i:'🛡️',st:{pow:6,hp:45,def:11},ab:{reflM:[.1,.14,.2,.3]},d:'A spiky shield – more DEF, and enemies who hit you up close get hurt back.'}},
  Assassin:{
-  dagger:{ix:3,n:'Shadow Dagger',i:'🔪',st:{pow:15,spd:3},ab:{critB:[.10,.14,.18,.25],critD:[.20,.30,.40,.55]},d:'Sneaky stabs that crit often.'},
-  scythe:{ix:4,n:'Twin Scythes',i:'🌙',st:{pow:15},ab:{ls:[.10,.14,.18,.25]},d:'Each hit heals you a little.'},
-  claws:{ix:5,n:'Ninja Shuriken',i:'✴️',st:{pow:10,spd:4},ab:{stunB:[.06,.08,.12,.16]},d:'A spinning star – may stun the enemy.'},
-  stinger:{ix:6,n:'Scorpion Stinger',i:'🦂',st:{pow:15},ab:{pen:[.18,.24,.32,.45]},d:'Stabs through thick armor – great against tanky Knights.'}},
+  dagger:{ix:3,n:'Shadow Dagger',i:'🔪',st:{pow:14,spd:4,hp:90},ab:{critB:[.12,.16,.2,.3],critD:[.24,.33,.42,.7],dmgB:[.04,.06,.08,.2]},d:'Sneaky stabs that crit often.'},
+  scythe:{ix:4,n:'Twin Scythes',i:'🌙',st:{pow:16,hp:130},ab:{ls:[.14,.2,.26,.42],dmgB:[.05,.08,.1,.22]},d:'Each hit heals you a little.'},
+  claws:{ix:5,n:'Ninja Shuriken',i:'✴️',st:{pow:12,spd:4,hp:110},ab:{stunB:[.06,.08,.12,.16],dmgB:[.05,.08,.1,.2]},d:'A spinning star – may stun the enemy.'},
+  stinger:{ix:6,n:'Scorpion Stinger',i:'🦂',st:{pow:15,hp:95},ab:{pen:[.23,.31,.42,.55],dmgB:[.04,.06,.08,.14]},d:'Stabs through thick armor – great against tanky Knights.'}},
  Archer:{
-  longbow:{ix:7,n:'Longbow',i:'🏹',st:{pow:19},ab:{dmgB:[.06,.08,.11,.15],critD:[.20,.28,.36,.48]},d:'Power shots – the hardest-hitting bow.'},
-  repeater:{ix:8,n:'Swift Bow',i:'🎯',st:{pow:13,spd:3},ab:{combo:[.15,.20,.25,.35]},d:'Quick arrows – may shoot one extra time.'},
-    thunder:{ix:49,n:'Thunder Bow',i:'⚡',st:{pow:12},ab:{zap:[.25,.32,.40,.55]},d:'Magic bow – arrows may call down lightning for extra magic damage.'},
-  beast:{ix:54,n:'Beast Bow',i:'🐾',st:{pow:12,hp:40},ab:{petAtk:[.15,.20,.27,.38]},d:'Pet buff – all pets on your team hit harder.'}},
+  longbow:{ix:7,n:'Longbow',i:'🏹',st:{pow:11},ab:{dmgB:[.04,.05,.06,.09],critD:[.11,.16,.21,.28]},d:'Power shots – the hardest-hitting bow.'},
+  repeater:{ix:8,n:'Swift Bow',i:'🎯',st:{pow:9,spd:2},ab:{combo:[.11,.14,.18,.25]},d:'Quick arrows – may shoot one extra time.'},
+    thunder:{ix:49,n:'Thunder Bow',i:'⚡',st:{pow:10},ab:{zap:[.18,.23,.3,.4]},d:'Magic bow – arrows may call down lightning for extra magic damage.'},
+  beast:{ix:54,n:'Beast Bow',i:'🐾',st:{pow:8,hp:30},ab:{petAtk:[.15,.2,.26,.3]},d:'Pet buff – all pets on your team hit harder.'}},
  Mage:{
-  fire:{ix:10,n:'Fire Staff',i:'🔥',st:{mag:9},ab:{dmgB:[.12,.17,.22,.32]},d:'Blazing spells – more magic damage.'},
-  ice:{ix:11,n:'Ice Staff',i:'❄️',st:{mag:5},ab:{stunB:[.06,.08,.12,.16]},d:'Freezing spells can stun enemies.'},
-  dark:{ix:12,n:'Dark Orb',i:'🔮',st:{mag:8},ab:{ls:[.08,.11,.14,.20]},d:'Drains life from enemies with every spell.'}},
+  fire:{ix:10,n:'Fire Staff',i:'🔥',st:{mag:8},ab:{dmgB:[.11,.15,.19,.21]},d:'Blazing spells – more magic damage.'},
+  ice:{ix:11,n:'Ice Staff',i:'❄️',st:{mag:4},ab:{stunB:[.06,.08,.12,.16]},d:'Freezing spells can stun enemies.'},
+  dark:{ix:12,n:'Dark Orb',i:'🔮',st:{mag:7},ab:{ls:[.07,.09,.12,.17]},d:'Drains life from enemies with every spell.'}},
  Support:{
-  wand:{ix:13,n:'Healing Wand',i:'🌸',st:{mag:12,hp:40},ab:{healB:[.15,.22,.30,.45]},d:'Makes every heal on your team stronger.'},
-  holy:{ix:14,n:'Holy Staff',i:'✨',st:{mag:10,hp:60},ab:{guardT:[1,1,2,2]},d:'Shields the whole team at the start of battle.'},
-  harp:{ix:15,n:'Star Harp',i:'🎵',st:{mag:10,hp:40},ab:{atkUpT:[1,1,2,3]},d:'A battle song – the whole team starts with ATK UP.'}}};
+  wand:{ix:13,n:'Healing Wand',i:'🌸',st:{mag:20,hp:80},ab:{healB:[.24,.36,.5,.56],petAtk:[.17,.24,.31,.33]},d:'Bigger heals, and your pets hit harder.'},
+  holy:{ix:14,n:'Holy Staff',i:'✨',st:{mag:17,hp:100},ab:{guardT:[1,1,2,2],petAtk:[.17,.24,.31,.33]},d:'Shields the team at the start. Your pets hit harder.'},
+  harp:{ix:15,n:'Star Harp',i:'🎵',st:{mag:17,hp:80},ab:{atkUpT:[1,1,2,3],petAtk:[.12,.16,.2,.22]},d:'The whole team starts with ATK UP, and your pets hit harder.'}}};
 // other gear: 4–5 types per slot for every class – pick the ones that counter your opponent
 const GSET={
- helm:{iron:{ix:16,n:'Iron Helm',th:'guard',fit:['Knight'],st:{hp:80,def:9},ab:{dmgRed:[.03,.04,.06,.08]},d:'Tank helm – solid all-round protection.'},
+ helm:{iron:{ix:16,n:'Iron Helm',th:'guard',fit:['Knight'],st:{hp:62,def:7},ab:{dmgRed:[.01,.02,.04,.07]},d:'Tank helm – solid all-round protection.'},
   wizard:{ix:17,n:'Wizard Hat',th:'mystic',fit:['Mage'],st:{hp:50,mag:5},ab:{dmgB:[.05,.07,.09,.12],mRed:[.03,.04,.06,.08]},d:'More Magic ATK for stronger spells.'},
   sage:{ix:52,n:'Sage Circlet',th:'mystic',fit:['Support','Mage'],st:{hp:60,mag:5,int:8},ab:{healB:[.06,.09,.12,.16],mRed:[.03,.04,.06,.08]},d:'More Magic ATK and bigger heals.'},
-  focus:{ix:18,n:'Focus Headband',th:'swift',fit:['Assassin'],st:{hp:50,spd:3},ab:{dodgeB:[.03,.04,.06,.08],critB:[.02,.03,.04,.06]},d:'Dodge more and crit more.'},
-  ranger:{ix:50,n:'Ranger Hood',th:'swift',fit:['Archer','Assassin'],st:{hp:50,pow:4,spd:2},ab:{critD:[.08,.11,.15,.20],critRes:[.05,.07,.10,.14]},d:'Harder crits, and enemies crit you less.'},
-  berserk:{ix:56,n:'Berserker Helm',th:'fury',fit:['Knight','Assassin'],st:{hp:50,pow:5},ab:{critB:[.02,.03,.04,.06],dmgB:[.03,.04,.06,.08]},d:'Attack helm – more crits and more damage.'},
-  steady:{ix:19,n:'Steady Helm',th:'guard',fit:['Knight','Support'],st:{hp:80,def:6},ab:{stunRes:[.20,.28,.38,.50]},d:'Resists stun from hammers, ice and stars.'}},
- armor:{plate:{ix:20,n:'Knight Plate',th:'guard',fit:['Knight'],st:{hp:160,def:18},ab:{pRed:[.05,.07,.10,.14]},d:'Heaviest DEF – much less physical damage.'},
-  spike:{ix:21,n:'Spike Armor',th:'fury',fit:['Knight'],st:{hp:140,def:12},ab:{refl:[.08,.11,.15,.20]},d:'Reflect build – attackers hurt themselves.'},
+  focus:{ix:18,n:'Focus Headband',th:'swift',fit:['Assassin'],st:{hp:42,spd:2},ab:{dodgeB:[.03,.04,.06,.06],critB:[.02,.03,.04,.06]},d:'Dodge more and crit more.'},
+  ranger:{ix:50,n:'Ranger Hood',th:'swift',fit:['Archer','Assassin'],st:{hp:40,pow:3,spd:2},ab:{critD:[.06,.09,.12,.16],critRes:[.04,.06,.08,.11]},d:'Harder crits, and enemies crit you less.'},
+  berserk:{ix:56,n:'Berserker Helm',th:'fury',fit:['Knight','Assassin'],st:{hp:35,pow:3},ab:{critB:[.01,.02,.03,.04],dmgB:[.02,.03,.04,.05]},d:'Attack helm – more crits and more damage.'},
+  steady:{ix:19,n:'Steady Helm',th:'guard',fit:['Knight','Support'],st:{hp:62,def:5},ab:{stunRes:[.2,.28,.38,.5]},d:'Resists stun from hammers, ice and stars.'}},
+ armor:{plate:{ix:20,n:'Knight Plate',th:'guard',fit:['Knight'],st:{hp:125,def:14},ab:{pRed:[.03,.05,.07,.12]},d:'Heaviest DEF – much less physical damage.'},
+  spike:{ix:21,n:'Spike Armor',th:'fury',fit:['Knight'],st:{hp:105,def:9},ab:{refl:[.05,.08,.11,.17]},d:'Reflect build – attackers hurt themselves.'},
   robe:{ix:22,n:'Mystic Robe',th:'mystic',fit:['Knight','Mage','Support'],st:{hp:140,mag:9,int:14},ab:{mRed:[.06,.08,.11,.15]},d:'Lots of Magic ATK, and much less magic damage taken.'},
-  battle:{ix:51,n:'Battle Mail',th:'fury',fit:['Knight','Assassin'],st:{hp:120,def:8,pow:6},ab:{dmgB:[.04,.06,.08,.11]},d:'Offense armor – more damage with some DEF.'},
-  cloak:{ix:23,n:'Shadow Cloak',th:'swift',fit:['Assassin','Archer'],st:{hp:110,def:6,spd:3},ab:{dodgeB:[.04,.05,.07,.10]},d:'Agile armor – dodge more attacks.'},
-  vest:{ix:53,n:'Swift Vest',th:'swift',fit:['Archer','Assassin'],st:{hp:110,def:5,spd:5},ab:{combo:[.04,.06,.08,.11]},d:'Light and fast – may hit one extra time.'},
+  battle:{ix:51,n:'Battle Mail',th:'fury',fit:['Knight','Assassin'],st:{hp:80,def:5,pow:4},ab:{dmgB:[.03,.04,.06,.07]},d:'Offense armor – more damage with some DEF.'},
+  cloak:{ix:23,n:'Shadow Cloak',th:'swift',fit:['Assassin','Archer'],st:{hp:88,def:5,spd:3},ab:{dodgeB:[.03,.05,.07,.07]},d:'Agile armor – dodge more attacks.'},
+  vest:{ix:53,n:'Swift Vest',th:'swift',fit:['Archer','Assassin'],st:{hp:85,def:4,spd:4},ab:{combo:[.03,.05,.06,.09]},d:'Light and fast – may hit one extra time.'},
   life:{ix:24,n:'Life Vest',th:'mystic',fit:['Support','Knight'],st:{hp:170,mag:5,def:8},ab:{regen:[.02,.03,.04,.05]},d:'Heals you a little every turn, with some Magic ATK.'}},
- boots:{swift:{ix:25,n:'Swift Boots',th:'swift',fit:['Assassin','Archer'],st:{spd:9},ab:{dodgeB:[.02,.03,.04,.06]},d:'The fastest boots – act first and dodge.'},
-  iron:{ix:26,n:'Iron Boots',th:'guard',fit:['Knight'],st:{spd:5,def:7},ab:{pRed:[.03,.04,.06,.08]},d:'Speed plus armor.'},
-  magic:{ix:27,n:'Magic Boots',th:'mystic',fit:['Mage','Support'],st:{spd:6,pow:3,mag:2},ab:{dmgB:[.03,.04,.05,.07]},d:'Speed plus stronger spells.'},
-  anchor:{ix:28,n:'Charge Boots',th:'fury',fit:['Knight','Assassin'],st:{spd:7,pow:3},ab:{combo:[.05,.07,.09,.12]},d:'Rush in – may hit one extra time.'}},
+ boots:{swift:{ix:25,n:'Swift Boots',th:'swift',fit:['Assassin','Archer'],st:{spd:7},ab:{dodgeB:[.02,.03,.04,.05]},d:'The fastest boots – act first and dodge.'},
+  iron:{ix:26,n:'Iron Boots',th:'guard',fit:['Knight'],st:{spd:4,def:5},ab:{pRed:[.01,.02,.04,.07]},d:'Speed plus armor.'},
+  magic:{ix:27,n:'Magic Boots',th:'mystic',fit:['Mage','Support'],st:{spd:6,mag:4},ab:{dmgB:[.03,.04,.05,.07]},d:'Speed plus stronger spells.'},
+  anchor:{ix:28,n:'Charge Boots',th:'fury',fit:['Knight','Assassin'],st:{spd:5,pow:2},ab:{combo:[.03,.05,.07,.08]},d:'Rush in – may hit one extra time.'}},
  neck:{ward:{ix:29,n:'Ward Amulet',th:'mystic',fit:['Knight','Mage','Support'],st:{hp:80,int:18},ab:{mRed:[.06,.08,.11,.15],tWard:[.10,.14,.20,.30],vsMag:[.03,.05,.09,.18]},d:'The best charm against Mages. In the Arena it also protects your pets from magic.'},
   healer:{ix:30,n:'Healer Pendant',th:'mystic',fit:['Support','Mage'],st:{hp:60,mag:5,int:6},ab:{healB:[.06,.09,.12,.18],dmgB:[.02,.03,.04,.06]},d:'More Magic ATK – stronger spells and bigger heals.'},
   fang:{ix:31,n:'War Totem',th:'fury',fit:['Knight','Assassin','Archer','Mage'],st:{hp:50,pow:4},ab:{atkUpT:[1,1,1,2]},d:'Aura: the whole team starts with ATK UP.'},
-  wind:{ix:57,n:'Wind Charm',th:'swift',fit:['Assassin','Archer'],st:{hp:40,spd:4},ab:{dodgeB:[.03,.04,.06,.08]},d:'Light as wind – faster and harder to hit.'},
-  locket:{ix:32,n:'Guardian Locket',th:'guard',fit:['Knight','Support'],st:{hp:70},ab:{guardT:[1,1,1,2]},d:'Aura: the whole team starts with a shield.'}},
- ring:{regen:{ix:33,n:'Vital Ring',th:'mystic',fit:['Knight','Assassin','Mage'],st:{pow:6},ab:{ls:[.04,.06,.08,.11]},d:'Your hits heal you a little.'},
-  thorn:{ix:34,n:'Twin Ring',th:'swift',fit:['Assassin','Archer'],st:{pow:6,spd:2},ab:{combo:[.06,.08,.10,.14]},d:'May hit one extra time.'},
-  curse:{ix:35,n:'Curse Ring',th:'fury',fit:['Mage','Archer'],st:{pow:6},ab:{hcut:[.25,.35,.45,.60]},d:'Hits may halve enemy healing – beats healers.'},
-  crit:{ix:36,n:'Crit Ring',th:'fury',fit:['Assassin','Archer'],st:{pow:7},ab:{critB:[.03,.04,.06,.08],critD:[.08,.11,.15,.20]},d:'More and stronger critical hits.'},
-  breaker:{ix:37,n:'Breaker Ring',th:'guard',fit:['Knight','Archer','Mage'],st:{pow:6},ab:{pen:[.06,.08,.11,.15]},d:'Pierce enemy armor.'}}};
+  wind:{ix:57,n:'Wind Charm',th:'swift',fit:['Assassin','Archer'],st:{hp:32,spd:3},ab:{dodgeB:[.03,.04,.06,.06]},d:'Light as wind – faster and harder to hit.'},
+  locket:{ix:32,n:'Guardian Locket',th:'guard',fit:['Knight','Support'],st:{hp:55},ab:{guardT:[1,1,1,2]},d:'Aura: the whole team starts with a shield.'}},
+ ring:{regen:{ix:33,n:'Vital Ring',th:'mystic',fit:['Knight','Assassin','Mage'],st:{pow:8},ab:{ls:[.05,.08,.1,.14]},d:'Your hits heal you a little.'},
+  thorn:{ix:34,n:'Twin Ring',th:'swift',fit:['Assassin','Archer'],st:{pow:5,spd:2},ab:{combo:[.05,.06,.08,.11]},d:'May hit one extra time.'},
+  curse:{ix:35,n:'Curse Ring',th:'fury',fit:['Mage','Archer'],st:{pow:5},ab:{hcut:[.25,.35,.45,.6]},d:'Hits may halve enemy healing – beats healers.'},
+  crit:{ix:36,n:'Crit Ring',th:'fury',fit:['Assassin','Archer'],st:{pow:5},ab:{critB:[.02,.03,.04,.06],critD:[.05,.07,.1,.14]},d:'More and stronger critical hits.'},
+  breaker:{ix:37,n:'Breaker Ring',th:'guard',fit:['Knight','Archer','Mage'],st:{pow:7},ab:{pen:[.07,.09,.12,.17]},d:'Pierce enemy armor.'}}};
 // themes: wear 3 non-weapon pieces of one theme for a bonus
-const GTHEME={guard:{n:'Guardian',c:'#2E86D8',ab:{dmgRed:.08},t5:{ab:{dmgRed:.07,guardS:1}}},swift:{n:'Swift',c:'#3fbf6a',st:{spd:12},ab:{dodgeB:.05},t5:{st:{spd:10},ab:{dodgeB:.05,combo:.08}}},fury:{n:'Fury',c:'#D8392B',ab:{critB:.05,critD:.25},t5:{ab:{critB:.05,critD:.20,dmgB:.08}}},mystic:{n:'Mystic',c:'#8F49E0',ab:{healB:.15,regen:.02},t5:{ab:{healB:.15,regen:.02,mRed:.08,stunRes:.5},lv:{vsMag:[.10,.16,.23,.30,.38,.48,.60,.72]}}}};
+const GTHEME={guard:{n:'Guardian',c:'#2E86D8',ab:{dmgRed:.06},t5:{ab:{dmgRed:.05,guardS:1}}},swift:{n:'Swift',c:'#3fbf6a',st:{spd:12},ab:{dodgeB:.05},t5:{st:{spd:10},ab:{dodgeB:.05,combo:.08}}},fury:{n:'Fury',c:'#D8392B',ab:{critB:.05,critD:.22},t5:{ab:{critB:.05,critD:.18,dmgB:.07}}},mystic:{n:'Mystic',c:'#8F49E0',ab:{healB:.15,regen:.02},t5:{ab:{healB:.15,regen:.02,mRed:.08,stunRes:.5},lv:{vsMag:[.10,.16,.23,.30,.38,.48,.60,.72]}}}};
 // Arena / player battles only: a Mage's group spells against another player's team
-const PVP_MAGE={dmg:.85,stun:.5};
+const PVP_MAGE={dmg:.52,stun:.5};
 const G_LVM=[1,1.5,2.2,3,4,5.5,7.5,10],G_MAXLV=7;
 const G_RM={C:1,R:1.5,U:2.2,S:3},G_LV=[1,1.2,1.4,1.6,1.8,2.0,2.2,2.4];// legacy (migration only)
 const GBOX_PRICE=40,GBOX_ODDS=[80,17,3];// Lv0 / Lv1 / Lv2
-const STAT_N={hp:'HP',mag:'Magic ATK',pow:'Power',def:'DEF',int:'M.DEF',spd:'SPD'};
+const STAT_N={hp:'HP',mag:'Magic ATK',pow:'Weapon ATK',def:'DEF',int:'M.DEF',spd:'SPD'};
 STI.noHeal='skl14';SLBL.noHeal='HEAL DOWN';NEG.noHeal=1;
 const gDef=it=>it.s==='weapon'?WPN[it.c][it.w]:GSET[it.s][it.w];
 let G_LVD=[1,1.25,1.5,1.85,2.25,2.75,3.4,4];// M.DEF grows slower than the other stats
@@ -3321,6 +3330,7 @@ function gearOf(d,hero){if(!d||!hero||!H[hero])return null;gearInit(d);const cls
 const th=gearThemes(d,cls);for(const k in th){if(th[k]<3)continue;for(const T of th[k]>=5?[GTHEME[k],GTHEME[k].t5]:[GTHEME[k]]){for(const s in T.st||{})t[s]=(t[s]||0)+T.st[s];for(const s in T.ab||{})t[s]=+((t[s]||0)+T.ab[s]).toFixed(3);if(T.lv){const L=GKEYS.map(g=>g==='weapon'?null:gearById(d,e[g])).filter(i=>i&&gDef(i).th===k).map(i=>i.lv||0),a=Math.min(7,Math.floor(L.reduce((x,y)=>x+y,0)/L.length));for(const s in T.lv)t[s]=+((t[s]||0)+T.lv[s][a]).toFixed(3);}}}
  if(H[hero].dt!=='phys')delete t.vsMag; // only weapon attacks use it
  if(H[hero].dt!=='magic')t.mag=0; // only spells and heals use it
+ if(H[hero].dt==='magic')t.pow=0; // only weapon attacks use it
  t.hp=Math.round(t.hp*HPK[cls]);
  return n?t:null;}
 function gearNow(gs,hero){if(!gs||!gs.length||!H[hero])return null;const cls=H[hero].cls,d={gear:[],ceq:{[cls]:{}},arena:{}};gs.forEach(([s,r,lv,c,w],i)=>{const id='o'+i,it={id,s,w,lv:lv||0};if(s==='weapon')it.c=c||cls;d.gear.push(it);d.ceq[cls][s]=id;});try{return gearOf(d,hero);}catch(e){return null;}}
@@ -3338,11 +3348,11 @@ const statTxt=st=>{const a=Object.entries(st).filter(([k,v])=>v&&STAT_N[k]).map(
 {const _bu=buildUnits;buildUnits=function(roster,stage,diff,pvp){const u=_bu(roster,stage,diff,pvp);
  roster.forEach(r=>{if(!r.eq)return;const x=Object.values(u).find(v=>v.peer===r.peer);if(!x)return;x.eq=r.eq;x.max+=r.eq.hp||0;x.hp=x.max;if(r.eq.guardS){x.st=x.st||{};x.st.guard=Math.max(x.st.guard||0,r.eq.guardS+1);}if(r.eq.petAtk)Object.values(u).filter(v=>v.side===x.side&&H[v.kind]&&H[v.kind].pet).forEach(v=>{v.petAtkB=Math.max(v.petAtkB||0,r.eq.petAtk);});if(pvp&&r.eq.tWard)Object.values(u).filter(v=>v.side===x.side&&H[v.kind]&&H[v.kind].pet).forEach(v=>{v.tWard=Math.max(v.tWard||0,r.eq.tWard);});[['guardT','guard'],['atkUpT','atkUp']].forEach(([k,sn])=>{if(r.eq[k])Object.values(u).filter(v=>v.side===x.side).forEach(v=>{v.st=v.st||{};v.st[sn]=Math.max(v.st[sn]||0,r.eq[k]+1);});});});return u;};}
 {const _st=statsOf;statsOf=function(u){const s=_st(u);if(u.eq&&u.side!=='m'){const e=u.eq;if(s.dt==='magic')s.int+=(e.pow||0)+(e.mag==null?e.int||0:e.mag);else s.atk+=e.pow||0;s.def+=e.def||0;s.spd+=e.spd||0;for(const k in AB_N)if(e[k])s[k]=(s[k]||0)+e[k];s.mres+=(e.int||0)+(e.mres||0);}if(u.tWard)s.takeM*=1-u.tWard;if(u.petAtkB){if(s.dt==='magic')s.int=Math.round(s.int*(1+u.petAtkB));else s.atk=Math.round(s.atk*(1+u.petAtkB));}return s;};}
-{const _st2=statsOf;const PAURA={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.07],parrot:['acc',.12],hamster:['crit',.07],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.08],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.05],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};const CLB={Support:1.3,Archer:1.15};
-function teamAura(side){if(typeof G==='undefined'||!G||!G.units)return {};if(!G._aura||G._aura.t!==G.turn)G._aura={t:G.turn};if(G._aura[side])return G._aura[side];const A={atk:0,crit:0,mres:0,dodge:0,dmgRed:0,acc:0};Object.values(G.units).forEach(u=>{if(u.side!==side||u.hp<=0)return;const p=(u.kind||'').split('_');if(p[0]!=='pet')return;const pa=PAURA[p[1]];if(!pa)return;const lv=+p[2]||0;A[pa[0]]+=pa[1]*(.5+.1*Math.min(7,lv));});G._aura[side]=A;return A;}
+{const _st2=statsOf;const PAURA={otter:['mres',45],unicorn:['dodge',.06],seal:['dmgRed',.06],parrot:['acc',.12],hamster:['crit',.08],duckling:['atk',.06],butterfly:['dodge',.05],koala:['dmgRed',.07],bee:['atk',.06],sabertooth:['crit',.08],sphinx:['atk',.08],phoenix:['atk',.07],redpanda:['crit',.07],frostfox:['acc',.07],frog:['mres',35],crab:['dmgRed',.05],piglet:['atk',.05],penguin:['mres',35],hedgehog:['acc',.06],qilin:['dodge',.06]};const CLB={Support:1.3,Archer:1.15};
+function teamAura(side){if(typeof G==='undefined'||!G||!G.units)return {};if(!G._aura||G._aura.t!==G.turn)G._aura={t:G.turn};if(G._aura[side])return G._aura[side];const A={atk:0,crit:0,mres:0,dodge:0,dmgRed:0,acc:0};Object.values(G.units).forEach(u=>{if(u.side!==side||u.hp<=0)return;const p=(u.kind||'').split('_');if(p[0]!=='pet')return;const pa=PAURA[p[1]];if(!pa)return;A[pa[0]]+=auraVals(p[1])[petTier(p[2])];});G._aura[side]=A;return A;}
 window.teamAura=teamAura;window.PAURA=PAURA;
 statsOf=function(u){const s=_st2(u);if(u.side!=='m'&&H[u.kind]){
- if(H[u.kind].pet){if(s.dt==='magic')s.int=Math.round(s.int*1.5);else s.atk=Math.round(s.atk*1.5);const th=PTHORN[H[u.kind].pet];if(th)s.reflM=(s.reflM||0)+th;}
+ if(H[u.kind].pet){if(s.dt==='magic')s.int=Math.round(s.int*1.5);else s.atk=Math.round(s.atk*1.5);const th=PTHORN[H[u.kind].pet];if(th)s.reflM=(s.reflM||0)+th[petTier(H[u.kind].lv)];}
  else if(CLB[s.cls]){const m=CLB[s.cls];if(s.dt==='magic')s.int=Math.round(s.int*m);else s.atk=Math.round(s.atk*m);}
  if(G&&G.units&&Object.values(G.units).indexOf(u)>=0){const A=teamAura(u.side);
   if(A.atk){s.atk=Math.round(s.atk*(1+A.atk));s.int=Math.round(s.int*(1+A.atk));}
@@ -4142,7 +4152,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612261000';
+const MH_BUILD='202612262144';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -4589,7 +4599,7 @@ renderAcct();
 .game.ph-resolve #timerTxt{display:none}
 .pact .qslot small{font-size:.74rem;font-weight:700;line-height:1.15}
 .pact .qslot b{font-size:.84rem;top:3px;left:7px}
-.pact .ready{flex:0 0 auto}
+.pact .ready{flex:0 0 auto;position:relative}.pact .ready::before{content:"";position:absolute;inset:-8px -10px -9px}.pact .ready img{pointer-events:none}
 @media(max-width:700px){
  /* row 1: title + sound. Row 2, full width: "Get Ready" / "Battle!" or the time bar, always the same height so nothing jumps */
  .hud{grid-template-columns:minmax(0,1fr) auto;gap:7px 10px;padding:7px 12px 9px}
@@ -4628,9 +4638,12 @@ renderAcct();
 /* tablets: the hero name row gives its room to the five slots */
 @media(min-width:701px) and (max-height:860px){.pact .me{display:none}}
 /* pet page: the stat rows picked up the padding of the page header (same class name); fits one phone screen now */
+.pstep{display:inline-flex;gap:2px;align-items:flex-end;vertical-align:bottom;margin-left:3px;white-space:nowrap}.pstep i{font-style:normal;font-weight:700;font-size:10px;line-height:1;padding:3px 4px;border-radius:5px;background:#E4DFEE;color:#5F5478}.pstep i:nth-child(2){padding-top:5px}.pstep i:nth-child(3){padding-top:7px}.pstep i:nth-child(4){padding-top:9px}.pstep i.cur{background:#2B2340;color:#FFD43B}.pkl .pstep i.cur{background:#FFD43B;color:#2B2340}
+.psec-b{line-height:1.7}.pskill{flex-wrap:wrap;row-gap:2px}.pskill span{margin-left:auto}
+.psec-h small{font-weight:600;font-size:.78em;color:#8a7d70}.pkl .pstep{flex-wrap:nowrap}
 .pbars .pbar{position:static;padding:0;margin:5px 0;background:none;gap:7px}
 @media(max-width:700px) and (max-height:799px){.pinfo{gap:8px}.pinfo .pimg.pem.big{width:84px}.pinfo .psec{margin:5px 0;padding:6px 9px}.pinfo p{margin:3px 0}#petOvBody .pkbtns{gap:6px}#petOvBody .pkbtns .sob{min-height:0;padding-block:8px;font-size:.92rem}}
-@media(max-width:700px) and (max-height:660px){.pbars .pbar{margin:2px 0}.pinfo .psec-b,.pinfo .pskill{font-size:11.5px;line-height:1.25}.pinfo .psec-h{margin-bottom:1px}.pinfo .pst{font-size:.76rem}}
+@media(max-width:700px) and (max-height:660px){.pbars .pbar{margin:2px 0}.pinfo .psec-b,.pinfo .pskill{font-size:11.5px;line-height:1.3;row-gap:0}.pinfo .psec-h{margin-bottom:0;line-height:1.2}.pinfo .psec{margin:4px 0;padding:4px 9px}.pinfo h3{font-size:1.2rem;margin:0}.pinfo .pstep i{padding:2px 4px}.pinfo .pstep i:nth-child(2){padding-top:3px}.pinfo .pstep i:nth-child(3){padding-top:4px}.pinfo .pstep i:nth-child(4){padding-top:5px}.pinfo .pst{font-size:.76rem}}
 /* small phones */
 @media(max-width:700px) and (max-height:660px){
  .hud{padding:4px 10px 7px;row-gap:5px}.hud .phase,.hud .timer{height:24px}#phaseLbl{font-size:.92rem}
