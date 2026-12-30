@@ -4247,18 +4247,36 @@ function prNextBtn(){const D=gDefP(),L=PR.L;const b=$('prNext');if(!b)return;b.o
 const prFoot=done=>{const D=gDefP(),L=PR.L;return done?`<div class="pfoot"><button class="big" id="prNext" type="button">${L<D.max?`▶ Next Level ${L+1} ${enTag(prCost(D,L+1))}`:'Back to levels'}</button></div>`:'';};
 // ---- Game 24
 let PRG=null;
-function g24Start(){PR.t0=Date.now();const L=PR.L;PRG={nums:g24Puzzle('P'+L,prTierOf(PRG_DEF.g24,L)).map(n=>({v:[n,1]})),hist:[],sel:null,op:null,done:false,won:null,msg:''};}
-function g24Play(){const g=PRG,D=PRG_DEF.g24,ti=prTierOf(D,PR.L);
- $('prBody').innerHTML=`<div class="prplay"><div class="prhd"><b>Level ${PR.L}</b><small style="color:${prTC(D,ti)}">${D.tiers[ti][2]}</small></div>
+function g24Start(){PR.t0=Date.now();const L=PR.L;PRG={nums:g24Puzzle('P'+L,prTierOf(PRG_DEF.g24,L)).map(n=>({v:[n,1]})),hist:[],sel:null,op:null,done:false,won:null,msg:'',gd:{n:0,k:{}}};}
+// Guide: shows the next step of a solution. The first one in a puzzle costs 4 energy, each further one 2.
+// If the numbers left can no longer make 24, it also goes back to the last place where they could.
+const G24_GUIDE=[4,2],G24_SGN={'+':'+','-':'\u2212','*':'\u00d7','/':'\u00f7'},g24Key=ns=>ns.map(x=>fstr(x.v)).sort().join(' '),g24Cost=g=>G24_GUIDE[g.gd.n?1:0];
+function g24Solve(ns){const rec=(L,ok)=>{if(L.length===1)return L[0][0]===24&&L[0][1]===1?[]:null;
+  for(let i=0;i<L.length;i++)for(let j=0;j<L.length;j++){if(i===j)continue;const rest=L.filter((_,k)=>k!==i&&k!==j);
+   for(const o of ['+','-','*','/']){if((o==='+'||o==='*')&&i>j)continue;const v=fop(L[i],L[j],o);if(!v||!ok(v))continue;const t=rec([...rest,v],ok);if(t)return [{a:fstr(L[i]),b:fstr(L[j]),o,r:fstr(v)},...t];}}return null;};
+ const L=ns.map(x=>x.v);return rec(L,v=>v[1]===1&&v[0]>=0)||rec(L,v=>v[0]>=0)||rec(L,()=>true);}
+function g24Tip(g){const t=!g.done&&g.gd.k[g24Key(g.nums)];if(!t)return null;const i=g.nums.findIndex(x=>fstr(x.v)===t.a),j=g.nums.findIndex((x,k)=>k!==i&&fstr(x.v)===t.b);return {...t,i,j};}
+async function g24Guide(){const g=PRG;if(g.done||g.busy||g24Tip(g))return;
+ let back=0,ns=g.nums,st=g24Solve(ns);while(!st&&back<g.hist.length){back++;ns=g.hist[g.hist.length-back];st=g24Solve(ns);}
+ if(!st||!st.length)return;const k=g24Key(ns);
+ if(!g.gd.k[k]){g.busy=true;const ok=await enUse(g24Cost(g));g.busy=false;if(!ok)return;g.gd.n++;g.gd.k[k]=st[0];}
+ for(let i=0;i<back;i++)g.nums=g.hist.pop();
+ g.sel=null;g.op=null;g.msgc='';g.msg=back?'Dead end! Went back '+back+(back>1?' steps':' step'):'';
+ if(PRG===g&&!$('pracOv').hidden&&PR.view==='play'&&PR.game==='g24')g24Play();}
+function g24Play(){const g=PRG,D=PRG_DEF.g24,ti=prTierOf(D,PR.L),tip=g24Tip(g);
+ $('prBody').innerHTML=`<div class="prplay g24p${g.done?' done':''}"><div class="prhd"><b>Level ${PR.L}</b><small style="color:${prTC(D,ti)}">${D.tiers[ti][2]}</small></div>
   <div class="prgoal">24</div>
-  <div class="prnums">${g.nums.map((x,i)=>`<button type="button" class="prc${g.sel===i?' sel':''}${g.done?' win':''}" data-i="${i}">${fstr(x.v)}</button>`).join('')}</div>
-  <div class="props">${[['+','+'],['-','−'],['*','×'],['/','÷']].map(([o,l])=>`<button type="button" data-o="${o}" aria-pressed="${g.op===o}">${l}</button>`).join('')}</div>
-  <div class="prtools"><button type="button" class="sob" id="prUndo">↶ Undo</button><button type="button" class="sob" id="prReset">⟲ Reset</button></div>
+  <div class="prnums">${g.nums.map((x,i)=>`<button type="button" class="prc${g.sel===i?' sel':''}${g.done?' win':''}${tip&&(tip.i===i||tip.j===i)?' gt':''}" data-i="${i}">${fstr(x.v)}</button>`).join('')}</div>
+  <div class="props">${[['+','+'],['-','−'],['*','×'],['/','÷']].map(([o,l])=>`<button type="button" data-o="${o}" aria-pressed="${g.op===o}"${tip&&tip.o===o?' class="gt"':''}>${l}</button>`).join('')}</div>
+  <div class="prtools g3"><button type="button" class="sob" id="prUndo">↶ Undo</button><button type="button" class="sob" id="prReset">⟲ Reset</button>${g.done?'':`<button type="button" class="sob" id="prGuide"${tip?' disabled':''}>💡 Guide${tip?'':' '+enTag(g24Cost(g))}</button>`}</div>
+  ${tip?`<p class="g24tip" aria-live="polite">💡 ${tip.a} ${G24_SGN[tip.o]} ${tip.b} = <b>${tip.r}</b></p>`:''}
   <p class="prmsg ${g.msgc||''}" aria-live="polite">${g.msg||'Use all 4 numbers to make 24'}</p>${prWonHTML(g.won)}</div>${prFoot(g.done)}`;
  $('prBody').querySelectorAll('.prc').forEach(b=>g24Drag(b));
  $('prBody').querySelectorAll('.props button').forEach(b=>b.onclick=()=>{if(g.done)return;if(g.sel===null){g.msg='Pick a number first';g.msgc='';return g24Play();}g.op=g.op===b.dataset.o?null:b.dataset.o;SFX.tap&&SFX.tap();g24Play();});
- $('prUndo').onclick=()=>{if(g.done||!g.hist.length)return;g.nums=g.hist.pop();g.sel=null;g.op=null;g.msg='';g24Play();};
- $('prReset').onclick=()=>{if(g.done)return;g24Start();g24Play();};prNextBtn();}
+ {const q=$('prGuide');if(q)q.onclick=g24Guide;}
+ $('prUndo').onclick=()=>{if(g.done||g.busy||!g.hist.length)return;g.nums=g.hist.pop();g.sel=null;g.op=null;g.msg='';g24Play();};
+ $('prReset').onclick=()=>{if(g.done||g.busy)return;g24Start();PRG.gd=g.gd;g24Play();}; // steps already bought stay visible
+prNextBtn();}
 // drag a number onto another number, then pick + − × ÷
 function g24Drag(b){const i=+b.dataset.i;let st=null;
  b.addEventListener('pointerdown',e=>{if(PRG.done)return;st={x:e.clientX,y:e.clientY,on:false,gh:null};b.setPointerCapture(e.pointerId);});
@@ -4273,7 +4291,7 @@ function g24OpPick(a,bi,tg){g24OpX();const g=PRG,r=tg.getBoundingClientRect(),o=
  o.innerHTML=`<small>${fstr(g.nums[a].v)} ? ${fstr(g.nums[bi].v)}</small><div>${[['+','+'],['-','−'],['*','×'],['/','÷']].map(([k,l])=>`<button type="button" data-o="${k}">${l}</button>`).join('')}<button type="button" data-o="x" class="x">✕</button></div>`;
  document.body.appendChild(o);const w=o.offsetWidth;o.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';o.style.top=Math.max(8,r.top-o.offsetHeight-10)+'px';
  o.querySelectorAll('button').forEach(x=>x.onclick=()=>{g24OpX();if(x.dataset.o==='x')return;g.sel=a;g.op=x.dataset.o;g24T(bi);});}
-function g24T(i){const g=PRG;if(g.done)return;SFX.tap&&SFX.tap();
+function g24T(i){const g=PRG;if(g.done||g.busy)return;SFX.tap&&SFX.tap();
  if(g.sel===null||g.op===null){g.sel=g.sel===i?null:i;return g24Play();}
  if(i===g.sel){g.sel=null;g.op=null;return g24Play();}
  const r=fop(g.nums[g.sel].v,g.nums[i].v,g.op);if(!r){g.msg='You can’t divide by 0!';g.msgc='no';SFX.wrong&&SFX.wrong();return g24Play();}
@@ -4362,7 +4380,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612301047';
+const MH_BUILD='202612302206';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -5030,6 +5048,16 @@ renderAcct();
  #acctStats .stc>span{align-items:center}#acctStats .stc>span>small{font-size:.72rem;white-space:nowrap}
 }
 </style>
+<style id="energyCss">
+.prtools.g3{width:100%;max-width:420px;gap:8px}.prtools.g3 .sob{flex:1 1 0;min-width:0;padding-left:4px;padding-right:4px;white-space:nowrap}.prtools.g3 #prGuide{flex:1.45 1 0}.prtools.g3 .sob:disabled{opacity:.5}
+.prc.gt{border-color:#23b566;background:#d3ffe2;box-shadow:inset 0 0 0 3px #23b566,0 4px 0 rgba(0,0,0,.35)}.props button.gt{border-color:#0f7a40;background:#2fd27a;color:#0b2a18}
+.g24p .prmsg{text-align:center}.g24p.done .props,.g24p.done .prtools,.g24p.done .prgoal{display:none}.g24p.done .prnums{grid-template-columns:88px;justify-content:center}
+@media(min-width:600px) and (max-height:520px){.g24p{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 22px;align-content:start;align-items:center;justify-items:center;max-width:860px;width:100%;margin:0 auto}
+ .g24p .prhd,.g24p .prgoal,.g24p .prnums{grid-column:1}.g24p .props,.g24p .prtools,.g24p .g24tip,.g24p .prmsg,.g24p .prwon{grid-column:2}
+ .g24p .prhd{grid-row:1}.g24p .prgoal{grid-row:2;width:56px;height:56px;font-size:1.6rem}.g24p .prnums{grid-row:3/7}.g24p .props{grid-row:1/3}.g24p .prtools{grid-row:3}.g24p .g24tip{grid-row:4;padding:5px 16px}.g24p .prmsg{grid-row:5}
+ .g24p.done .prnums{grid-row:2/6}.g24p.done .prmsg{grid-column:1;grid-row:6}.g24p.done .prwon{grid-row:1/7}.g24p .prnums{max-width:360px}}
+.g24tip{margin:0;padding:8px 18px;border-radius:14px;background:#eafff1;border:3px solid #1d1838;color:#1d1838;font:700 1.25rem Fredoka,sans-serif;text-align:center}.g24tip b{color:#1d7a45}
+</style>
 <script id="roomFix">
 // ===== Rooms: every device stays in step, also after a dropout =====
 // The host runs the battle. If a device misses something it asks the host for the current state;
@@ -5298,6 +5326,7 @@ PRG_DEF.iq={n:'IQ Test',d:'50 brain puzzles, easy to hard',icon:'IQ',img:'pracic
 delete PRG_DEF.sc.new;
 PR_GAMES.splice(PR_GAMES.indexOf('soon'),0,'iq');
 const iqFirst=d=>Object.keys((d&&d.iqf)||{}).length; // levels solved on the first try, without a hint
+const IQ_TRY=2; // energy for one answer: more than a hint, so thinking beats guessing
 function iqStart(){const q=IQ_Q[PR.L-1],od=q.o.map((_,i)=>i);for(let i=od.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[od[i],od[j]]=[od[j],od[i]];}
  PR.t0=Date.now();IQ={q,od,sel:-1,out:{},mist:0,hint:0,done:false,won:null,busy:false,no:false};}
 const iqStars=g=>g.mist>=2?1:(g.mist||g.hint)?2:3;
@@ -5309,14 +5338,14 @@ function iqPlay(){const g=IQ,q=g.q,D=PRG_DEF.iq,ti=prTierOf(D,PR.L),isF=/^<svg/.
   <h3 class="iqq">${q.q}</h3>${pic?`<div class="iqv">${pic}</div>`:''}
   <div class="iqa">${g.done?`<div class="iqstar" aria-label="${iqStars(g)} of 3 stars">${'⭐'.repeat(iqStars(g))}<s>${'⭐'.repeat(3-iqStars(g))}</s></div><div class="iqx">${told?'':isF?`<span class="iqok">${q.o[0]}</span>`:''}<span>${told||isF?'':`<b>${q.o[0]}!</b> `}${q.x}</span></div>${prWonHTML(g.won)}`:`${box}
    ${g.hint?`<div class="iqh"><p>💡 ${q.h1}</p>${g.hint>1?`<p>🔍 ${q.h2}</p>`:''}</div>`:''}
-   <div class="iqctl"><button type="button" class="iqb" id="iqHint"${g.hint>1?' disabled':''}>💡 ${g.hint>1?'No more':`Hint${g.hint?' 2':''} ${enTag(1)}`}</button><button type="button" class="iqb go" id="iqGo"${g.sel<0?' disabled':''}>Submit ${enTag(1)}</button></div>`}
+   <div class="iqctl"><button type="button" class="iqb" id="iqHint"${g.hint>1?' disabled':''}>💡 ${g.hint>1?'No more':`Hint${g.hint?' 2':''} ${enTag(1)}`}</button><button type="button" class="iqb go" id="iqGo"${g.sel<0?' disabled':''}>Submit ${enTag(IQ_TRY)}</button></div>`}
    <p class="prmsg ${g.no?'no':''}" aria-live="polite">${g.no?'Not that one. Try again!':''}</p></div></div>${prFoot(g.done)}`;
  $('prBody').querySelectorAll('.iqo').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;g.sel=g.sel===i?-1:i;g.no=false;SFX.tap&&SFX.tap();iqPlay();});
  const h=$('iqHint');if(h)h.onclick=async()=>{if(g.hint>1||g.busy)return;g.busy=true;const ok=await enUse(1);g.busy=false;if(ok){g.hint++;if(IQ===g&&PR.view==='play')iqPlay();await iqMiss(g,PR.L);}};
  const s=$('iqGo');if(s)s.onclick=iqSubmit;prNextBtn();}
 // a mistake or a hint is remembered, so leaving and coming back is not a new first try
 async function iqMiss(g,L){g.busy=true;try{if(L===prMaxOf(PRG_DEF.iq)+1&&!((ACC.iqx||{})[L]))await saveAcc(d=>{d.iqx=d.iqx||{};d.iqx[L]=1;return true;});}finally{g.busy=false;}}
-async function iqSubmit(){const g=IQ,L=PR.L;if(g.done||g.busy||g.sel<0)return;const pick=g.od[g.sel];g.busy=true;const ok=await enUse(1);g.busy=false;if(!ok||IQ!==g)return;
+async function iqSubmit(){const g=IQ,L=PR.L;if(g.done||g.busy||g.sel<0)return;const pick=g.od[g.sel];g.busy=true;const ok=await enUse(IQ_TRY);g.busy=false;if(!ok||IQ!==g)return;
  const here=()=>IQ===g&&!$('pracOv').hidden&&PR.view==='play'&&PR.game==='iq';
  if(pick===0){g.done=true;SFX.win&&SFX.win();if(here())iqPlay();if(!g.mist&&!g.hint&&L===prMaxOf(PRG_DEF.iq)+1&&!((ACC.iqx||{})[L]))await saveAcc(d=>{d.iqf=d.iqf||{};d.iqf[L]=1;return true;});return prWin(w=>{g.won=w;if(here())iqPlay();});}
  g.mist++;g.out[pick]=1;g.sel=-1;g.no=true;SFX.wrong&&SFX.wrong();if(here())iqPlay();await iqMiss(g,L);}
