@@ -1928,13 +1928,13 @@ function packReveal(){if(PO.st!=='card')return;PO.st='rev';$('pCard').classList.
 async function recordWin(stage,diff){if(!ACC)return '';return await saveAcc(d=>{d.wins=d.wins||{};d.wins[stage]=d.wins[stage]||{};d.wins[stage][diff]=(d.wins[stage][diff]||0)+1;d.totalWins=(d.totalWins||0)+1;const tw=dTok(stage,diff);d.tokens=(d.tokens||0)+tw;
   const got=checkQuests(d);return '+'+tw+' Hero Tokens! '+(got.length?'🎁 Quest complete: '+got.map(q=>q.t+' (+'+q.tok+')').join(' · ')+'! Spend tokens in the Hero Shop.':'Win saved to '+d.name+'’s record.');})||'';}
 $('nickIn').addEventListener('input',e=>{if(ACC)return;nick=e.target.value.trim();try{localStorage.setItem('mh_nick',nick)}catch(_){}pushPresence();renderLobby();});
-function pushPresence(){syncHostRoom();net.presence({nick:nick||'Player',hero:myHero,mana,inGame:!!G,owned:ownedList(),team:myTeam,mode:gmode,room:hostRoom,joined:myRoom});}
+function pushPresence(){syncHostRoom();net.presence({nick:nick||'Player',hero:myHero,inGame:!!G,owned:ownedList(),team:myTeam,mode:gmode,room:hostRoom,joined:myRoom});}
 
 (async()=>{
  try{room=await claude.use('room');}catch(e){room=null;}
  if(!room){$('conn').textContent='Offline';$('conn').classList.remove('wait');$('lobbyHint').textContent='Can’t reach the online room right now. Try again later, or play solo practice.';renderLobby();return;}
  room.onConnection(c=>{$('conn').textContent=c?'Online':'Reconnecting…';$('conn').classList.toggle('live',c);$('conn').classList.toggle('wait',!c);});
- room.onPeers(ch=>{const me=ch.peers.find(p=>p.sameTab);if(me)myPeer=me.peer;renderLobby();if(G&&!solo)checkHost(ch);});
+ room.onPeers(ch=>{const me=ch.peers.find(p=>p.sameTab);if(me&&!solo)myPeer=me.peer;renderLobby();if(G&&!solo)checkHost(ch);});
  for(const t in handlers) room.on(t,m=>handlers[t](m));
  pushPresence();
 })();
@@ -2375,7 +2375,7 @@ net.on('ev',m=>{
   banner(`Stage ${stageNo()}-${e.w+1}`+(hasBoss?' · Final Boss!':hasMini?' · Mini Boss!':''));updStageLbl();log('Wave cleared! Heroes recover 25% HP and fallen heroes get back up.');return;}
  const src=V[e.src],tgt=V[e.tgt];if(!src||!tgt)return;
  if(e.t==='matk'||e.t==='mheal'){if(src.warn&&src.warn.n>1){src.warn.n--;}else src.warn=null;}
- const apply=()=>{if(e.w!==undefined&&e.w!==G.wave)return;sfxFor(e,src);fxTry(fxImpact,e,src,tgt);
+ const apply=()=>{if(!G||G.gid!==e.gid||(e.w!==undefined&&e.w!==G.wave))return;sfxFor(e,src);fxTry(fxImpact,e,src,tgt);
    // host keeps the authoritative HP; a late animation must never overwrite newer state (e.g. revive a unit that died meanwhile)
    const sq=e.seq||0,fresh=!isHostMe()&&(!sq||sq>(G.seenSeq||0));if(fresh&&sq)G.seenSeq=sq;
    for(const k in e.hp){if(fresh&&G.units[k]){G.units[k].hp=e.hp[k][0];if(e.hp[k][3])G.units[k].max=e.hp[k][3];G.units[k].buff=e.hp[k][1];G.units[k].st=e.hp[k][2]||{};}if(V[k]&&(!sq||sq>=(V[k].hpSeq||0))){V[k].hpShown=e.hp[k][0];V[k].hpSeq=sq;}}
@@ -2885,7 +2885,7 @@ function renderQueue(){setTimeout(()=>{newSlot=-1;},0);
   box.appendChild(s);}
  const rb=$('readyBtn'),rh=`<img alt="" src="${IC('ui11')}"><span>${myReady?(solo?'Ready!':'Ready! <small>Tap to change</small>'):'Ready'}</span>`;if(rb._h!==rh){rb._h=rh;rb.innerHTML=rh;}rb.classList.toggle('on',myReady);
 }
-function sendQueue(){refreshMe();try{pushPresence();}catch(e){}if(G&&G.me)net.emit('act',{gid:G.gid,src:G.me.key,queue:myQueue.map(p=>({k:p.k,tgt:p.tgt})),ready:myReady});}
+function sendQueue(){refreshMe();if(G&&G.me)net.emit('act',{gid:G.gid,src:G.me.key,queue:myQueue.map(p=>({k:p.k,tgt:p.tgt})),ready:myReady});}
 $('earlyBtn').onclick=()=>setEarly(true);
 // Ready: counts the moment a finger touches it, so a slide, a second finger or a touch the phone cancels cannot lose it
 {const rb=$('readyBtn');let last=-1e9,down=false;
@@ -3042,7 +3042,7 @@ function check(){
  if(phase!=='math')return;
  if(v===Q.ans){streak++;const bonus=streak%3===0?1:0;const gain=Math.min(MAXM-mana,QPTS[Q.lv]+bonus);mana+=gain;card.classList.add('ok');SFX.correct(Q.lv);const full=mana>=MAXM;if(full){setTimeout(SFX.full,200);setTimeout(()=>{if(phase==='math'&&!planEarly){setEarly(true);newQ();}},380);}
   document.querySelectorAll('.manabox').forEach(mm=>{mm.classList.remove('pulse');void mm.offsetWidth;mm.classList.add('pulse');});
-  $('fb').className='feedback good';$('fb').textContent=mana>=MAXM?'Mana full! You can plan your moves now':(bonus?`${streak} in a row! +${gain} mana`:`Correct! +${gain} mana`+(Q.lv===3?' Awesome!':''));refreshMe();pushPresence();if(!full)setTimeout(newQ,250);}
+  $('fb').className='feedback good';$('fb').textContent=mana>=MAXM?'Mana full! You can plan your moves now':(bonus?`${streak} in a row! +${gain} mana`:`Correct! +${gain} mana`+(Q.lv===3?' Awesome!':''));refreshMe();if(!full)setTimeout(newQ,250);}
  else{streak=0;SFX.wrong();card.classList.add('no');$('fb').className='feedback bad';$('fb').textContent='Not quite – try again!';setTimeout(()=>{Q.fill=Q.fill.map(()=>null);renderQ();},400);}
 }
 
@@ -4362,7 +4362,7 @@ try{renderPets();renderPetShopBan();}catch(e){}
 {const ph=document.querySelector('.phead');const h=ph.querySelector('h2');if(h)h.remove();ph.prepend($('acctName'));document.querySelector('.phead .hctl').append($('logoutBtn'));}
 {let qh=true;try{qh=localStorage.getItem('mh_qHide')!=='0';}catch(e){}const qa=()=>{$('acctMore').hidden=qh;$('questToggle').textContent=qh?'Show ▾':'Hide ▴';};$('questToggle').onclick=()=>{qh=!qh;try{localStorage.setItem('mh_qHide',qh?'1':'0');}catch(e){}qa();};qa();}
 
-const MH_BUILD='202612300950';
+const MH_BUILD='202612301047';
 (function(){if(!/vercel\.app$/.test(location.hostname))return;let shown=false;
  async function chk(){if(shown||document.hidden)return;try{const h=await fetch(location.pathname+'?b='+Date.now(),{cache:'no-store'}).then(r=>r.text());const m=h.match(/MH_BUILD='(\d+)'/);if(m&&m[1]!==MH_BUILD){shown=true;
   if(!G&&$('lobbyScreen')&&!$('lobbyScreen').hidden&&[...document.querySelectorAll('.mhpanel,.quizov')].every(x=>x.hidden)){location.reload();return;}
@@ -5030,6 +5030,126 @@ renderAcct();
  #acctStats .stc>span{align-items:center}#acctStats .stc>span>small{font-size:.72rem;white-space:nowrap}
 }
 </style>
+<script id="roomFix">
+// ===== Rooms: every device stays in step, also after a dropout =====
+// The host runs the battle. If a device misses something it asks the host for the current state;
+// if the host stays silent, the next player's device takes over (a higher "term" wins over an old host).
+(()=>{
+const RS={at:0,asks:0,askT:-1e9,gone:0,rcv:0,st:null,re:{},missing:0,liveAt:0,downAt:0,told:0,force:0,sentT:-1e9,me:null};window.RS_=RS;
+const now=()=>performance.now(),online=()=>!!(G&&room&&!solo&&G.host!=='me'),live=()=>!room||!room.isLive||room.isLive();
+const mates=()=>online()&&G.roster.some(r=>!r.bot&&r.peer!==myPeer);
+const here=()=>{const o={};try{room.peers().forEach(p=>o[p.peer]=p);}catch(e){}return o;};
+const heirs=()=>{const h=here();return G.roster.filter(r=>!r.bot&&r.peer!==G.host&&(r.peer===myPeer||h[r.peer])).map(r=>r.peer);};
+const nickOf=p=>((G&&G.roster.find(r=>r.peer===p))||{}).nick||'A friend';
+
+const _emit=net.emit;
+net.emit=function(t,d){if(t==='ev'&&d&&online()&&d.gid===G.gid&&d.tm==null)d.tm=G.term||0;if(t==='start'&&d&&room&&!solo)RS.st=d;return _emit.call(net,t,d);};
+
+// ---- the host's picture of the battle, for a device that missed something
+function sendSync(){
+ if(!online()||!isHost||now()-RS.sentT<350)return;RS.sentT=now();
+ const pl={};for(const k in (G.plans||{})){const u=G.units[k],q=G.plans[k]||[];if(u&&H[u.kind])pl[k]={s:JSON.stringify([q.map(p=>[p.k,p.tgt]),G.ready&&G.ready[k]?1:0]),ics:q.map(p=>(H[u.kind].acts.find(a=>a.k===p.k)||{}).icon||''),r:G.ready&&G.ready[k]?1:0};}
+ net.emit('ev',{gid:G.gid,t:'sync',turn:G.turnNo||0,wt:G.waveTurn||1,w:G.wave,ph:phase,ms:Math.max(0,Math.round(phaseEnd-now())),full:phaseMs,seq:G.evSeq||0,
+  mu:Object.values(G.units).filter(u=>u.side==='m'),hp:hpMap(),intents:G.intents||[],left:(G.reserve||[]).length,pl,tl:phase==='resolve'?TL:null,ti:tlIdx,over:G.over||null,timeup:G.timeup?1:0});
+}
+function applySync(e){
+ if(G.ovShown)return;
+ const same=e.turn===(G.turnNo||0)&&e.w===G.wave,inStep=same&&RS.rcv>=(e.seq||0)&&e.ph===phase&&!e.over;
+ if(!inStep){
+  const seen={};for(const u of (e.mu||[])){seen[u.key]=1;const c=G.units[u.key];if(c&&c.side==='m'&&c.kind===u.kind&&e.w===G.wave)Object.assign(c,u);else{G.units[u.key]=u;V[u.key]=mkV(u);}}
+  for(const k in G.units)if(G.units[k].side==='m'&&!seen[k]){delete G.units[k];delete V[k];}
+  G.wave=e.w;for(const k in e.hp){const u=G.units[k];if(u){u.hp=e.hp[k][0];if(e.hp[k][3])u.max=e.hp[k][3];u.st=e.hp[k][2]||{};}}
+  G.seenSeq=RS.rcv=e.seq||0;
+  for(const k in V){const u=G.units[k],v=V[k];if(!u)continue;v.hpShown=u.hp;v.hpSeq=e.seq||0;if(u.hp>0&&v.dead){v.dead=false;v.anim=null;}}
+  syncDeaths();
+ }
+ G.reserve=new Array(e.left||0).fill(0);G.intents=e.intents||[];G.waveTurn=e.wt||1;
+ if(e.over){G.over=e.over;if(e.timeup)G.timeup=1;const g0=G,ov=e.over;setTimeout(()=>{if(G===g0&&!G.ovShown)showOver(G.pvp?pvpRes(ov):ov);},500);return;}
+ if(e.ph==='math'||e.ph==='act'){
+  if(same&&phase===e.ph){if(Math.abs(phaseEnd-now()-e.ms)>1200)phaseEnd=now()+e.ms;}
+  else{if(!same){myQueue=[];myReady=false;}_ev({data:{gid:G.gid,t:'phase',ph:e.ph,turn:e.turn,wt:e.wt,ms:e.ms,intents:e.intents}});phaseMs=e.full||phaseMs;}
+  for(const k in (e.pl||{}))if(V[k]&&!(G.me&&k===G.me.key)){V[k].plan=e.pl[k].ics;V[k].ready=e.pl[k].r;}
+  // the host does not have my latest moves: send them again
+  if(G.me&&G.units[G.me.key]&&G.units[G.me.key].hp>0&&(myQueue.length||myReady)){const p=(e.pl||{})[G.me.key],s=JSON.stringify([myQueue.map(p=>[p.k,p.tgt]),myReady?1:0]);if(!p||p.s!==s)sendQueue();}
+ }else if(e.ph==='resolve'&&!(same&&phase==='resolve')){_ev({data:{gid:G.gid,t:'phase',ph:'resolve',turn:e.turn,ms:0,tl:e.tl||[]}});tlIdx=e.ti==null?-1:e.ti;renderTL();}
+ updStageLbl();refreshMe();
+}
+
+// ---- who runs the battle
+function stepDown(peer,tm){const was=isHost;G.host=peer;G.term=tm;isHost=false;RS.missing=0;RS.left=0;RS.gone=0;RS.asks=0;if(was){clearTimeout(G.timer);G.phase=null;G.cleared=0;G.plans={};G.ready={};RS.rcv=-1;RS.force=1;log(nickOf(peer)+'’s device runs the battle now.');}}
+function takeHost(){
+ const old=nickOf(G.host),gid=G.gid;G.term=(G.term||0)+1;G.host=myPeer;isHost=true;RS.asks=0;RS.gone=0;RS.missing=0;
+ clearTimeout(G.timer);G.phase=null;G.cleared=0;G.plans={};G.ready={};G.evSeq=Math.max(G.evSeq||0,RS.rcv,0)+50;
+ G.turn=Math.max(0,(G.turnNo||1)-1);G.waveTurn=Math.max(0,(G.waveTurn||1)-1);
+ const n=(G.reserve||[]).length;if(!G.pvp&&n&&!(G.reserve[0]&&G.reserve[0].kind))G.reserve=(buildWave(G.stage,G.wave,G.roster.length,G.diff)._reserve||[]).slice(-n);
+ log(old+'’s device dropped out. Your device keeps the battle going.');RS.sentT=-1e9;
+ const end=o=>{G.over=o;sendSync();setTimeout(()=>{if(G&&G.gid===gid&&!G.ovShown)showOver(G.pvp?pvpRes(o):o);},600);};
+ if(G.pvp){if(!alive('p').length)return end('A');if(!alive('h').length)return end('B');}
+ else if(!alive('h').length)return end('lose');
+ else if(!alive('m').length&&!G.reserve.length){if(G.wave<STAGES[G.stage].waves.length-1){G.cleared=1;sendSync();hostNextWave(gid);return;}return end('win');}
+ sendSync();setTimeout(()=>hostTurnStart(gid),900);
+}
+checkHost=function(ch){if(!online()||G.over||isHost)return;RS.missing=ch.peers.some(p=>p.peer===G.host)?0:(RS.missing||now());};
+
+// nobody waits for a player who is no longer here
+{const _c=checkAllPlanned;checkAllPlanned=function(gid){if(online()&&isHost&&G.gid===gid&&G.ready){const h=here();for(const r of G.roster){if(r.bot||r.peer===myPeer||h[r.peer])continue;const u=Object.values(G.units).find(u=>u.peer===r.peer);if(u&&!G.ready[u.key]){G.plans[u.key]=G.plans[u.key]||[];G.ready[u.key]=1;}}}return _c.apply(this,arguments);};}
+
+// ---- messages
+const _ev=handlers.ev,_st=handlers.start,left_=gid=>{try{room.emit('ev',{gid,t:'gone'}).catch(()=>{});}catch(e){}};
+handlers.ev=function(m){
+ const e=m.data;if(!e)return;const mine=m.isMe||m.peer===myPeer;
+ if(e.t==='need'&&!mine&&room&&(!online()||e.gid!==G.gid)){if(e.host&&e.host===(myPeer==='me'?RS.me:myPeer))left_(e.gid);return;}
+ if(!online()||e.gid!==G.gid)return _ev(m);
+ const tm=e.tm||0,cur=G.term||0;
+ if(e.t==='gone'){if(!mine&&m.peer===G.host)RS.gone=1;return;}
+ if(e.t==='need'){if(!mine&&isHost){if(tm>cur&&e.host&&e.host!==myPeer)stepDown(e.host,tm);else sendSync();}return;}
+ if(!mine){
+  if(tm<cur){if(isHost)sendSync();return;}
+  if(tm>cur)stepDown(m.peer,tm);
+  else if(m.peer!==G.host){if(isHost?myPeer<m.peer:G.host<m.peer){if(isHost)sendSync();return;}stepDown(m.peer,tm);}
+  RS.at=now();RS.asks=0;RS.gone=0;
+ }
+ if(e.t==='sync'){if(!mine&&!isHost){RS.force=0;applySync(e);}return;}
+ if(!mine&&e.seq)RS.rcv=Math.max(RS.rcv,e.seq);
+ return _ev(m);
+};
+handlers.start=function(m){
+ const d=m.data;if(!d)return;
+ // the host began a new battle while mine was still open
+ if(G&&!solo&&!G.over&&d.gid!==G.gid&&!m.isMe&&m.peer===G.host&&(d.roster||[]).some(r=>r.peer===myPeer)){clearTimeout(G.timer);resetBattleUI();G=null;isHost=false;}
+ const g0=G;_st(m);
+ if(G&&G!==g0){Object.assign(RS,{at:now(),asks:0,gone:0,rcv:0,re:{},missing:0,force:0,left:0});G.term=d.tm||0;if(!solo)RS.st=d;}
+};
+$('backBtn').addEventListener('click',()=>{const me=peersList().find(p=>p.sameTab);if(me)myPeer=me.peer;});
+
+// ---- once a second: am I still in step?
+let hooked=false;
+setInterval(()=>{
+ if(room&&!hooked){hooked=true;room.onConnection(c=>{if(c){RS.liveAt=now();RS.missing=0;if(online()&&RS.downAt){if(isHost){RS.sentT=-1e9;setTimeout(sendSync,250);}else RS.force=1;}RS.downAt=0;}else if(!RS.downAt)RS.downAt=now();});}
+ if(myPeer&&myPeer!=='me')RS.me=myPeer;
+ if(!mates()){RS.told=0;return;}
+ const t=now();
+ if(!live()){if(!RS.told&&RS.downAt&&t-RS.downAt>1500&&!G.over){RS.told=1;log('🔌 Connection lost. Reconnecting…');}return;}
+ if(RS.told){RS.told=0;log('✅ Back online!');}
+ if(isHost){
+  // a player whose page was reloaded comes back into the battle
+  if(!G.over&&RS.st&&RS.st.gid===G.gid){const h=here();G.roster.forEach(r=>{if(r.bot||r.peer===myPeer)return;const p=h[r.peer];
+   if(!(p&&p.presence&&p.presence.inGame===false)){delete RS.re[r.peer];return;}
+   const s=RS.re[r.peer]||(RS.re[r.peer]={t:t+3000,n:0});if(t<s.t||s.n>9)return;s.n++;s.t=t+5000;net.emit('start',{...RS.st,host:myPeer,tm:G.term||0});RS.sentT=-1e9;setTimeout(sendSync,900);});}
+  return;}
+ if(G.over)return;
+ if(RS.missing&&t-RS.missing>(room.isLive?1500:9000)&&t-RS.liveAt>6000)RS.gone=1;
+ {const h=here()[G.host];if(h&&h.presence&&h.presence.inGame===false){RS.left=RS.left||t;if(t-RS.left>3000)RS.gone=1;}else RS.left=0;} // the host's page was reloaded or closed the battle
+ const due=phase==='math'||phase==='act'?phaseEnd+2500:RS.at+6500;
+ if(t<due&&!RS.gone&&!RS.force)return;
+ if(t-RS.askT<(RS.gone?900:2400))return;RS.askT=t;RS.force=0;RS.asks++;
+ if(RS.asks===2){log('Catching up with the others…');if(room.check)room.check();}
+ const rank=heirs().indexOf(myPeer);
+ if(rank>=0&&RS.asks>(RS.gone?0:4)+rank*3){takeHost();return;}
+ net.emit('ev',{gid:G.gid,t:'need',host:G.host});
+},700);
+})();
+</script>
 <script id="iqGame">
 // ================= IQ Test: 50 original puzzles, easy to hard (Practice Area) =================
 const IQ_Q=(()=>{
